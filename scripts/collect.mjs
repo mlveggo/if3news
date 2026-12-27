@@ -6,7 +6,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { extractLinks, parseFeed } from './lib/feeds.mjs';
+import { cleanUrl, extractLinks, parseFeed } from './lib/feeds.mjs';
 import { politeGet } from './lib/http.mjs';
 import { CATEGORIES, collectedIssue, hash, ORIGINS, readMarker, REGIONS } from './lib/submissions.mjs';
 
@@ -42,13 +42,29 @@ let failed = 0;
 for (const s of sources) {
   try {
     if (!(s.origin in ORIGINS) || !(s.category in CATEGORIES) || !(s.region in REGIONS)) throw new Error('origin, category or region is not a known value');
-    const page = await politeGet(s.url, { gap: Number(process.env.FETCH_GAP ?? 3000) });
+    const gap = Number(process.env.FETCH_GAP ?? 3000);
+    const page = await politeGet(s.url, { gap });
     const items = s.type === 'rss' ? parseFeed(page.text, page.url) : extractLinks(page.text, page.url, s.linkPattern);
     if (!items.length) console.log(`::warning::${s.name}: the page loaded but no items were found. Its layout may have changed.`);
     const oldest = new Date(Date.now() - MAX_AGE_DAYS * 864e5).toISOString().slice(0, 10);
-    const fresh = items.filter((i) => (!i.date || i.date >= oldest) && !known.has(hash(i.url))).slice(0, MAX_PER_SOURCE);
-    for (const i of fresh) {
+    const fresh = [];
+    for (const i of items) {
+      if (fresh.length === MAX_PER_SOURCE) break;
+      if ((i.date && i.date < oldest) || known.has(hash(i.url))) continue;
+      if (s.resolveLinks) {
+        // Short links that redirect: use the address they lead to, which is the one our stories have.
+        try {
+          i.url = cleanUrl((await politeGet(i.url, { gap })).url);
+        } catch (e) {
+          console.log(`::warning::${s.name}: skipped ${i.url} for now: ${e.message}`);
+          continue;
+        }
+        if (known.has(hash(i.url))) continue;
+      }
       known.add(hash(i.url));
+      fresh.push(i);
+    }
+    for (const i of fresh) {
       if (open) {
         await gh('/issues', { method: 'POST', body: JSON.stringify(collectedIssue(i, s)) });
         await new Promise((r) => setTimeout(r, Number(process.env.FETCH_GAP ?? 1500)));
