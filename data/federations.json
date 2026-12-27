@@ -434,18 +434,6 @@
           "url": "https://gymdanmark.dk/find-en-gymdanmark-gymnastik-eller-fitnessforening-naer-dig/",
           "checkedOn": "2026-12-27"
         }
-      },
-      "members": {
-        "count": 264123,
-        "asOf": "2025",
-        "covers": "all gymnastics and fitness",
-        "says": "Danmarks Gymnastik- og Fitnessforbund 2025: 264.123",
-        "note": "We found no separate number for functional fitness.",
-        "source": {
-          "name": "Danish sports confederation (DIF), Idrætten i tal 2025, table 13",
-          "url": "https://www.dif.dk/media/e13nmpau/idraetten-i-tal-2025.pdf",
-          "checkedOn": "2026-12-27"
-        }
       }
     }
   },
