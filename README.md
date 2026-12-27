@@ -28,20 +28,30 @@ If something is missing, a comment says what, and the label is removed so you ca
 
 **A story of your own:** add a file in `content/articles/`, copying an existing one. Set `lead: true` on the story that should top the homepage. The newest one wins, and it steps down once there is news more than three weeks newer.
 
-**Data:** edit the files in `data/`. The build stops with an explanation if a rule is broken.
+**Data:** edit the files in `data/`. The build or `npm test` stops with an explanation if a rule is broken.
 
 | File | Rule |
 | --- | --- |
-| `federations.json` | `membership` can be `verified` or `former` only with a `membershipSource` |
+| `federations.json` | `membership` can be `verified` or `former` only with a `membershipSource`. See below for `numbers` |
 | `events.json` | A date or place needs a `source`. If the exact date is not set, use `"status": "awaiting"`, with `expected` for a rough period such as "November 2027" |
-| `results.json` | Every podium needs a `source` |
+| `results.json` | Every podium needs a `source`. No age groups under 18. Spell a name the same way every time, or its medals are not added together. Set `federation` only on senior national championships, to show them on the federation’s page |
+| `leaderboards.json` | Links to results we cannot copy. `on` says where they are, `foundOn` is the page that lists them. Add `only` if the page has just women, men or teams |
+| `media.json` | The Watch page. Each video or episode needs a YouTube, Spotify or Apple Podcasts link and one line in our own words. A person’s role needs an official page as `proof` |
+| `sources.json` | Websites to collect news from, see [below](#automatic-news-collection) |
 
-A source is `{ "name": "...", "url": "https://...", "checkedOn": "2027-01-15" }`. Field lists are in `src/content.config.ts`, and complete examples are in `demo/`.
+A source is `{ "name": "...", "url": "https://...", "checkedOn": "2027-01-15" }`. Field lists are in `src/content.config.ts`, for `media.json` in `src/lib/media.ts` and for `leaderboards.json` in `src/lib/results.ts`. Complete examples are in `demo/`, except for `leaderboards.json`.
+
+**Club and member numbers:** `numbers` in `federations.json` can hold `clubs`, `members` (people counted through their clubs) and `individuals` (people who are members of the federation itself).
+
+- Each needs a `count`, a `source` and the source’s own words in `says`. Never estimate.
+- `asOf` is the source’s own year or day. Leave it out if the source gives none.
+- Set `"counted": true` if we counted the federation’s club list ourselves.
+- If the number includes other sports, say which in `covers`. It is then marked and left out of the totals. If it is mostly other sports, leave it out.
 
 ## Automatic news collection
 
 1. Run **Actions > Check a news source** with a website address. It reports feeds, social links and news links.
-2. Add the site to `data/sources.json` with `"enabled": true`. Use `"type": "rss"` with a feed address, or `"type": "page"` with a `linkPattern` (a regular expression matching the site's news links).
+2. Add the site to `data/sources.json` with `"enabled": true`. Use `"type": "rss"` with a feed address, or `"type": "page"` with a `linkPattern` (a regular expression matching the site's news links). If those are short links that lead on to another address, add `"resolveLinks": true`.
 3. **Collect news** runs every six hours and opens one issue per new item.
 
 The collector obeys robots.txt, waits between requests and stores only headline, link and date. It never publishes. Read a site's terms before enabling it.
@@ -62,7 +72,7 @@ npm run collect     # shows what would be collected, changes nothing
 
 ```text
 content/articles/   stories (Markdown)
-data/               federations, events, results, news sources
+data/               federations, events, results, videos and podcasts, news sources
 demo/               invented sample content, never published
 public/images/      photos you have permission to use
 scripts/            collector, approval, site checks

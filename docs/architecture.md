@@ -28,6 +28,27 @@ A CMS can be added later on top of the same files.
 - The date block takes the colour of the region, the same colours as the plates on the barbell further down.
 - The site can be added to a phone's home screen. `manifest.webmanifest.ts` names it, `icons/[name].png.ts` draws the icons from `public/favicon.svg`, and `src/lib/worker.ts` keeps the homepage and up to 60 opened pages for offline reading. The shared styles, scripts and fonts are saved apart from the pages, so they are never pushed out. It asks the network first, so news is never served stale while online. Its cache names start with the site's base path, because GitHub Pages projects of the same owner share one browser storage.
 
+## Results and rankings
+
+- `src/lib/results.ts` holds the filters and the medal counts. The build and the browser use the same file, and the browser reads the podiums from the page itself. Without JavaScript everything is shown.
+- The filters are kept in the address, so a selection can be shared.
+- The medal tables count one level at a time: World Championships if any match, then continental, then national. National championships never count for a country, because that would only show whose results we have.
+- Medals are added together only for the same name and country. Names that look alike stay apart until a source settles it. `tests/results.test.mjs` lists those already looked at (`OPEN`) and fails on a new pair.
+- Results on services that do not allow copying are linked from `data/leaderboards.json`. IF3’s own ranking is linked, never copied.
+- Federation pages show the results that have `federation` set. Only senior national championships do, or Sweden and Norway would each list about 100 podiums.
+
+## Watch page
+
+- Nothing loads from YouTube until a visitor presses play. Podcasts open in Spotify or Apple Podcasts.
+- The filters are plain CSS, made by `src/lib/media.ts`, so they work without JavaScript.
+- Each item says who made it (IF3, a federation, the organizer or broadcaster, or an independent maker), so a fan podcast is not mistaken for an official message.
+
+## Club and member numbers
+
+- Clubs, club members and individual members are added up apart, because one person can be both kinds of member.
+- Every total says how many of the federations it covers. It is what we found, not the size of IF3.
+- A year stands alone only when the source gives it. Otherwise the page says "Counted" or "Checked" and the year.
+
 ## Submissions
 
 | Route | For | Against |
@@ -47,6 +68,7 @@ Many federations will not have GitHub accounts, so add a form service before inv
 ## Known limits
 
 - Search downloads one index file. Fine for a few thousand stories, then split it.
+- The results page holds every podium: 295 KB with 499 of them, 35 KB to download. Split it by year if it grows several times larger.
 - GitHub pauses scheduled workflows in public repositories after 60 days without activity.
 - `npm audit` reports issues in Astro's SVG optimiser. It runs only while building, on our own files.
 - Collection from pages without a feed depends on their layout.
