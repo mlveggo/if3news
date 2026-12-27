@@ -1,5 +1,5 @@
 name: Send an event or result
-description: Calendar dates, championship podiums or athlete details
+description: Calendar dates and championship podiums
 title: "[Data] "
 labels: [data]
 body:
@@ -14,7 +14,6 @@ body:
       options:
         - Competition date
         - Championship result
-        - Athlete profile
     validations:
       required: true
   - type: textarea

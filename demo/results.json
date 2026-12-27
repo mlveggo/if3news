@@ -12,14 +12,12 @@
       {
         "place": 1,
         "name": "Ida Fjellström",
-        "country": "Nordvik",
-        "athlete": "ida"
+        "country": "Nordvik"
       },
       {
         "place": 2,
         "name": "Amara Diallo-Keene",
-        "country": "Kalundi",
-        "athlete": "amara"
+        "country": "Kalundi"
       },
       {
         "place": 3,
@@ -46,8 +44,7 @@
       {
         "place": 1,
         "name": "Tomas Arrieta",
-        "country": "Meridia",
-        "athlete": "tomas"
+        "country": "Meridia"
       },
       {
         "place": 2,

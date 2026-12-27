@@ -7,7 +7,7 @@ IF3 Global News is an independent news project. It is not the official website, 
 We aim to cover:
 - IF3 announcements, championships, governance and international decisions.
 - News from national federations, including national championships, team selections, development programmes and federation updates.
-- Competition organisers, results, athlete profiles and the wider functional fitness community.
+- Competition organisers, results, athletes and the wider functional fitness community.
 
 National federation news is a core part of the coverage, not a secondary feed.
 

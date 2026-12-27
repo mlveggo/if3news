@@ -2,7 +2,7 @@
 title: "Amanda Jobs gets Swedish elite sport scholarship"
 summary: "The Vagnhallen SK athlete is one of 60 from 42 sports given 60,000 kronor to combine elite sport with studies."
 date: 2026-09-30
-category: athletes
+category: national-federations
 origin: federation
 region: europe
 country: "Sweden"

@@ -32,11 +32,10 @@ export const regionName = (id: string) => REGIONS.find((r) => r.id === id)?.name
 
 export const CATEGORIES = [
   { id: 'if3-international', name: 'IF3 International', about: 'Decisions, rules and announcements from the international federation.' },
-  { id: 'national-federations', name: 'National Federations', about: 'What national federations are deciding, organising and announcing.' },
+  { id: 'national-federations', name: 'National Federations', about: 'What national federations are deciding and organising, and news about their athletes and teams.' },
   { id: 'world-championships', name: 'World Championships', about: 'Previews, selections, reports and results from the World Championships.' },
   { id: 'european-championships', name: 'European Championships', about: 'Previews, selections, reports and results from the European Championships.' },
   { id: 'national-championships', name: 'National Championships', about: 'National titles and qualifiers, country by country.' },
-  { id: 'athletes', name: 'Athletes', about: 'Team selections, athlete stories and profiles.' },
   { id: 'media-streaming', name: 'Media & Streaming', about: 'Where to watch: livestreams, highlights and coverage.' },
   { id: 'interviews-features', name: 'Interviews & Features', about: 'Longer reads and conversations with people in the sport.' },
 ] as const;

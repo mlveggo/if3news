@@ -4,7 +4,7 @@
 
 **Phase 2, federation network:** pages, collector and approval flow are built. All 74 member federations are listed with a source, and 8 news sources are collected. Still to do: feeds for the rest, and direct contact with federations.
 
-**Phase 3, results:** database, filters, medal table and athlete pages are built. World Championship podiums and Swedish senior championships are entered. Still to do: European, Asian and Pan-American championships, more national championships.
+**Phase 3, results:** database, filters and medal table are built. Athlete pages were removed in December 2026, because no official source has biographies to fill them with; athlete news goes under the federation. World Championship podiums and Swedish senior championships are entered. Still to do: European, Asian and Pan-American championships, more national championships.
 
 **Phase 4, distribution:** share images, RSS, calendar feed and YouTube embeds are built. Still to do: newsletter, video.
 

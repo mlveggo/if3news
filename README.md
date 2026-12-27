@@ -33,7 +33,6 @@ If something is missing, a comment says what, and the label is removed so you ca
 | `federations.json` | `membership` can be `verified` or `former` only with a `membershipSource` |
 | `events.json` | A date or place needs a `source`. If the exact date is not set, use `"status": "awaiting"`, with `expected` for a rough period such as "November 2027" |
 | `results.json` | Every podium needs a `source` |
-| `athletes.json` | Every profile needs a `source`. No athletes under 18 |
 
 A source is `{ "name": "...", "url": "https://...", "checkedOn": "2027-01-15" }`. Field lists are in `src/content.config.ts`, and complete examples are in `demo/`.
 
@@ -61,7 +60,7 @@ npm run collect     # shows what would be collected, changes nothing
 
 ```text
 content/articles/   stories (Markdown)
-data/               federations, events, results, athletes, news sources
+data/               federations, events, results, news sources
 demo/               invented sample content, never published
 public/images/      photos you have permission to use
 scripts/            collector, approval, site checks
