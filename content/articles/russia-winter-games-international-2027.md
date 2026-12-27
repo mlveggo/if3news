@@ -2,7 +2,7 @@
 title: "Moscow’s Winter Games go international in February"
 summary: "The event has been held since 2013. In 2027 it is open to athletes from other countries and includes the Russian Cup."
 date: 2026-12-14
-category: if3-international
+category: national-championships
 origin: federation
 region: europe
 country: "Russia"

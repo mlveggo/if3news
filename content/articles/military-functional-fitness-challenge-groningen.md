@@ -2,7 +2,7 @@
 title: "Military athletes from 14 nations meet in Groningen"
 summary: "Sweden’s Christian Hartman and Denmark’s Dina Skou Gravsen won the elite classes at the second CISM Military Functional Fitness Challenge."
 date: 2026-07-03
-category: if3-international
+category: interviews-features
 origin: organizer
 region: europe
 country: "Netherlands"
