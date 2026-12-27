@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import FederationItem from '../../components/FederationItem.astro';
 import { getFederations } from '../../lib/data';
-import { amount, bySize, KINDS, rank, total, withNumbers, yearOf } from '../../lib/numbers';
+import { amount, bySize, KINDS, rank, total, withNumbers, yearLabel } from '../../lib/numbers';
 import { issueUrl, REGIONS, u } from '../../lib/site';
 const feds = await getFederations();
 const groups = REGIONS.map((r) => ({ ...r, feds: feds.filter((f) => f.data.region === r.id) }));
@@ -24,7 +24,7 @@ const wide = sized.some((f) => KINDS.some((k) => f.data.numbers?.[k.id]?.covers)
         <thead><tr><th scope="col">Country</th>{KINDS.map((k) => <th scope="col" data-kind={k.id} data-many={k.many} aria-sort={k.id === 'clubs' ? 'descending' : undefined}>{k.label}</th>)}</tr></thead>
         <tbody>{sized.map((f) => <tr data-country={f.data.country} {...Object.fromEntries(KINDS.map((k) => [`data-${k.id}`, rank(f.data.numbers?.[k.id])]))}>
           <th scope="row"><a href={u(`/federations/${f.id}/#numbers`)}>{f.data.country}</a></th>
-          {KINDS.map((k) => { const n = f.data.numbers?.[k.id]; return <td>{n ? <>{amount(n)}{n.covers && '*'}<span class="small">{yearOf(n)}</span></> : <><span aria-hidden="true">–</span><span class="visually-hidden">No number found</span></>}</td>; })}
+          {KINDS.map((k) => { const n = f.data.numbers?.[k.id]; return <td>{n ? <>{amount(n)}{n.covers && '*'}<span class="small">{yearLabel(n)}</span></> : <><span aria-hidden="true">–</span><span class="visually-hidden">No number found</span></>}</td>; })}
         </tr>)}</tbody>
       </table>
       {wide && <p class="small">* Covers other sports too, so it is listed last and left out of the totals.</p>}

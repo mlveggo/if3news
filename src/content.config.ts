@@ -2,6 +2,7 @@ import { defineCollection, reference } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { CATEGORIES, ORIGINS, REGIONS } from './lib/site';
+import { isYearOrDay } from './lib/numbers';
 
 // DEMO=1 swaps in invented sample content so the full design can be reviewed.
 // It is never used by the deploy workflow.
@@ -50,7 +51,7 @@ const figure = z
     count: z.number().int().positive(),
     precision: z.enum(['exact', 'about', 'more-than']).default('exact'),
     /** Year or day the number refers to. Leave out when the source gives none. */
-    asOf: z.string().regex(/^\d{4}(-\d{2}-\d{2})?$/).optional(),
+    asOf: z.string().refine(isYearOrDay, 'needs a year (2025) or a real date (2025-12-31)').optional(),
     /** true when we counted the federation's own club list ourselves. */
     counted: z.boolean().default(false),
     /** Set when the number covers more than functional fitness, e.g. "all gymnastics and fitness". It is shown but not added up. */

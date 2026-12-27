@@ -29,7 +29,10 @@ export function phrase(kind: Kind, f: Figure) {
   const k = KINDS.find((x) => x.id === kind)!;
   return `${amount(f)} ${f.count === 1 ? k.one : k.many}${f.covers ? ` (${f.covers})` : ''}`;
 }
-export const yearOf = (f: Figure) => f.asOf?.slice(0, 4) ?? String(f.source.checkedOn.getUTCFullYear());
+/** A bare year is the source's own. Without one we say what we did that year: "Counted 2026", "Checked 2026". */
+export const yearLabel = (f: Figure) => f.asOf?.slice(0, 4) ?? `${f.counted ? 'Counted' : 'Checked'} ${f.source.checkedOn.getUTCFullYear()}`;
+/** "2025" or a day that exists, such as "2025-02-28" */
+export const isYearOrDay = (s: string) => /^\d{4}$/.test(s) || (/^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s));
 
 /**
  * Adds up one kind of number. Clubs, club members and individual members are never mixed,

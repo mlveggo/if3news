@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { amount, bySize, KINDS, phrase, rank, total, withNumbers, yearOf } from '../src/lib/numbers.ts';
+import { amount, bySize, isYearOrDay, KINDS, phrase, rank, total, withNumbers, yearLabel } from '../src/lib/numbers.ts';
 
 const fig = (count, more = {}) => ({ count, precision: 'exact', counted: false, says: 'x', source: { name: 'x', url: 'https://a.test/', checkedOn: new Date('2026-12-27') }, ...more });
 const fed = (country, numbers) => ({ data: { country, numbers } });
@@ -33,7 +33,16 @@ test('wording says more than and about when the source does', () => {
   assert.equal(phrase('clubs', fig(1)), '1 club');
   assert.equal(phrase('members', fig(264123, { covers: 'all gymnastics' })), '264,123 club members (all gymnastics)');
   assert.equal(amount({ count: 1200, precision: 'about' }), 'about 1,200');
-  assert.equal(yearOf(fig(1, { asOf: '2024-12-31' })) + yearOf(fig(1)), '20242026');
+});
+test('a bare year is the source’s own, never the year we looked', () => {
+  assert.equal(yearLabel(fig(1, { asOf: '2024-12-31' })), '2024');
+  assert.equal(yearLabel(fig(1, { asOf: '2025', counted: true })), '2025');
+  assert.equal(yearLabel(fig(1)), 'Checked 2026');
+  assert.equal(yearLabel(fig(1, { counted: true })), 'Counted 2026');
+});
+test('only years and days that exist are accepted', () => {
+  for (const ok of ['2025', '2025-12-31', '2024-02-29']) assert.ok(isYearOrDay(ok), ok);
+  for (const bad of ['2025-13-01', '2025-02-31', '2025-02-29', '2025-00-10', '2025-1-1', '2025-12', '25', '', '2025-12-31T10:00']) assert.ok(!isYearOrDay(bad), bad);
 });
 
 test('the published data: every number has a source, a date that makes sense, and is added up once', async () => {
@@ -50,7 +59,7 @@ test('the published data: every number has a source, a date that makes sense, an
     assert.doesNotMatch(n.source.url, /circle21|knownandknowable/, at);
     assert.ok(n.source.name && n.says, at);
     assert.ok(n.source.checkedOn <= new Date().toISOString().slice(0, 10), `${at}: checked in the future`);
-    if (n.asOf) assert.ok(n.asOf.slice(0, 10) <= n.source.checkedOn, `${at}: refers to a day after we checked`);
+    if (n.asOf) assert.ok(isYearOrDay(n.asOf) && n.asOf <= n.source.checkedOn, `${at}: refers to a day after we checked`);
     if (!n.covers) sum[kind] = (sum[kind] ?? 0) + n.count;
   }
   const loaded = list.map((f) => ({ data: { ...f, numbers: f.numbers && Object.fromEntries(Object.entries(f.numbers).map(([k, n]) => [k, { precision: 'exact', ...n }])) } }));
