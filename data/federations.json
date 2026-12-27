@@ -1,10 +1,1530 @@
 [
   {
+    "id": "algeria",
+    "name": "Fédération Nationale du Sport pour Tous",
+    "country": "Algeria",
+    "region": "africa",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://alg3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/profile.php?id=100057671498759"
+      }
+    ]
+  },
+  {
+    "id": "andorra",
+    "name": "Andorra Functional Fitness",
+    "country": "Andorra",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://and3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/andorrafunctionalfitness"
+      }
+    ]
+  },
+  {
+    "id": "argentina",
+    "name": "Asociacion Argentina De Fitness Funcional",
+    "country": "Argentina",
+    "region": "south-america",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://arg3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/Asociaci%C3%B3n-Functional-Fitness-Argentina-118020080040150"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/functionalfitnessargentina"
+      }
+    ]
+  },
+  {
+    "id": "aruba",
+    "name": "Functional Fitness Federation Aruba",
+    "country": "Aruba",
+    "region": "north-america",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://aru3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/F3Aruba-2197021473877708/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/f3aruba"
+      }
+    ]
+  },
+  {
+    "id": "australia",
+    "name": "Australian Functional Fitness Federation",
+    "shortName": "AFFF",
+    "country": "Australia",
+    "region": "oceania",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://afff.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/profile.php?id=61590369338722"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/australianfunctionalfitness"
+      }
+    ]
+  },
+  {
+    "id": "austria",
+    "name": "Österreichischer Functional Fitness Bundesverband",
+    "country": "Austria",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://aut3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/Austrian.functional.fitness"
+      }
+    ]
+  },
+  {
+    "id": "barbados",
+    "name": "Barbados Functional Fitness Alliance",
+    "country": "Barbados",
+    "region": "north-america",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://bar3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/Barbados-Functional-Fitness-Alliance-2754775941415000/"
+      }
+    ]
+  },
+  {
+    "id": "belarus",
+    "name": "Федерация функционального многоборья РБ",
+    "country": "Belarus",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "http://bffm.by/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/bffm.by"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/bffm.by/"
+      }
+    ]
+  },
+  {
+    "id": "belgium",
+    "name": "Belgische Functionele Fitness Federatie",
+    "shortName": "B3F",
+    "country": "Belgium",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://bel3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/b3f_be/"
+      }
+    ]
+  },
+  {
+    "id": "brazil",
+    "name": "Confederação Brasileira de Funcional Fitness",
+    "shortName": "CBFF",
+    "country": "Brazil",
+    "region": "south-america",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, announcement of 30 September 2025",
+      "url": "https://functionalfitness.sport/cbff-replaces-former-brasilf3-to-reinvigorate-functional-fitness-in-brasil/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://bra3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/confederacao_bff"
+      }
+    ]
+  },
+  {
+    "id": "bulgaria",
+    "name": "Bulgaria Functional Fitness Association",
+    "country": "Bulgaria",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://ffbulgaria.com/",
+    "newsPage": "https://ffbulgaria.com/blog/",
+    "rss": "https://ffbulgaria.com/feed/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/ffbulgaria"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/ffbulgaria"
+      }
+    ]
+  },
+  {
+    "id": "cameroon",
+    "name": "Strongman and Plural Sports Academy",
+    "country": "Cameroon",
+    "region": "africa",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://cmr3f.thesport.fit/",
+    "social": []
+  },
+  {
+    "id": "canada",
+    "name": "Canadian Functional Fitness Federation",
+    "shortName": "CF3",
+    "country": "Canada",
+    "region": "north-america",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://cf3.fit/",
+    "newsPage": "https://cf3.thesport.fit/news",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/canadianfunctionalfitnessfederation/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/canadian_functional_fitness"
+      }
+    ]
+  },
+  {
+    "id": "central-african-republic",
+    "name": "Central African Fitness Federation",
+    "country": "Central African Republic",
+    "region": "africa",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://caf3f.thesport.fit/",
+    "social": []
+  },
+  {
+    "id": "chile",
+    "name": "Federacion Chilena De Functional Fitness",
+    "country": "Chile",
+    "region": "south-america",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://chi3f.thesport.fit/",
+    "social": []
+  },
+  {
+    "id": "china",
+    "name": "China Functional Fitness Federation",
+    "country": "China",
+    "region": "asia",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://chn3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/chinafunctionalfitness"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/chinafunctionalfitness"
+      }
+    ]
+  },
+  {
+    "id": "costa-rica",
+    "name": "Asociación Deportiva De Functional Fitness",
+    "country": "Costa Rica",
+    "region": "north-america",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://crc3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/Asociaci%C3%B3n-Deportiva-de-Entrenamiento-Funcional-y-Fuerza-de-Costa-Rica-102006519391357"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/adeff_cr"
+      }
+    ]
+  },
+  {
+    "id": "czech-republic",
+    "name": "Ceská Federace Funkcního Fitness",
+    "country": "Czech Republic",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://cze3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/CeskaFederaceFunkcnihoFitness/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/cfff_cz"
+      }
+    ]
+  },
+  {
+    "id": "denmark",
+    "name": "Danish Gymnastics and Fitness Federation",
+    "country": "Denmark",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://gymdanmark.dk/",
+    "newsPage": "https://gymdanmark.dk/nyheder-og-presse/",
+    "rss": "https://gymdanmark.dk/feed/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/GymDanmark"
+      }
+    ]
+  },
+  {
+    "id": "ecuador",
+    "name": "Federación Ecuatoriana De Fitness Functional",
+    "country": "Ecuador",
+    "region": "south-america",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://ecu3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/ecuadorf3"
+      }
+    ]
+  },
+  {
+    "id": "egypt",
+    "name": "Egyptian Functional Fitness Federation",
+    "country": "Egypt",
+    "region": "africa",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://egy3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/egyfit"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/egy__fit"
+      }
+    ]
+  },
+  {
+    "id": "el-salvador",
+    "name": "Federacion Salvadoreña De Entrenamiento Funcional",
+    "country": "El Salvador",
+    "region": "north-america",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://esa3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/fesef.sv"
+      }
+    ]
+  },
+  {
+    "id": "estonia",
+    "name": "Eesti Funktsionaalse Fitnessi Liit",
+    "shortName": "EFFL",
+    "country": "Estonia",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://effl.thesport.fit/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/estonianfunctionalfitness"
+      }
+    ]
+  },
+  {
+    "id": "faroe-islands",
+    "name": "Føroya Styrkisamband",
+    "country": "Faroe Islands",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://fss.fo/",
+    "newsPage": "https://fss.fo/tidindi/",
+    "rss": "https://fss.fo/feed/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/ForoyaStyrkisamband"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/foroyastyrkisamband/"
+      }
+    ]
+  },
+  {
+    "id": "finland",
+    "name": "Finland Functional Fitness",
+    "shortName": "FIN2F",
+    "country": "Finland",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://www.finnishfunctionalfitness.com/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/fin2f"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/fin2f"
+      }
+    ]
+  },
+  {
+    "id": "france",
+    "name": "Association Française de Functional Fitness",
+    "country": "France",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://fra3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/assofunctionalfitnessfr/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/federationfitnessfonctionnel"
+      }
+    ]
+  },
+  {
+    "id": "georgia",
+    "name": "Georgian Dynamic Shooting and Functional Fitness Federation",
+    "shortName": "GDSFF",
+    "country": "Georgia",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, announcement of 1 September 2026",
+      "url": "https://functionalfitness.sport/new-federation-in-georgia-receives-if3-membership/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://www.gdsff.com/",
+    "social": []
+  },
+  {
+    "id": "germany",
+    "name": "Deutscher Bundesverband Funktionaler Fitness",
+    "shortName": "DBVfF",
+    "country": "Germany",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://dbvff.de/",
+    "newsPage": "https://dbvff.de/news/",
+    "rss": "https://dbvff.de/feed/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/bundesverbandfitness"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/bundesverbandfitness/"
+      }
+    ]
+  },
+  {
+    "id": "ghana",
+    "name": "Functional Sports League Ghana",
+    "country": "Ghana",
+    "region": "africa",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://gha3f.thesport.fit/",
+    "social": []
+  },
+  {
+    "id": "greece",
+    "name": "Hellenic Functional Fitness Federation",
+    "country": "Greece",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://hf3.thesport.fit/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/hellenicf3/"
+      }
+    ]
+  },
+  {
+    "id": "guatemala",
+    "name": "Asociacion de Functional Fitness de Guatemala",
+    "country": "Guatemala",
+    "region": "north-america",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://gua3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/guatemalafunctionalfitness"
+      }
+    ]
+  },
+  {
+    "id": "hong-kong",
+    "name": "Hong Kong Sports Performance and Strength & Conditioning Association (HKSPSCA)",
+    "country": "Hong Kong",
+    "region": "asia",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://hkg3f.thesport.fit/",
+    "social": []
+  },
+  {
+    "id": "hungary",
+    "name": "Hungarian Functional Fitness Sports Federation",
+    "shortName": "HUNF3",
+    "country": "Hungary",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://hunf3.com/",
+    "rss": "https://hunf3.com/feed/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/FunkcionalisFitneszversenyzesiSzovetseg"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/hunf3official"
+      }
+    ]
+  },
+  {
+    "id": "iceland",
+    "name": "Íslenska Hreyfihreystisambandið",
+    "country": "Iceland",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://isl3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/hreyfihreysti"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/icelandfunctionalfitness"
+      }
+    ]
+  },
+  {
+    "id": "india",
+    "name": "Fitness Sports Federation India",
+    "country": "India",
+    "region": "asia",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://ind3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/FitnessSportsIndia/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/functional.fitness.india/"
+      }
+    ]
+  },
+  {
+    "id": "iran",
+    "name": "I.R. Iran Functional Fitness Association",
+    "country": "Iran",
+    "region": "asia",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://iri3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/Functionalfitness_iran"
+      }
+    ]
+  },
+  {
+    "id": "ireland",
+    "name": "Ireland Fitness Federation",
+    "country": "Ireland",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://irl3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/IrelandFF/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/irelandff"
+      }
+    ]
+  },
+  {
+    "id": "italy",
+    "name": "Associazione Functional Fitness Italia",
+    "shortName": "AFFI",
+    "country": "Italy",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://ita3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/associazionefunctionalfitnessitalia/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/affitalia2020"
+      }
+    ]
+  },
+  {
+    "id": "japan",
+    "name": "All Japan Functional Fitness Federation",
+    "country": "Japan",
+    "region": "asia",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://jpn3f.thesport.fit/",
+    "social": []
+  },
+  {
+    "id": "jersey",
+    "name": "Jersey Functional Fitness Association",
+    "country": "Jersey",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://jer3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/jerseyfunctionalfitnessassociation"
+      }
+    ]
+  },
+  {
+    "id": "kazakhstan",
+    "name": "Functional Fitness Federation Kazakhstan",
+    "country": "Kazakhstan",
+    "region": "asia",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://kaz3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/fffk.20_23"
+      }
+    ]
+  },
+  {
+    "id": "kyrgyz-republic",
+    "name": "Federation of Functional All-Around Competitions of the Kyrgyz Republic",
+    "country": "Kyrgyz Republic",
+    "region": "asia",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://kgz3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/ffm_kg"
+      }
+    ]
+  },
+  {
+    "id": "latvia",
+    "name": "Latvijas Funkcionālā Fitnesa Federācija",
+    "country": "Latvia",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://lat3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/LatvianFFF/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/latvian_fff"
+      }
+    ]
+  },
+  {
+    "id": "lebanon",
+    "name": "Lebanese Functional Fitness Federation",
+    "country": "Lebanon",
+    "region": "asia",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://lbn3f.thesport.fit/",
+    "social": []
+  },
+  {
+    "id": "libya",
+    "name": "Libyan Functional Fitness Federation",
+    "shortName": "LFFF",
+    "country": "Libya",
+    "region": "africa",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://lfff.ly/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/lfff.ly/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/libyanf3"
+      }
+    ]
+  },
+  {
+    "id": "lithuania",
+    "name": "Lithuanian Functional Fitness Federation",
+    "shortName": "LF3",
+    "country": "Lithuania",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://functionalfitness.lt/",
+    "rss": "https://functionalfitness.lt/feed/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/Lithuanian-Functional-Fitness-Federation-100321441902263"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/lithuanianfunctionalfitness"
+      }
+    ]
+  },
+  {
+    "id": "luxembourg",
+    "name": "Fédération Luxembourgeoise de Fitness Fonctionnel (FLFF)",
+    "country": "Luxembourg",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://www.flff.online/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/flff_lu/"
+      }
+    ]
+  },
+  {
+    "id": "mauritius",
+    "name": "Mauritius Functional Fitness Federation",
+    "country": "Mauritius",
+    "region": "africa",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://mri3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/mauritiusfunctionalfitnessfederation/"
+      }
+    ]
+  },
+  {
+    "id": "mexico",
+    "name": "Federación Mexicana de Functional Fitness",
+    "country": "Mexico",
+    "region": "north-america",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://mex3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/mexicof3"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/mexicof3"
+      }
+    ]
+  },
+  {
+    "id": "mongolia",
+    "name": "Mongolian Functional Fitness Federation",
+    "country": "Mongolia",
+    "region": "asia",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://mgl3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/ganinvitational"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/mongoliaf3"
+      }
+    ]
+  },
+  {
+    "id": "netherlands",
+    "name": "Nationale Functionele Fitness Federatie",
+    "shortName": "N3F",
+    "country": "Netherlands",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://n3f.nl/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/profile.php?id=61555761957922"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/n3f_nl/"
+      }
+    ]
+  },
+  {
+    "id": "nigeria",
+    "name": "Nigeria Functional Fitness Association",
+    "shortName": "NFFA",
+    "country": "Nigeria",
+    "region": "africa",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "social": []
+  },
+  {
+    "id": "norway",
+    "name": "Norges Functional Fitness Forbund",
+    "shortName": "NOR3F",
+    "country": "Norway",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://nor3f.no/",
+    "newsPage": "https://nor3f.no/nyheter-og-blogg/",
+    "rss": "https://nor3f.no/feed/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/nor3f"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/nor3f"
+      }
+    ]
+  },
+  {
+    "id": "pakistan",
+    "name": "Pakistan Functional Fitness Federation",
+    "country": "Pakistan",
+    "region": "asia",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://pak3f.thesport.fit/",
+    "social": []
+  },
+  {
+    "id": "panama",
+    "name": "Asociacion Panamena de Acondicionamientos y Entremamientos Funcionales",
+    "country": "Panama",
+    "region": "north-america",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://pan3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/MGflashtraining/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/apaef"
+      }
+    ]
+  },
+  {
+    "id": "portugal",
+    "name": "Federação de Fitness Funcional de Portugal",
+    "country": "Portugal",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://por3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/f3portugal"
+      }
+    ]
+  },
+  {
+    "id": "puerto-rico",
+    "name": "Puerto Rico Functional Fitness Federation",
+    "country": "Puerto Rico",
+    "region": "north-america",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://pur3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/puerto_rico_f3"
+      }
+    ]
+  },
+  {
+    "id": "russia",
+    "name": "Федерация функционального многоборья",
+    "country": "Russia",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://vseffm.ru/",
+    "newsPage": "https://vseffm.ru/federation/news2",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/ffm.ru"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/ffm.ru"
+      }
+    ]
+  },
+  {
+    "id": "saudi-arabia",
+    "name": "Saudi Sports for All Federation",
+    "country": "Saudi Arabia",
+    "region": "asia",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://sportsforall.com.sa/",
+    "newsPage": "https://sportsforall.com.sa/news/",
+    "rss": "https://sportsforall.com.sa/feed/",
+    "social": []
+  },
+  {
+    "id": "serbia",
+    "name": "Srpska Funkcionalna Fitnes Federacija",
+    "country": "Serbia",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://srb3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/Srpska-Funkcionalna-Fitnes-Federacija-101652811187618/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/srpskafunkcionalnafitnes"
+      }
+    ]
+  },
+  {
+    "id": "slovakia",
+    "name": "Slovenská Asociácia Funkcného Fitness",
+    "country": "Slovakia",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/profile.php?id=61566117756937"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/saff_sk"
+      }
+    ]
+  },
+  {
+    "id": "slovenia",
+    "name": "Fitnes Zveza Slovenije",
+    "country": "Slovenia",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://fitnes-zveza.si/",
+    "rss": "https://fitnes-zveza.si/feed/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/fitneszvezaslovenije/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/fitnes_zveza_slovenije"
+      }
+    ]
+  },
+  {
+    "id": "south-africa",
+    "name": "SA Functional Sports Federation",
+    "country": "South Africa",
+    "region": "africa",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://rsa3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/safunctionalsportsfederation"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/safunctionalsportsfederation/"
+      }
+    ]
+  },
+  {
+    "id": "south-korea",
+    "name": "Korea Functional Fitness Association",
+    "country": "South Korea",
+    "region": "asia",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://kor3f.thesport.fit/",
+    "social": []
+  },
+  {
+    "id": "spain",
+    "name": "Asociación Española de Functional Fitness",
+    "shortName": "FEDEFF",
+    "country": "Spain",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://www.fedeff.es/",
+    "newsPage": "https://www.fedeff.es/blog",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/SF3.Spain/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/spain_funcional_fitness_sf3"
+      }
+    ]
+  },
+  {
+    "id": "sri-lanka",
+    "name": "Functional Fitness Federation Sri Lanka",
+    "country": "Sri Lanka",
+    "region": "asia",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://sri3f.thesport.fit/",
+    "social": []
+  },
+  {
     "id": "swe3f",
-    "name": "SWE3F",
+    "name": "Svenska Förbundet för Funktionell Fitness",
+    "shortName": "SWE3F",
     "country": "Sweden",
     "region": "europe",
-    "membership": "unverified",
-    "website": "https://swe3f.se/"
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://swe3f.se/",
+    "newsPage": "https://swe3f.se/nyheter",
+    "rss": "https://swe3f.se/feed/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/swe3f"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/swe3f"
+      }
+    ]
+  },
+  {
+    "id": "switzerland",
+    "name": "Swiss Functional Fitness Federation",
+    "country": "Switzerland",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://www.swissfunctionalfitness.ch/",
+    "social": []
+  },
+  {
+    "id": "tanzania",
+    "name": "Tanzania Functional Fitness League",
+    "country": "Tanzania",
+    "region": "africa",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/tanzanianfunctionalfitness"
+      }
+    ]
+  },
+  {
+    "id": "ukraine",
+    "name": "Українська федерація функціонального фітнесу",
+    "shortName": "UA3F",
+    "country": "Ukraine",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, announcement of 2 October 2026",
+      "url": "https://functionalfitness.sport/ukraine-joins-if3-as-newest-national-federation/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://ua3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/ngo_ua.3f/"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/company/145247529/"
+      }
+    ]
+  },
+  {
+    "id": "united-kingdom",
+    "name": "British Functional Fitness Federation",
+    "shortName": "BF3",
+    "country": "United Kingdom",
+    "region": "europe",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://britishfunctionalfitness.sport/",
+    "newsPage": "https://britishfunctionalfitness.sport/bf3-news/",
+    "rss": "https://britishfunctionalfitness.sport/feed/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/britishfunctionalfitness"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/britishfunctionalfitness"
+      }
+    ]
+  },
+  {
+    "id": "united-states",
+    "name": "USA Functional Fitness",
+    "country": "United States",
+    "region": "north-america",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://usafunctionalfitness.org/",
+    "newsPage": "https://usafunctionalfitness.org/home-blog/",
+    "rss": "https://usafunctionalfitness.org/feed/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/usafunctionalfitness/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/usafunctionalfitness"
+      }
+    ]
+  },
+  {
+    "id": "uzbekistan",
+    "name": "O'zbekiston Funksional Ko'pkurash Federatsiyasi",
+    "country": "Uzbekistan",
+    "region": "asia",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://www.fkkf.uz/",
+    "social": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/fkkfuz"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/fkkfuz"
+      }
+    ]
+  },
+  {
+    "id": "venezuela",
+    "name": "Asociacion Venezolana de Fitness Funcional Competitivo",
+    "country": "Venezuela",
+    "region": "south-america",
+    "membership": "verified",
+    "membershipSource": {
+      "name": "IF3, National Federations list",
+      "url": "https://functionalfitness.sport/organization/national-federations/",
+      "checkedOn": "2026-12-27"
+    },
+    "website": "https://ven3f.thesport.fit/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/veneffit_if3_"
+      }
+    ]
   }
 ]

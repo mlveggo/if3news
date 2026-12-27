@@ -77,6 +77,8 @@ const events = defineCollection({
       year: z.number().int(),
       start: day.optional(),
       end: day.optional(),
+      /** What an official source says when exact dates are not set, e.g. "November or December 2027". */
+      expected: z.string().max(80).optional(),
       country: z.string().optional(),
       region: region.optional(),
       city: z.string().optional(),
@@ -92,8 +94,11 @@ const events = defineCollection({
     .refine((e) => e.status === 'awaiting' || (e.source && e.start), {
       message: 'events need a start date and a source, unless their status is "awaiting"',
     })
-    .refine((e) => e.status !== 'awaiting' || !(e.start || e.city || e.venue || e.country), {
-      message: 'an "awaiting" event must not carry a date or place; use "provisional" with a source',
+    .refine((e) => e.status !== 'awaiting' || !(e.start || e.end), {
+      message: 'an "awaiting" event must not carry a date; use "expected" for a rough period, or "provisional" with a source',
+    })
+    .refine((e) => e.source || !(e.expected || e.country || e.city || e.venue), {
+      message: 'a place or an expected period needs a source',
     })
     .refine((e) => !e.end || (e.start && e.end >= e.start), { message: 'end is before start' }),
 });
