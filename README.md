@@ -2,6 +2,8 @@
 
 Independent news on international functional fitness. Not affiliated with or endorsed by IF3.
 
+**Read the site: [mlveggo.github.io/if3news](https://mlveggo.github.io/if3news/)**
+
 Built with [Astro](https://astro.build) as a static site, hosted on GitHub Pages, edited through GitHub issues and pull requests.
 
 ## Publish the site
