@@ -19,7 +19,7 @@ import { issueUrl, ORIGINS, SITE } from '../lib/site';
       <h2 id="corrections">Corrections</h2>
       <p><a href={issueUrl('correction.yml')}>Report an error</a> with the page address, what is wrong and a source.{SITE.email && <> You can also write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</>} We fix mistakes and leave a note on the story.</p>
       <h2 id="privacy">Privacy</h2>
-      <p>This site sets no cookies. Fonts are served from the site itself, and YouTube loads only when you press play. {SITE.goatcounter ? 'We count page views with GoatCounter, which uses no cookies.' : 'We do not run any analytics.'} The site is hosted on GitHub Pages, which logs visitor IP addresses for security.</p>
+      <p>This site sets no cookies. Your browser keeps a copy of pages you have opened, so that they work offline. Fonts are served from the site itself, and YouTube loads only when you press play. {SITE.goatcounter ? 'We count page views with GoatCounter, which uses no cookies.' : 'We do not run any analytics.'} The site is hosted on GitHub Pages, which logs visitor IP addresses for security.</p>
       <p>{SITE.submitEndpoint ? 'If you send us news through the form, we use your email address only to follow up on it.' : 'Submissions are made through GitHub and are public.'} Athletes can ask us to correct or remove their profile. We do not publish profiles of athletes under 18.</p>
     </div></div>
 </Base>

@@ -1,0 +1,26 @@
+---
+interface Props { next?: string }
+const { next } = Astro.props;
+---
+{next && <a class="button more" href={next} rel="next" data-more>More news</a>}
+<script>
+  // Adds the next page to the list. Without JavaScript the link simply opens that page.
+  document.addEventListener('click', async (e) => {
+    const link = (e.target as Element).closest<HTMLAnchorElement>('[data-more]');
+    if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    link.textContent = 'Loading…';
+    try {
+      const res = await fetch(link.href);
+      if (!res.ok) throw new Error(String(res.status));
+      const page = new DOMParser().parseFromString(await res.text(), 'text/html');
+      const list = document.querySelector('.stories')!;
+      const have = new Set([...list.querySelectorAll<HTMLElement>('.story')].map((s) => s.dataset.id));
+      const fresh = [...page.querySelectorAll<HTMLElement>('.stories > .story')].filter((s) => !have.has(s.dataset.id));
+      list.append(...fresh);
+      fresh[0]?.querySelector<HTMLElement>('h2 a, h3 a')?.focus({ preventScroll: true });
+      const next = page.querySelector<HTMLAnchorElement>('[data-more]')?.getAttribute('href');
+      if (next) { link.href = next; link.textContent = 'More news'; } else link.remove();
+    } catch { location.href = link.href; }
+  });
+</script>

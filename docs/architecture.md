@@ -21,6 +21,13 @@ Reviewed on 27 December 2026. Kept: editorial principles, submission fields, nav
 
 A CMS can be added later on top of the same files.
 
+## Look and phone use
+
+- One long news list, newest first, on the homepage and on every category page. "More news" loads the next page into the list, and is an ordinary link without JavaScript.
+- Black, white and yellow with heavy condensed headlines, so the site is not mistaken for an official IF3 page. The line "Independent news. Not run or endorsed by IF3." tops every page.
+- The date block takes the colour of the region, the same colours as the plates on the barbell further down.
+- The site can be added to a phone's home screen. `manifest.webmanifest.ts` names it, `icons/[name].png.ts` draws the icons from `public/favicon.svg`, and `sw.js.ts` keeps up to 60 opened files for offline reading. It asks the network first, so news is never served stale while online.
+
 ## Submissions
 
 | Route | For | Against |

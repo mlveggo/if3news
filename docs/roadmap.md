@@ -1,10 +1,10 @@
 # Roadmap
 
-**Phase 1, working site:** done. Not yet done: real news.
+**Phase 1, working site:** done, with the first real stories. It can be added to a phone’s home screen.
 
-**Phase 2, federation network:** pages, collector and approval flow are built. Still to do: check each federation's site, membership source and feed.
+**Phase 2, federation network:** pages, collector and approval flow are built. All 74 member federations are listed with a source, and 8 news sources are collected. Still to do: feeds for the rest, and direct contact with federations.
 
-**Phase 3, results:** database, filters, medal table and athlete pages are built. Still to do: enter podiums from official sources.
+**Phase 3, results:** database, filters, medal table and athlete pages are built. World Championship podiums and Swedish senior championships are entered. Still to do: European, Asian and Pan-American championships, more national championships.
 
 **Phase 4, distribution:** share images, RSS, calendar feed and YouTube embeds are built. Still to do: newsletter, video.
 
@@ -12,10 +12,11 @@
 
 ## Research still to do
 
-No web access was available when this version was built, so nothing below has been checked:
+Checked on 27 December 2026. We found no official source for these:
 
-- IF3 member list, and an official page that proves it
-- 2027 dates and hosts for the World and European Championships
-- Past podiums from official results
-- Feeds, terms and robots.txt for IF3, SWE3F, Circle21 and FloElite
-- Permission to use "IF3" in the site name
+- A host or date for the 2027 European Championships, and exact dates for the 2027 World Championships
+- Podiums from the 2023 World Championships for seniors and teams, and from the World Championships before 2022
+- Podiums from past European, Asian and Pan-American championships
+- Websites for the federations in Nigeria, Slovakia and Tanzania
+
+Also open: ask IF3 for permission to use "IF3" in the site name.

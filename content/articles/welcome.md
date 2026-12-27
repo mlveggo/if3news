@@ -7,7 +7,6 @@ origin: notice
 region: global
 organization: IF3 Global News
 sourceName: IF3 Global News
-lead: true
 ---
 
 News about international functional fitness is spread across the IF3 website, national federation sites, social media, results platforms and streaming services. Following the sport beyond your own country means checking all of them.
@@ -18,9 +17,9 @@ IF3 Global News is being built to put that in one place: who won, what is coming
 
 We are not the IF3 website and we do not speak for IF3 or for any national federation. When we report an announcement, we say who made it and link to the original.
 
-## Starting with an honest blank page
+## No source, no story
 
-The results database and most of the calendar are empty today. We only publish a result, date or venue once we can point to its source, so those pages will fill up as entries are checked.
+We only publish a result, date or venue once we can point to its source. That leaves gaps, and we would rather leave a gap than guess. You can already find World Championship podiums from recent years, the first dates for 2027 and a page for every national federation.
 
 ## Send us your news
 

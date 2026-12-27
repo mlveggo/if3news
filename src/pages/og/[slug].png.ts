@@ -17,9 +17,9 @@ export async function getStaticPaths() {
 const el = (style: object, children?: unknown) => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } });
 
 export async function GET({ props }: { props: { title: string; label: string } }) {
-  const plates = ['#1b5fc1', '#1d7d4a', '#c4202f', '#f2b90c', '#f6f8f9', '#8a5cb8'];
-  const card = el({ boxSizing: 'border-box', width: 1200, height: 630, background: '#10283c', color: '#fff', padding: 64, flexDirection: 'column', justifyContent: 'space-between', fontFamily: 'Archivo, Archivo Ext' }, [
-    el({ fontSize: 34, color: '#c3d0da' }, props.label),
+  const plates = ['#1b5fc1', '#1d7d4a', '#c4202f', '#f2b90c', '#f6f8f9', '#6b3f98'];
+  const card = el({ boxSizing: 'border-box', width: 1200, height: 630, background: '#ffd60a', color: '#0d0d0e', padding: 64, flexDirection: 'column', justifyContent: 'space-between', fontFamily: 'Archivo, Archivo Ext' }, [
+    el({ fontSize: 34, }, props.label),
     el({ fontSize: props.title.length > 80 ? 60 : 76, lineHeight: 1.05, letterSpacing: -2 }, props.title),
     el({ justifyContent: 'space-between', alignItems: 'center' }, [el({ fontSize: 38 }, SITE.name), el({ gap: 6 }, plates.map((background) => el({ background, width: 26, height: 84, borderRadius: 5 })))]),
   ]);

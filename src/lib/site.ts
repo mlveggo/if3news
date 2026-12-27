@@ -1,5 +1,7 @@
 export const SITE = {
   name: 'IF3 Global News',
+  /** Shown under the icon on a phone's home screen, where long names are cut off. */
+  shortName: 'IF3 News',
   tagline: 'One place for the global functional fitness community.',
   description:
     'Independent news on international functional fitness: championships, national federations, results, athletes and where to watch.',
@@ -53,6 +55,12 @@ export type Origin = keyof typeof ORIGINS;
 
 const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...o });
 export const longDate = (d: Date) => fmt({ day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+/** Day, month and, for other years, the year: the date block in the news list. */
+export const shortDay = (d: Date) => ({
+  day: d.getUTCDate(), month: fmt({ month: 'short' }).format(d),
+  year: d.getUTCFullYear() === new Date().getUTCFullYear() ? undefined : d.getUTCFullYear(),
+});
+export const PAGE_SIZE = 24;
 export const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 export const dateRange = (a: Date, b?: Date) =>
   b && +b !== +a ? fmt({ day: 'numeric', month: 'short', year: 'numeric' }).formatRange(a, b) : fmt({ day: 'numeric', month: 'short', year: 'numeric' }).format(a);

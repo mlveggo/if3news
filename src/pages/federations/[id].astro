@@ -22,7 +22,7 @@ const s = f.membershipSource;
 ---
 <Base title={`${f.name}, ${f.country}`} description={`${f.name}: news, competitions, championship results and contact details for functional fitness in ${f.country}.`}>
   <div class="wrap">
-    <div class="page-head"><h1>{f.name}</h1><p>National federation, <a href={u(`/regions/${f.region}/`)}>{f.country}, {regionName(f.region)}</a></p>{f.about && <p>{f.about}</p>}</div>
+    <div class="page-head"><h1>{f.name}{f.shortName && ` (${f.shortName})`}</h1><p>National federation, <a href={u(`/regions/${f.region}/`)}>{f.country}, {regionName(f.region)}</a></p>{f.about && <p>{f.about}</p>}</div>
     <aside class="source-box" style="margin-top:0" aria-label="Federation details">
       <dl class="facts">
         <dt>IF3 member</dt><dd>{f.membership === 'unverified' ? 'Not yet verified by us' : <>{f.membership === 'verified' ? 'Yes' : 'Former member'} (<a href={s!.url}>{s!.name}</a>, checked {longDate(s!.checkedOn)})</>}</dd>

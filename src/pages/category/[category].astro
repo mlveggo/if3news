@@ -1,7 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Story from '../../components/Story.astro';
-import NewsPills from '../../components/NewsPills.astro';
 import Empty from '../../components/Empty.astro';
 import EventRow from '../../components/EventRow.astro';
 import Podium from '../../components/Podium.astro';
@@ -16,7 +15,7 @@ const events = [...upcoming, ...awaiting].filter((e) => e.data.level === level);
 const results = (await getResults()).filter((r) => r.data.level === level).slice(0, 6);
 ---
 <Base title={c.name} description={c.about}>
-  <div class="wrap"><div class="page-head"><h1>{c.name}</h1><p>{c.about}</p></div><NewsPills current={c.id} />
+  <div class="wrap"><div class="page-head"><h1>{c.name}</h1><p>{c.about}</p></div>
     <section class="section">{articles.length ? <div class="stories">{articles.map((a) => <Story article={a} />)}</div> : <Empty text={`No stories in ${c.name} yet.`} />}</section>
     {level && <>
       <section class="section"><div class="section-head"><h2>Coming up</h2><a href={u('/calendar/')}>Full calendar</a></div>
