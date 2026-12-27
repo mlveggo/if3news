@@ -2,6 +2,7 @@
 title: "The Faroe Islands get their first national championship"
 summary: "It was set for 2–3 October in Tórshavn, with an easier class for pairs so that more people could join in."
 date: 2026-09-13
+updated: 2026-12-27
 category: national-championships
 origin: federation
 region: europe

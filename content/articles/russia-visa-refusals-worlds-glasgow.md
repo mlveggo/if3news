@@ -2,6 +2,7 @@
 title: "Visa refusals cut Russia’s Worlds team to five"
 summary: "The UK turned down 11 of 18 Russian athletes before the championships in Glasgow, the Russian news agency TASS reports."
 date: 2026-12-10
+updated: 2026-12-27
 category: world-championships
 origin: aggregated
 region: europe

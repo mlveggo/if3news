@@ -2,6 +2,7 @@
 title: "Germany picks its national team through a ranking"
 summary: "The Pace Programming won the first edition and may choose the German team of four until June 2027."
 date: 2026-07-09
+updated: 2026-12-27
 category: national-federations
 origin: federation
 region: europe

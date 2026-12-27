@@ -2,6 +2,7 @@
 title: "IF3 warns of “F3” name in Italy"
 summary: "IF3 says it has nothing to do with an Italian organisation that now uses the letters “F3” to promote itself."
 date: 2026-07-10
+updated: 2026-12-27
 category: if3-international
 origin: official-if3
 region: europe

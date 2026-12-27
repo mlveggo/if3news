@@ -2,6 +2,7 @@
 title: "Russia says it has a deal to host Worlds in 2029"
 summary: "The Russian federation says IF3’s president has agreed to it. IF3 has not announced anything of the kind."
 date: 2026-11-08
+updated: 2026-12-27
 category: world-championships
 origin: federation
 region: europe

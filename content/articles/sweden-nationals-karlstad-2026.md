@@ -2,6 +2,7 @@
 title: "Ljungdal and Niska win Swedish gold in Karlstad"
 summary: "The senior championships were part of SM-veckan, a week when 30 sports decide their national titles in one city."
 date: 2026-06-25
+updated: 2026-12-27
 category: national-championships
 origin: federation
 region: europe

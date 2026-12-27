@@ -2,6 +2,7 @@
 title: "Tölgyesi takes European bronze in Bath"
 summary: "Thirteen Hungarians are in the federation’s results from the European Championships for juniors, masters and teams."
 date: 2026-08-25
+updated: 2026-12-27
 category: european-championships
 origin: federation
 region: europe

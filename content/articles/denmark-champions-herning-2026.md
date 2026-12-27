@@ -2,6 +2,7 @@
 title: "Laursen and Rossen win in Denmark"
 summary: "Both 2025 winners were absent, so there were new names at the top of the podium in Herning."
 date: 2026-06-28
+updated: 2026-12-27
 category: national-championships
 origin: federation
 region: europe

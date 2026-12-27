@@ -2,6 +2,7 @@
 title: "Fedotov and Dodonova win Russian titles"
 summary: "Two hundred athletes from 40 regions competed at the Russian championships on 10–12 July."
 date: 2026-07-15
+updated: 2026-12-27
 category: national-championships
 origin: federation
 region: europe

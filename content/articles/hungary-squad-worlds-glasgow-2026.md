@@ -2,6 +2,7 @@
 title: "Hungary names 12 athletes for Worlds in Glasgow"
 summary: "Kornél Hajós, Bence Lakatos and Péter Szita make up the senior men’s team. The other nine are juniors."
 date: 2026-11-30
+updated: 2026-12-27
 category: world-championships
 origin: federation
 region: europe

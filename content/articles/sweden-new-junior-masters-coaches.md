@@ -2,6 +2,7 @@
 title: "New coaches for Sweden’s junior and masters teams"
 summary: "David Nilsson takes over the juniors and David Santa Cruz Borgstrand the masters."
 date: 2026-04-24
+updated: 2026-12-27
 category: national-federations
 origin: federation
 region: europe

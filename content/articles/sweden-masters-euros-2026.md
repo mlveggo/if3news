@@ -2,6 +2,7 @@
 title: "Fourteen Swedish medals at the Masters Euros"
 summary: "Five of them were gold when the European Championships came to Bath in August."
 date: 2026-08-23
+updated: 2026-12-27
 category: european-championships
 origin: federation
 region: europe

@@ -2,6 +2,7 @@
 title: "Four-year doping ban after Danish pairs competition"
 summary: "A blood sample from the 2024 event showed three banned substances. The athlete said someone else had given it in his name."
 date: 2026-01-07
+updated: 2026-12-27
 category: national-federations
 origin: independent
 region: europe

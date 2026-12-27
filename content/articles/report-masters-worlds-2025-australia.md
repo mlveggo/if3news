@@ -2,6 +2,7 @@
 title: "Report: Masters Worlds in Australia was short of officials"
 summary: "Eight technical officials worked at an event that would normally need 20 to 30, The Barbell Spin writes about an independent report ordered by IF3."
 date: 2026-01-07
+updated: 2026-12-27
 category: world-championships
 origin: aggregated
 region: global
