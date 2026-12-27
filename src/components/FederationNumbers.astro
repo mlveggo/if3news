@@ -1,0 +1,29 @@
+---
+import { amount, KINDS, type Numbers } from '../lib/numbers';
+import { longDate } from '../lib/site';
+interface Props { numbers?: Numbers }
+const { numbers = {} } = Astro.props;
+const found = KINDS.flatMap((k) => { const n = numbers[k.id]; return n ? [{ ...k, n }] : []; });
+const when = (d: string) => (d.length === 4 ? d : longDate(new Date(d)));
+---
+<section class="section" id="numbers">
+  <div class="section-head"><h2>Clubs and members</h2></div>
+  {found.length ? <div class="figures">{found.map(({ label, about, n }) => <div>
+    <h3>{label}</h3>
+    <p class="big">{amount(n)}</p>
+    <p>{n.covers ? `Covers ${n.covers}, so it is not part of our totals.` : about}</p>
+    {n.note && <p>{n.note}</p>}
+    <dl class="facts small">
+      <dt>From</dt><dd>{n.asOf ? when(n.asOf) : `${n.counted ? 'Counted' : 'No date given, read'} on ${longDate(n.source.checkedOn)}`}</dd>
+      <dt>{n.counted ? 'Counted' : 'In the source'}</dt><dd>{n.counted ? `By us, from the list: ${n.says}` : n.says}</dd>
+      <dt>Source</dt><dd><a href={n.source.url}>{n.source.name}</a>, checked {longDate(n.source.checkedOn)}</dd>
+    </dl>
+  </div>)}</div> : <p>We found no number of clubs or members from an official source, and we do not estimate.</p>}
+</section>
+<style>
+  .figures { display: grid; gap: 2rem 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); max-width: 62rem; }
+  .figures > div { display: grid; gap: .5rem; align-content: start; }
+  .big { font-size: clamp(2.6rem, 2rem + 2.5vw, 3.6rem); font-weight: 900; font-stretch: 80%; line-height: .95; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .big::first-letter { text-transform: uppercase; }
+  .facts { margin-top: .4rem; }
+</style>

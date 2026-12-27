@@ -231,7 +231,20 @@
         "label": "Instagram",
         "url": "https://www.instagram.com/ffbulgaria"
       }
-    ]
+    ],
+    "numbers": {
+      "clubs": {
+        "count": 7,
+        "counted": true,
+        "says": "Членове на BFFA",
+        "note": "Gyms, teams and a sports college on the federation’s member list.",
+        "source": {
+          "name": "BFFA, about us",
+          "url": "https://ffbulgaria.com/za-nas/",
+          "checkedOn": "2026-12-27"
+        }
+      }
+    }
   },
   {
     "id": "cameroon",
@@ -270,7 +283,28 @@
         "label": "Instagram",
         "url": "https://www.instagram.com/canadian_functional_fitness"
       }
-    ]
+    ],
+    "numbers": {
+      "clubs": {
+        "count": 10,
+        "says": "10 registered · 253 not yet registered",
+        "source": {
+          "name": "CF3, club directory",
+          "url": "https://cf3.thesport.fit/clubs",
+          "checkedOn": "2026-12-27"
+        }
+      },
+      "individuals": {
+        "count": 198,
+        "says": "778 members, 198 active",
+        "note": "A live count of active memberships, which includes athletes, officials and board members. It changes often.",
+        "source": {
+          "name": "CF3, member directory",
+          "url": "https://cf3.thesport.fit/members",
+          "checkedOn": "2026-12-27"
+        }
+      }
+    }
   },
   {
     "id": "central-african-republic",
@@ -388,7 +422,32 @@
         "label": "Facebook",
         "url": "https://www.facebook.com/GymDanmark"
       }
-    ]
+    ],
+    "numbers": {
+      "clubs": {
+        "count": 24,
+        "counted": true,
+        "says": "Funktionel Fitness",
+        "note": "Clubs marked “Funktionel Fitness” among the 435 clubs in GymDanmark’s club finder.",
+        "source": {
+          "name": "GymDanmark, club finder",
+          "url": "https://gymdanmark.dk/find-en-gymdanmark-gymnastik-eller-fitnessforening-naer-dig/",
+          "checkedOn": "2026-12-27"
+        }
+      },
+      "members": {
+        "count": 264123,
+        "asOf": "2025",
+        "covers": "all gymnastics and fitness",
+        "says": "Danmarks Gymnastik- og Fitnessforbund 2025: 264.123",
+        "note": "We found no separate number for functional fitness.",
+        "source": {
+          "name": "Danish sports confederation (DIF), Idrætten i tal 2025, table 13",
+          "url": "https://www.dif.dk/media/e13nmpau/idraetten-i-tal-2025.pdf",
+          "checkedOn": "2026-12-27"
+        }
+      }
+    }
   },
   {
     "id": "ecuador",
@@ -494,7 +553,19 @@
         "label": "Instagram",
         "url": "https://www.instagram.com/foroyastyrkisamband/"
       }
-    ]
+    ],
+    "numbers": {
+      "clubs": {
+        "count": 6,
+        "covers": "weightlifting, powerlifting and other strength sports",
+        "says": "Hesi seks feløgini eru limir í Føroya Styrkisamband",
+        "source": {
+          "name": "Føroya Styrkisamband, member clubs",
+          "url": "https://fss.fo/felog-i-foroya-styrkisamband/",
+          "checkedOn": "2026-12-27"
+        }
+      }
+    }
   },
   {
     "id": "finland",
@@ -518,7 +589,22 @@
         "label": "Instagram",
         "url": "https://www.instagram.com/fin2f"
       }
-    ]
+    ],
+    "numbers": {
+      "clubs": {
+        "count": 89,
+        "asOf": "2025",
+        "counted": true,
+        "covers": "weightlifting, kettlebell and functional fitness",
+        "says": "SPNL jäsenseurat 2025",
+        "note": "The Finnish federation says every member club of the weightlifting federation is also a functional fitness club.",
+        "source": {
+          "name": "Finnish Weightlifting Federation, member clubs 2025",
+          "url": "https://painonnosto.fi/wp-content/uploads/2025/08/SPNL-Jasenseurat-1.1.2025-1.pdf",
+          "checkedOn": "2026-12-27"
+        }
+      }
+    }
   },
   {
     "id": "france",
@@ -531,11 +617,11 @@
       "url": "https://functionalfitness.sport/organization/national-federations/",
       "checkedOn": "2026-12-27"
     },
-    "website": "https://fra3f.thesport.fit/",
+    "website": "https://federationfitnessfonctionnel.fr/",
     "social": [
       {
         "label": "Facebook",
-        "url": "https://www.facebook.com/assofunctionalfitnessfr/"
+        "url": "https://www.facebook.com/federationfitnessfonctionnel/"
       },
       {
         "label": "Instagram",
@@ -556,7 +642,21 @@
       "checkedOn": "2026-12-27"
     },
     "website": "https://www.gdsff.com/",
-    "social": []
+    "social": [],
+    "numbers": {
+      "individuals": {
+        "count": 200,
+        "asOf": "2026-12-07",
+        "covers": "dynamic shooting and functional fitness",
+        "says": "Registered members 200",
+        "note": "We found no separate number for functional fitness.",
+        "source": {
+          "name": "GDSFF, front page",
+          "url": "https://www.gdsff.com/en/",
+          "checkedOn": "2026-12-27"
+        }
+      }
+    }
   },
   {
     "id": "germany",
@@ -582,7 +682,31 @@
         "label": "Instagram",
         "url": "https://www.instagram.com/bundesverbandfitness/"
       }
-    ]
+    ],
+    "numbers": {
+      "clubs": {
+        "count": 81,
+        "counted": true,
+        "says": "DBVfF Mitgliedsboxen",
+        "note": "Entries on the federation’s own map. A gym and a club in Kiel share a name and are two entries.",
+        "source": {
+          "name": "DBVfF, map of member gyms",
+          "url": "https://dbvff.de/mitgliedsboxen/",
+          "checkedOn": "2026-12-27"
+        }
+      },
+      "individuals": {
+        "count": 1004,
+        "asOf": "2023-01-17",
+        "says": "1004 Mitglieder (Stand 17. Januar 2023)",
+        "note": "The newest member number we found. The same article gave 52 member gyms at the time.",
+        "source": {
+          "name": "DBVfF, season start 2023",
+          "url": "https://dbvff.de/2023/der-dbvff-startet-in-die-neue-saison/",
+          "checkedOn": "2026-12-27"
+        }
+      }
+    }
   },
   {
     "id": "ghana",
@@ -673,7 +797,19 @@
         "label": "Instagram",
         "url": "https://www.instagram.com/hunf3official"
       }
-    ]
+    ],
+    "numbers": {
+      "clubs": {
+        "count": 37,
+        "says": "jelenleg 37 tagszervezettel rendelkezik",
+        "note": "The federation calls them member organisations. Its own list named 36 when we counted it on 27 December 2026.",
+        "source": {
+          "name": "HUNF3, front page",
+          "url": "https://hunf3.com/",
+          "checkedOn": "2026-12-27"
+        }
+      }
+    }
   },
   {
     "id": "iceland",
@@ -1090,7 +1226,30 @@
         "label": "Instagram",
         "url": "https://www.instagram.com/nor3f"
       }
-    ]
+    ],
+    "numbers": {
+      "clubs": {
+        "count": 50,
+        "asOf": "2024-12-31",
+        "says": "Norges Functional Fitnessforbund, antall org: 50",
+        "source": {
+          "name": "Norwegian sports confederation (NIF), key figures 2024, pages 81–82",
+          "url": "https://www.idrettsforbundet.no/contentassets/9f94ba79767846d9a67d1a56f4054dc2/nokkeltallsrapport-2024---norges-idrettsforbund.pdf",
+          "checkedOn": "2026-12-27"
+        }
+      },
+      "members": {
+        "count": 2356,
+        "asOf": "2024-12-31",
+        "says": "Aktivitetstall 2024: 2 356",
+        "note": "Active members in the clubs: 1,304 women and 1,052 men. The year before it was 2,457.",
+        "source": {
+          "name": "Norwegian sports confederation (NIF), key figures 2024, pages 81–82",
+          "url": "https://www.idrettsforbundet.no/contentassets/9f94ba79767846d9a67d1a56f4054dc2/nokkeltallsrapport-2024---norges-idrettsforbund.pdf",
+          "checkedOn": "2026-12-27"
+        }
+      }
+    }
   },
   {
     "id": "pakistan",
@@ -1336,7 +1495,19 @@
         "label": "Instagram",
         "url": "https://www.instagram.com/spain_funcional_fitness_sf3"
       }
-    ]
+    ],
+    "numbers": {
+      "clubs": {
+        "count": 68,
+        "counted": true,
+        "says": "Clubes",
+        "source": {
+          "name": "FEDEFF, all clubs",
+          "url": "https://www.fedeff.es/clubes",
+          "checkedOn": "2026-12-27"
+        }
+      }
+    }
   },
   {
     "id": "sri-lanka",
@@ -1376,7 +1547,31 @@
         "label": "Instagram",
         "url": "https://www.instagram.com/swe3f"
       }
-    ]
+    ],
+    "numbers": {
+      "clubs": {
+        "count": 59,
+        "asOf": "2025",
+        "says": "Funktionell Fitness, antal föreningar 2025: 59",
+        "note": "Clubs with their own organisation number. SWE3F’s own region pages name 75 different clubs (counted by us on 27 December 2026).",
+        "source": {
+          "name": "Swedish sports confederation (RF), Idrottsrörelsen i siffror 2025",
+          "url": "https://www.rf.se/download/18.663e89171a0422eb8f3b84f7/1788246826568/2025%20Idrottsro%CC%88relsen%20i%20siffror%20-%20RF.pdf",
+          "checkedOn": "2026-12-27"
+        }
+      },
+      "members": {
+        "count": 908,
+        "asOf": "2024",
+        "says": "Funktionell Fitness, aktiv i idrott 2024: 908",
+        "note": "People who took part in a club’s activities at least once in the year. 51% are men.",
+        "source": {
+          "name": "Swedish sports confederation (RF), Idrottsrörelsen i siffror 2025",
+          "url": "https://www.rf.se/download/18.663e89171a0422eb8f3b84f7/1788246826568/2025%20Idrottsro%CC%88relsen%20i%20siffror%20-%20RF.pdf",
+          "checkedOn": "2026-12-27"
+        }
+      }
+    }
   },
   {
     "id": "switzerland",
@@ -1390,7 +1585,20 @@
       "checkedOn": "2026-12-27"
     },
     "website": "https://www.swissfunctionalfitness.ch/",
-    "social": []
+    "social": [],
+    "numbers": {
+      "clubs": {
+        "count": 40,
+        "precision": "more-than",
+        "says": "Über 40 Boxen aus der ganzen Schweiz sind Mitglied",
+        "note": "The list for 2026/2027 on the same page named 38 gyms when we counted it.",
+        "source": {
+          "name": "Swiss Functional Fitness, member gyms",
+          "url": "https://www.swissfunctionalfitness.ch/boxen",
+          "checkedOn": "2026-12-27"
+        }
+      }
+    }
   },
   {
     "id": "tanzania",
