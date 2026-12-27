@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
+import vm from 'node:vm';
 import { parse } from 'yaml';
 import { extractLinks, findFeeds, parseFeed } from '../scripts/lib/feeds.mjs';
 import { robotsAllows } from '../scripts/lib/http.mjs';
@@ -13,6 +14,7 @@ import { CATEGORIES, collectedIssue, ORIGINS, parseForm, readMarker, REGIONS, sl
 import { toIcs } from '../src/lib/ics.ts';
 import { medalTable } from '../src/lib/medals.ts';
 import { search } from '../src/lib/search.ts';
+import { worker } from '../src/lib/worker.ts';
 
 const run = promisify(execFile);
 const rss = (day) => `<?xml version="1.0"?><rss version="2.0"><channel><title>F</title>
@@ -124,4 +126,61 @@ test('search folds accents and ranks titles first', () => {
   const d = (title, text) => ({ kind: '', title, text, more: '', url: '' });
   assert.deepEqual(search([d('Other', 'in Malmö'), d('Malmö open', '')], 'malmo').map((x) => x.title), ['Malmö open', 'Other']);
   assert.equal(search([d('A', '')], 'zz').length, 0);
+});
+
+// Runs the service worker against a small stand-in for the browser's caches.
+const startWorker = (site, existing = {}) => {
+  const host = 'https://o.test', on = {}, key = (r) => new URL(r.url ?? r, host).href;
+  const stores = new Map(Object.entries(existing).map(([name, urls]) => [name, new Map(urls.map((u) => [key(u), 'old']))]));
+  const open = (s) => ({
+    put: async (r, res) => { s.delete(key(r)); s.set(key(r), await res.text()); },
+    match: async (r) => (s.has(key(r)) ? new Response(s.get(key(r))) : undefined),
+    keys: async () => [...s.keys()].map((url) => ({ url })),
+    delete: async (r) => s.delete(key(r)),
+  });
+  const net = { online: true };
+  vm.runInNewContext(worker('/news/'), {
+    URL, location: { origin: host }, skipWaiting() {}, clients: { claim: async () => {} }, addEventListener: (type, fn) => { on[type] = fn; },
+    caches: { open: async (n) => open(stores.get(n) ?? stores.set(n, new Map()).get(n)), keys: async () => [...stores.keys()], delete: async (n) => stores.delete(n) },
+    fetch: async (r) => {
+      if (!net.online) throw new TypeError('offline');
+      const path = new URL(key(r)).pathname;
+      return path in site ? new Response(site[path]) : new Response('', { status: 404 });
+    },
+  });
+  const fire = async (type, more = {}) => {
+    const waits = []; let answer;
+    on[type]({ waitUntil: (p) => waits.push(p), respondWith: (p) => { answer = p; }, ...more });
+    const res = await answer;
+    await Promise.all(waits);
+    return res;
+  };
+  return { stores, net, fire, visit: async (path) => (await fire('fetch', { request: { url: host + path, method: 'GET', mode: 'navigate' } })).text() };
+};
+const SHELL = { '/news/': '<link href="/news/_astro/a.x1.css">', '/news/_astro/a.x1.css': '@font-face{src:url(/news/_astro/f.x2.woff2)format("woff2")}', '/news/_astro/f.x2.woff2': 'font' };
+
+test('offline: the first visit saves the homepage with its styles and fonts', async () => {
+  const w = startWorker(SHELL);
+  await w.fire('install');
+  w.net.online = false;
+  for (const [path, text] of Object.entries(SHELL)) assert.equal(await w.visit(path), text);
+  await assert.rejects(startWorker({ '/news/': SHELL['/news/'] }).fire('install'), /a\.x1\.css answered 404/);
+});
+test('offline: many pages never push out the homepage or shared files', async () => {
+  const pages = Object.fromEntries(Array.from({ length: 80 }, (_, i) => [`/news/p${i}/`, `page ${i}`]));
+  const w = startWorker({ ...SHELL, ...pages });
+  await w.fire('install');
+  for (const path of Object.keys(pages)) await w.visit(path);
+  w.net.online = false;
+  for (const [path, text] of Object.entries(SHELL)) assert.equal(await w.visit(path), text);
+  assert.equal(await w.visit('/news/p79/'), 'page 79');
+  assert.equal(await w.visit('/news/p20/'), 'page 20');
+  assert.equal(await w.visit('/news/p19/'), SHELL['/news/'], 'older pages give way to the homepage');
+});
+test('offline: caches of other sites on the same host are left alone', async () => {
+  const others = { 'pages-1': ['/other/'], 'if3news:/other/:pages-0': ['/other/'] };
+  const w = startWorker(SHELL, { ...others, 'if3news:/news/:pages-0': ['/news/old/'] });
+  await w.fire('install');
+  await w.fire('activate');
+  assert.deepEqual([...w.stores.keys()].sort(), [...Object.keys(others), 'if3news:/news/:assets-1', 'if3news:/news/:pages-1'].sort());
 });
