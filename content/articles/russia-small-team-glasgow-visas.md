@@ -2,6 +2,7 @@
 title: "Russia returns to Worlds with a small team"
 summary: "The federation planned for 15 athletes in Glasgow. Visa problems kept some of them at home."
 date: 2026-12-11
+updated: 2026-12-27
 category: world-championships
 origin: federation
 region: europe
