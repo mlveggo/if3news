@@ -2,54 +2,267 @@
 import Base from '../layouts/Base.astro';
 import Podium from '../components/Podium.astro';
 import Empty from '../components/Empty.astro';
-import { getResults } from '../lib/data';
-import { medalTable } from '../lib/medals';
-const results = await getResults();
-const uniq = (xs: (string | number | undefined)[]) => [...new Set(xs.filter((x) => x !== undefined && x !== ''))].sort();
-const filters = [
-  ['year', 'Year', uniq(results.map((r) => r.data.year)).reverse()],
-  ['competition', 'Competition', uniq(results.map((r) => r.data.competition))],
-  ['country', 'Country', uniq(results.flatMap((r) => [r.data.country, ...r.data.podium.map((p) => p.country)]))],
-  ['division', 'Division', uniq(results.map((r) => r.data.division))],
-  ['age', 'Age category', uniq(results.map((r) => r.data.ageCategory))],
-  ['gender', 'Gender', uniq(results.map((r) => r.data.gender))],
-] as const;
+import leaderboards from '../../data/leaderboards.json';
+import { getFederations, getResults } from '../lib/data';
+import { type Board, byEvent, notes, options, rankings, rankRows, toRow } from '../lib/results';
+import { longDate, SITE } from '../lib/site';
+
+const results = (await getResults()).map((r) => ({ r, row: toRow(r.data) }));
+const rows = results.map((x) => x.row);
+const boards: Board[] = SITE.demo ? [] : leaderboards;
+const region = new Map((await getFederations()).map((f) => [f.data.country, f.data.region]));
+
+// One fold per competition and year: championships of the world first, national ones last.
+type Group = { key: string; year: number; name: string; place?: string; national: boolean; order: number; items: typeof results; boards: Board[] };
+const groups = new Map<string, Group>();
+const group = (year: number, name: string, level: string, country?: string) => {
+  const key = `${year} ${name}`, national = level === 'national';
+  const order = (national ? 4 : level === 'world' ? 0 : 2) + (/Masters|Junior/.test(name) && !national ? 1 : 0);
+  if (!groups.has(key)) groups.set(key, { key, year, name, place: country, national, order, items: [], boards: [] });
+  return groups.get(key)!;
+};
+for (const x of results) group(x.r.data.year, x.r.data.competition, x.r.data.level, x.r.data.country).items.push(x);
+for (const b of boards) group(b.year, b.competition, b.level, b.country).boards.push(b);
+const list = [...groups.values()].sort((a, b) => b.year - a.year || a.order - b.order || a.name.localeCompare(b.name));
+for (const g of list) g.items.sort((a, b) => byEvent(a.row, b.row));
+
+/** Each page the group was taken from, once: links that only differ in the part after # are the same page. */
+const sources = (g: Group) => [...new Map(g.items.map(({ r: { data: { source: s } } }) => [s.url.split('#')[0], s])).entries()].map(([url, s]) => ({ ...s, url }));
+const plate = (g: Group) => `r-${(g.place && region.get(g.place)) || (/European/.test(g.name) ? 'europe' : /Asian/.test(g.name) ? 'asia' : /Pan-American/.test(g.name) ? 'north-america' : 'global')}`;
+const count = (n: number) => `${n} ${n === 1 ? 'result' : 'results'}`;
+
+const rank = rankings(rows, {}), note = notes(rank);
+const years = rows.map((r) => +r.year);
+const filters = [['year', 'Year'], ['event', 'Athletes'], ['age', 'Age group'], ['country', 'Country'], ['competition', 'Competition']] as const;
+const all = { year: 'All years', event: 'Everyone', age: 'All ages', country: 'All countries', competition: 'All competitions' };
+const newest = list.findIndex((g) => g.items.length);
 ---
-<Base title="Results and rankings" description="Championship podiums and medal tables for functional fitness, each linked to its source.">
-  <div class="wrap">
-    <div class="page-head"><h1>Results and rankings</h1><p>Championship podiums, each linked to the source it was taken from.</p></div>
-    {results.length === 0 ? <section style="padding-bottom:3rem"><Empty text="No results published yet. We are not filling this page from memory: a podium appears here once we can link it to an official results page." action="Send us results" /></section> : <>
-      <form class="filters" id="filters">{filters.map(([key, name, options]) => <label>{name}<select name={key}><option value="">All</option>{options.map((o) => <option>{o}</option>)}</select></label>)}</form>
-      <p id="count" role="status" class="small">{results.length} podiums</p>
-      <div class="two section">
-        <section><div class="section-head"><h2>Podiums</h2></div><div id="results">{results.map((r) => <Podium result={r} />)}</div><p id="none" hidden>No podiums match. Clear a filter to see more.</p></section>
-        <section><div class="section-head"><h2>Medal table</h2></div><p class="small">Counts the international podiums shown here. National championships are left out, and so are podiums we have no source for.</p>
-          <table><thead><tr><th scope="col">Country</th><th scope="col">Gold</th><th scope="col">Silver</th><th scope="col">Bronze</th></tr></thead><tbody id="medals">{medalTable(results.filter((r) => r.data.level !== 'national').map((r) => r.data.podium)).map(([c, m]) => <tr><td>{c}</td>{m.map((n) => <td>{n}</td>)}</tr>)}</tbody></table></section>
-      </div></>}
+<Base title="Results and rankings" description="Functional fitness podiums from World and national championships, with medal tables by country and athlete. Every result links to its source.">
+  <div class="wrap results" id="page">
+    <div class="page-head"><h1>Results and rankings</h1>
+      {rows.length > 0 && <p>{rows.length} results from {Math.min(...years)} to {Math.max(...years)}, each group with the official page it was taken from. The rankings are our own count of these results. IF3 has <a href="#if3-ranking">its own world ranking</a>.</p>}</div>
+    {rows.length === 0 ? <section style="padding-bottom:3rem"><Empty text="No results published yet. We are not filling this page from memory: a podium appears here once we can link it to an official results page." action="Send us results" /></section> : <>
+      <form class="filters" id="filters" autocomplete="off" aria-label="Filter results">
+        {filters.map(([key, name]) => <label class={key}>{name}<select name={key}><option value="">{all[key]}</option>{options(rows, {}, key, boards).map(([v, n]) => <option value={v}>{v} ({n || 'link'})</option>)}</select></label>)}
+      </form>
+      <div class="bar-line"><p id="count" role="status">{count(rows.length)}</p><button class="chip" id="who" type="button" hidden></button><button class="button light" id="clear" type="button" hidden>Clear filters</button></div>
+      <nav class="views" aria-label="Show"><a href="#podiums">Podiums</a><a href="#countries">Countries</a><a href="#athletes">Athletes</a></nav>
+      <div class="front">
+        <section id="podiums" data-pane>
+          <div class="section-head"><h2>Podiums</h2><button class="plain-button" id="fold" type="button" hidden>Open all</button></div>
+          <div id="results">{list.map((g, i) => <>
+            {g.items.length > 0 && <details class={`comp ${plate(g)}`} data-year={g.year} data-competition={g.name} data-level={toRow(g.items[0].r.data).level} data-country={g.national ? g.place : undefined} open={i === newest}>
+              <summary><span class="day"><b>{g.year}</b></span><span class="comp-name"><h3>{g.name}</h3><span class="small">{!g.national && `${g.place}. `}<span class="n">{count(g.items.length)}</span></span></span></summary>
+              <div class="comp-body">
+                {g.items.every(({ row }) => row.podium.length === 1) && <p class="small">The source names the winners only.</p>}
+                <div class="grid">{g.items.map(({ r }) => <Podium result={r} slim />)}</div>
+                <p class="small">Source: {sources(g).map((s, j) => <>{j > 0 && '; '}<a href={s.url}>{s.name}</a></>)}. Checked {longDate(sources(g)[0].checkedOn)}.</p>
+              </div>
+            </details>}
+            {g.boards.map((b) => <p class={`comp board ${plate(g)}`} data-board={boards.indexOf(b)}><span class="day"><b>{g.year}</b></span><span class="comp-name"><a href={b.url}>{g.name}{b.part && `, ${b.part}`}</a><span class="small">{b.groups.join(', ')}. Results on {b.on}.</span></span></p>)}
+          </>)}</div>
+          <div class="empty" id="none" hidden><p>No results match these filters.</p><p><button class="button" type="button" id="clear-none">Clear filters</button></p></div>
+        </section>
+        <div class="front-side">
+          <section id="countries" data-pane><div class="section-head"><h2>Medals by country</h2></div>
+            <p class="small" id="country-note">{note.countries}</p>
+            <table class="ranks" data-top="10"><thead><tr><th scope="col"><span class="visually-hidden">Rank</span></th><th scope="col">Country</th><th scope="col" class="p1"><b>1<span class="visually-hidden">st places</span></b></th><th scope="col" class="p2"><b>2<span class="visually-hidden">nd places</span></b></th><th scope="col" class="p3"><b>3<span class="visually-hidden">rd places</span></b></th><th scope="col">Total</th></tr></thead><tbody set:html={rankRows(rank.countries, {})} /></table>
+          </section>
+          <section id="athletes" data-pane><div class="section-head"><h2>Medals by athlete</h2></div>
+            <p class="small" id="athlete-note">{note.athletes}</p>
+            <table class="ranks" data-top="20"><thead><tr><th scope="col"><span class="visually-hidden">Rank</span></th><th scope="col">Athlete</th><th scope="col" class="p1"><b>1<span class="visually-hidden">st places</span></b></th><th scope="col" class="p2"><b>2<span class="visually-hidden">nd places</span></b></th><th scope="col" class="p3"><b>3<span class="visually-hidden">rd places</span></b></th><th scope="col">Total</th></tr></thead><tbody set:html={rankRows(rank.athletes, {})} /></table>
+          </section>
+          {!SITE.demo && <section class="empty" id="if3-ranking"><h2>IF3’s own world ranking</h2>
+            <p>IF3 publishes an official ranking of individual athletes. It is separate from the medal counts here.</p>
+            <p class="links"><a href="https://functionalfitness.sport/ranking/">How the IF3 ranking works</a><a href="https://if3.thesport.fit/ranking">Current IF3 standings</a></p></section>}
+        </div>
+      </div>
+      <section class="section" id="missing"><div class="section-head"><h2>What is not here</h2></div>
+        <ul class="gaps">
+          <li>We only count the results we have. Many championships are missing, so a country or athlete can have more medals than the tables show.</li>
+          {boards.length > 0 && <li>Most European, Asian and Pan-American championships, and some national ones, are on result services that do not allow copying, are not final, or do not say which country the medallists are from. The Russian federation prints names in Cyrillic only. We link to those results in the list (marked ↗), but their medals are not in the tables.</li>}
+          {boards.length > 0 && <li>IF3 says it <a href="https://if3.thesport.fit/worlds">does not hold the results</a> of the World Championships of 2018, 2019, 2021 and 2023. Only the separate masters events of 2019, 2021 and 2023 are here.</li>}
+          <li>Medals are added together only when the name is spelled the same and the country is the same, or when a federation confirms that two spellings are one person.</li>
+          <li>Results where a name is cut short or the country is clearly wrong in the source are left out, and so are age groups under 18.</li>
+        </ul></section>
+    </>}
   </div>
 </Base>
+{boards.length > 0 && <script is:inline type="application/json" id="boards" set:html={JSON.stringify(boards.map(({ year, competition, level, country, groups, on, url }) => ({ year, competition, level, country, groups, on, url }))).replace(/</g, '\\u003c')} />}
+<noscript><style is:inline>.filters, .views { display: none !important; } details::details-content { content-visibility: visible; block-size: auto; }</style></noscript>
 <script>
-  import { medalTable } from '../lib/medals';
-  const form = document.querySelector<HTMLFormElement>('#filters');
+  import { type Board, boardMatches, hits, KEYS, type Level, matches, notes, options, query, rankings, rankRows, readWant, type Row, type Want } from '../lib/results';
+  const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
+  const page = $('#page'), form = document.querySelector<HTMLFormElement>('#filters');
   if (form) {
-    const rows = [...document.querySelectorAll<HTMLElement>('#results .result')];
-    const apply = () => {
-      const want = [...new FormData(form)].filter(([, v]) => v) as [string, string][];
-      const shown = rows.filter((r) => {
-        const ok = want.every(([k, v]) => (k === 'country' ? (JSON.parse(r.dataset.country!) as string[]).includes(v) : r.dataset[k] === v));
-        r.hidden = !ok;
-        return ok;
-      });
-      document.querySelector('#count')!.textContent = `${shown.length} ${shown.length === 1 ? 'podium' : 'podiums'}`;
-      document.querySelector<HTMLElement>('#none')!.hidden = shown.length > 0;
-      const table = medalTable(shown.filter((r) => r.dataset.level !== 'national').map((r) => (JSON.parse(r.dataset.podium!) as [number, string][]).map(([place, country]) => ({ place, country }))));
-      document.querySelector('#medals')!.replaceChildren(...table.map(([c, m]) => {
-        const tr = document.createElement('tr');
-        for (const v of [c, ...m]) tr.insertCell().textContent = String(v);
-        return tr;
-      }));
+    const boards: Board[] = JSON.parse(document.querySelector('#boards')?.textContent ?? '[]');
+    const boardRows = [...document.querySelectorAll<HTMLElement>('[data-board]')].map((el) => ({ el, board: boards[+el.dataset.board!] }));
+    // The page itself is the data: every podium is already in it.
+    const groups = [...document.querySelectorAll<HTMLDetailsElement>('details.comp')].map((el) => ({
+      el, n: el.querySelector<HTMLElement>('.n')!, start: el.open,
+      items: [...el.querySelectorAll<HTMLElement>('.result')].map((item) => {
+        const li = [...item.querySelectorAll('li')];
+        const row: Row = {
+          year: el.dataset.year!, competition: el.dataset.competition!, event: item.dataset.event!, age: item.dataset.age!, level: el.dataset.level as Level, team: item.dataset.team === 'true',
+          podium: li.map((x) => ({ place: +x.children[0].textContent!, name: x.children[1].textContent!, country: x.children[2]?.textContent ?? el.dataset.country! })),
+        };
+        return { item, li, row };
+      }),
+    }));
+    const rows = groups.flatMap((g) => g.items.map((x) => x.row));
+    const selects = [...form.querySelectorAll('select')];
+    const first = new Map(selects.map((s) => [s, s.options[0].text]));
+    const count = (n: number, of?: number) => `${of && of !== n ? `${n} of ${of}` : n} ${(of ?? n) === 1 ? 'result' : 'results'}`;
+    const clear = $('#clear'), fold = $('#fold'), who = $('#who');
+    let want: Want = {};
+
+    const show = () => {
+      const active = KEYS.some((k) => want[k]), found = rankings(rows, want), note = notes(found);
+      for (const s of selects) {
+        const key = s.name as 'year', now = want[key] ?? '';
+        s.replaceChildren(new Option(first.get(s), ''), ...options(rows, want, key, boards).map(([v, n]) => new Option(v === now ? v : `${v} (${n || 'link'})`, v)));
+        s.value = now;
+        s.classList.toggle('set', !!now);
+      }
+      let opened = false;
+      for (const g of groups) {
+        let n = 0;
+        for (const { item, li, row } of g.items) {
+          const ok = matches(row, want), mine = want.athlete || (want.country && row.level !== 'national') ? hits(row, want) : [];
+          item.hidden = !ok;
+          if (ok) n++;
+          li.forEach((x, i) => x.classList.toggle('hit', mine.includes(row.podium[i])));
+        }
+        g.el.hidden = n === 0;
+        g.n.textContent = count(n, g.items.length);
+        // Few enough to read at once: open them all. Otherwise only the newest.
+        if (n) { g.el.open = active ? found.podiums <= 24 || !opened : g.start; opened = true; }
+      }
+      const links = boardRows.filter(({ el, board }) => !(el.hidden = !boardMatches(board, want))).length;
+      $('#count').textContent = count(found.podiums, rows.length) + (want.country && !want.athlete ? ` with a medal for ${want.country}` : '') + (links ? `, and ${links} ${links === 1 ? 'link' : 'links'} to results elsewhere` : '');
+      $('#none').hidden = found.podiums + links > 0;
+      clear.hidden = !active;
+      who.hidden = !want.athlete;
+      who.textContent = `${want.athlete} ×`;
+      who.setAttribute('aria-label', `Show all athletes, not only ${want.athlete}`);
+      fold.hidden = !found.podiums;
+      label();
+      const table = (id: string, html: string, note: string) => {
+        const box = $(id), body = box.querySelector('tbody')!;
+        body.innerHTML = html;
+        box.querySelector('table')!.hidden = !html;
+        box.querySelector('p')!.textContent = note;
+        more(box);
+      };
+      table('#countries', rankRows(found.countries, want), note.countries);
+      table('#athletes', rankRows(found.athletes, want), note.athletes);
     };
-    form.addEventListener('change', apply);
-    apply();
+    const label = () => { fold.textContent = groups.some((g) => !g.el.hidden && !g.el.open) ? 'Open all' : 'Fold all'; };
+    const more = (box: HTMLElement) => {
+      const t = box.querySelector<HTMLElement>('table')!, n = t.querySelectorAll('tbody tr').length, top = +t.dataset.top!;
+      let b = box.querySelector<HTMLButtonElement>('.more');
+      if (!b) {
+        b = Object.assign(document.createElement('button'), { type: 'button', className: 'button light more' });
+        b.addEventListener('click', () => { t.toggleAttribute('data-all'); more(box); });
+        box.append(b);
+      }
+      b.hidden = n <= top;
+      b.textContent = t.hasAttribute('data-all') ? `Show the top ${top}` : `Show all ${n}`;
+    };
+    /** Selects change the address in place. Links and Clear add a step, so Back undoes them. */
+    const go = (next: Want, step: boolean) => {
+      want = next;
+      history[step ? 'pushState' : 'replaceState'](null, '', location.pathname + query(want) + location.hash);
+      show();
+    };
+    form.addEventListener('change', () => go({ ...want, ...Object.fromEntries(selects.map((s) => [s.name, s.value || undefined])) }, false));
+    form.addEventListener('submit', (e) => e.preventDefault());
+    for (const b of [clear, $('#clear-none')]) b.addEventListener('click', () => { go({}, true); selects[0].focus({ preventScroll: true }); });
+    who.addEventListener('click', () => { go({ ...want, athlete: undefined }, true); clear.focus({ preventScroll: true }); });
+    fold.addEventListener('click', () => {
+      const open = fold.textContent === 'Open all';
+      for (const g of groups) if (!g.el.hidden) g.el.open = open;
+      label();
+    });
+    for (const g of groups) g.el.addEventListener('toggle', label);
+
+    // On a phone one part shows at a time. The address keeps which one.
+    const tabs = [...document.querySelectorAll<HTMLAnchorElement>('.views a')];
+    const view = () => {
+      const id = tabs.some((a) => a.hash === location.hash) ? location.hash : '#podiums';
+      page.dataset.view = id.slice(1);
+      for (const a of tabs) a.toggleAttribute('aria-current', a.hash === id);
+    };
+    const open = (hash: string) => { history.replaceState(null, '', location.pathname + location.search + hash); view(); };
+    for (const a of tabs) a.addEventListener('click', (e) => { e.preventDefault(); open(a.hash); });
+    page.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('.ranks a');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      go(readWant(a.search, rows, boards), true);
+      open('#podiums');
+      $('.bar-line').scrollIntoView({ block: 'start' });
+    });
+    const read = () => { want = readWant(location.search, rows, boards); view(); show(); };
+    addEventListener('popstate', read);
+    addEventListener('hashchange', view);
+    read();
   }
 </script>
+<style is:global>
+  .results .page-head { padding-bottom: 1.25rem; }
+  .results .filters { grid-template-columns: 1fr 1fr; gap: .8rem; padding: 1rem; margin: 0 -1rem; }
+  .results .filters .competition { grid-column: 1 / -1; }
+  .results .filters label { min-width: 0; }
+  .results .filters select { text-overflow: ellipsis; min-height: 2.9rem; }
+  .results .filters .set { background: var(--pop); font-weight: 700; }
+  .bar-line { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; min-height: 3.9rem; padding-block: .6rem; scroll-margin-top: 3.5rem; }
+  .bar-line p { font-weight: 750; margin-right: auto; }
+  .bar-line .button { padding: .6rem .9rem; box-shadow: inset 0 0 0 2px var(--ink); }
+  .chip { background: var(--pop); color: var(--ink); border: 0; font: 700 1rem/1.2 var(--head); padding: .6rem .8rem; cursor: pointer; }
+  .plain-button { background: none; border: 0; padding: .5rem 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+  .plain-button:hover { background: var(--pop); }
+  .views { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 1.25rem; border: 2px solid var(--ink); }
+  .views a { padding: .75rem .3rem; text-align: center; font-weight: 750; text-decoration: none; } .views a + a { border-left: 2px solid var(--ink); }
+  .views a[aria-current] { background: var(--ink); color: #fff; }
+  .results .front-side { padding-top: 0; }
+
+  .comp { border-top: 1px solid var(--line); }
+  #results > .comp:first-child { border-top: 0; }
+  .comp > summary, .board { position: relative; display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto; gap: .9rem; align-items: center; padding-block: .7rem; }
+  .comp > summary { cursor: pointer; list-style: none; } .comp > summary::-webkit-details-marker { display: none; }
+  .comp > summary::after, .board::after { content: '+'; font-weight: 800; font-size: 1.7rem; line-height: 1; width: 1.6rem; text-align: center; }
+  .comp[open] > summary::after { content: '–'; } .board::after { content: '↗'; font-size: 1.3rem; }
+  .comp .day { min-height: 2.9rem; } .comp .day b { font-size: 1.5rem; }
+  .comp h3, .board a { font-size: 1.35rem; line-height: 1.1; } .comp-name { display: grid; gap: .15rem; }
+  .comp > summary:hover h3, .board:hover a { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--pop); }
+  .board a { font-weight: 850; font-stretch: 78%; letter-spacing: -.012em; text-decoration: none; } .board a:hover { background: none; } .board a::after { content: ''; position: absolute; inset: 0; }
+  .board .day { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--c, var(--ink)); }
+  .board.r-south-america .day { box-shadow: inset 0 0 0 2px var(--steel); }
+  .comp-body { display: grid; gap: 1rem; padding-block: .3rem 1.6rem; }
+  .comp-body .grid { gap: 1.3rem 2.5rem; }
+  .result.slim { border: 0; padding: 0; gap: .35rem; }
+  .result h4 { margin: 0; font-size: 1.05rem; font-weight: 750; line-height: 1.2; border-bottom: 2px solid var(--ink); padding-bottom: .3rem; }
+  .result .hit { background: var(--pop); box-shadow: -.3rem 0 0 var(--pop), .3rem 0 0 var(--pop); } .result .hit .small { color: var(--ink); }
+  .result li > span { min-width: 0; overflow-wrap: anywhere; }
+
+  .ranks { margin-top: .8rem; }
+  .ranks th, .ranks td { padding: .5rem .3rem; } .ranks thead th { border-bottom: 2px solid var(--ink); font-size: .925rem; vertical-align: bottom; }
+  .ranks thead b { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; } .ranks .p1, .ranks .p2, .ranks .p3 { width: 2.1rem; }
+  .ranks th:nth-child(2) { text-align: left; font-weight: 700; width: 100%; } .ranks tbody th .small { display: block; font-weight: 400; }
+  .ranks td:first-child { color: var(--ink-soft); } .ranks td:last-child { font-weight: 750; } .ranks .nil { color: #86837a; }
+  .results[data-view] .ranks[data-top='10']:not([data-all]) tbody tr:nth-child(n + 11), .results[data-view] .ranks[data-top='20']:not([data-all]) tbody tr:nth-child(n + 21) { display: none; }
+  .results .more { box-shadow: inset 0 0 0 2px var(--ink); font-size: 1rem; padding: .8rem; }
+  #if3-ranking h2 { font-size: 1.5rem; margin-bottom: .6rem; } #if3-ranking { scroll-margin-top: 4rem; }
+  .gaps { margin: 0; padding-left: 1.2rem; max-width: 46rem; } .gaps li + li { margin-top: .5rem; }
+
+  @media (max-width: 63.99rem) {
+    .results[data-view='podiums'] :is(#countries, #athletes), .results[data-view='countries'] :is(#podiums, #athletes), .results[data-view='athletes'] :is(#podiums, #countries) { display: none; }
+  }
+  @media (min-width: 40rem) { .results .filters { grid-template-columns: repeat(4, 1fr); margin-inline: 0; } }
+  @media (min-width: 64rem) {
+    .views { display: none; }
+    .results .filters { grid-template-columns: .8fr .8fr 1fr 1.1fr 2fr; } .results .filters .competition { grid-column: auto; }
+    .results .front { grid-template-columns: minmax(0, 1fr) 23rem; }
+  }
+</style>
