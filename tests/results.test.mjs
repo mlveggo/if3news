@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { boardMatches, KEYS, matches, notes, options, query, rankings, rankRows, readWant, toRow } from '../src/lib/results.ts';
+import { APART, boardMatches, KEYS, matches, notes, options, query, rankings, rankRows, readWant, toRow } from '../src/lib/results.ts';
 
 const read = async (f) => JSON.parse(await readFile(new URL(`../data/${f}.json`, import.meta.url), 'utf8'));
 const results = await read('results'), boards = await read('leaderboards'), rows = results.map(toRow);
@@ -20,6 +20,20 @@ test('results: country filter looks at the medallists, not the host', () => {
   assert.equal(matches(small[1], { country: 'Finland' }), true);
   assert.equal(matches(small[0], { country: 'Finland' }), false);
   assert.equal(matches(small[1], { country: 'Finland', athlete: 'Dan' }), false, 'athlete and country must be the same person');
+});
+test('results: "Masters" covers every Masters age group, and nothing else', () => {
+  const list = [small[0], small[3], make({ ageCategory: 'Masters 40-44' }, ['Flo', 'Norway'])];
+  assert.deepEqual(options(list, {}, 'age'), [['Senior', 1], ['Masters', 2], ['Masters 30-34', 1], ['Masters 40-44', 1]]);
+  assert.deepEqual(list.map((r) => matches(r, { age: 'Masters' })), [false, true, true]);
+  assert.deepEqual(readWant('?age=Masters', list), { age: 'Masters' });
+});
+test('rankings: names with two IF3 profiles are never added together', () => {
+  const { athletes } = rankings(rows, {});
+  for (const who of APART) {
+    const found = athletes.filter((a) => `${a.name}, ${a.country}` === who);
+    assert.ok(found.length > 1 && found.every((a) => a.year && a.medals[0] + a.medals[1] + a.medals[2] === 1), who);
+  }
+  assert.ok(athletes.every((a) => !a.year || APART.includes(`${a.name}, ${a.country}`)));
 });
 test('rankings: national championships never count for a country', () => {
   const r = rankings(small, {});
@@ -59,7 +73,7 @@ test('filters: address round trip, unknown values are dropped', () => {
 });
 
 // The published data
-const wants = [{}, { year: '2026' }, { country: 'Sweden' }, { country: 'Norway', event: 'Women' }, { event: 'Men', age: 'Masters 50-54' }, { competition: 'IF3 World Championships', event: 'Women' }];
+const wants = [{}, { year: '2026' }, { country: 'Sweden' }, { country: 'Norway', event: 'Women' }, { age: 'Masters' }, { age: 'Junior', year: '2025' }, { event: 'Men', age: 'Masters 50-54' }, { competition: 'IF3 World Championships', event: 'Women' }];
 test('filters: every choice offered gives a result or a link, and the number is right', () => {
   for (const want of wants) for (const key of KEYS.filter((k) => k !== 'athlete')) for (const [value, n] of options(rows, want, key, boards)) {
     const next = { ...want, [key]: value };

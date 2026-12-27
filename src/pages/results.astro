@@ -4,8 +4,8 @@ import Podium from '../components/Podium.astro';
 import Empty from '../components/Empty.astro';
 import leaderboards from '../../data/leaderboards.json';
 import { getFederations, getResults } from '../lib/data';
-import { type Board, byEvent, notes, options, rankings, rankRows, toRow } from '../lib/results';
-import { longDate, SITE } from '../lib/site';
+import { APART, type Board, byEvent, label, notes, options, rankings, rankRows, toRow } from '../lib/results';
+import { longDate, SITE, u } from '../lib/site';
 
 const results = (await getResults()).map((r) => ({ r, row: toRow(r.data) }));
 const rows = results.map((x) => x.row);
@@ -43,7 +43,7 @@ const newest = list.findIndex((g) => g.items.length);
       {rows.length > 0 && <p>{rows.length} results from {Math.min(...years)} to {Math.max(...years)}, each group with the official page it was taken from. The rankings are our own count of these results. IF3 has <a href="#if3-ranking">its own world ranking</a>.</p>}</div>
     {rows.length === 0 ? <section style="padding-bottom:3rem"><Empty text="No results published yet. We are not filling this page from memory: a podium appears here once we can link it to an official results page." action="Send us results" /></section> : <>
       <form class="filters" id="filters" autocomplete="off" aria-label="Filter results">
-        {filters.map(([key, name]) => <label class={key}>{name}<select name={key}><option value="">{all[key]}</option>{options(rows, {}, key, boards).map(([v, n]) => <option value={v}>{v} ({n || 'link'})</option>)}</select></label>)}
+        {filters.map(([key, name]) => <label class={key}>{name}<select name={key}><option value="">{all[key]}</option>{options(rows, {}, key, boards).map(([v, n]) => <option value={v}>{label(key, v)} ({n || 'link'})</option>)}</select></label>)}
       </form>
       <div class="bar-line"><p id="count" role="status">{count(rows.length)}</p><button class="chip" id="who" type="button" hidden></button><button class="button light" id="clear" type="button" hidden>Clear filters</button></div>
       <nav class="views" aria-label="Show"><a href="#podiums">Podiums</a><a href="#countries">Countries</a><a href="#athletes">Athletes</a></nav>
@@ -77,12 +77,12 @@ const newest = list.findIndex((g) => g.items.length);
             <p class="links"><a href="https://functionalfitness.sport/ranking/">How the IF3 ranking works</a><a href="https://if3.thesport.fit/ranking">Current IF3 standings</a></p></section>}
         </div>
       </div>
-      <section class="section" id="missing"><div class="section-head"><h2>What is not here</h2></div>
+      <section class="section" id="missing"><div class="section-head"><h2>What is not here</h2><a href={u('/submit/')}>Send us results</a></div>
         <ul class="gaps">
           <li>We only count the results we have. Many championships are missing, so a country or athlete can have more medals than the tables show.</li>
           {boards.length > 0 && <li>Most European, Asian and Pan-American championships, and some national ones, are on result services that do not allow copying, are not final, or do not say which country the medallists are from. The Russian federation prints names in Cyrillic only. We link to those results in the list (marked ↗), but their medals are not in the tables.</li>}
-          {boards.length > 0 && <li>IF3 says it <a href="https://if3.thesport.fit/worlds">does not hold the results</a> of the World Championships of 2018, 2019, 2021 and 2023. Only the separate masters events of 2019, 2021 and 2023 are here.</li>}
-          <li>Medals are added together only when the name is spelled the same and the country is the same, or when a federation confirms that two spellings are one person.</li>
+          {boards.length > 0 && <li>IF3 says it <a href="https://if3.thesport.fit/worlds">does not hold the results</a> of the World Championships of 2018, 2019, 2021 and 2023. Only the separate masters events of 2019, 2021 and 2023 are here. IF3 also keeps <a href="https://functionalfitness.sport/events/previous-results/">links to older leaderboards</a>.</li>}
+          <li>Medals are added together only when the name is spelled the same and the country is the same, or when a federation confirms that two spellings are one person.{!SITE.demo && ` IF3 has two profiles each for ${APART.map((a) => a.split(',')[0]).join(' and ')}, so their medals are listed one by one.`}</li>
           <li>Results where a name is cut short or the country is clearly wrong in the source are left out, and so are age groups under 18.</li>
         </ul></section>
     </>}
@@ -91,7 +91,7 @@ const newest = list.findIndex((g) => g.items.length);
 {boards.length > 0 && <script is:inline type="application/json" id="boards" set:html={JSON.stringify(boards.map(({ year, competition, level, country, groups, on, url }) => ({ year, competition, level, country, groups, on, url }))).replace(/</g, '\\u003c')} />}
 <noscript><style is:inline>.filters, .views { display: none !important; } details::details-content { content-visibility: visible; block-size: auto; }</style></noscript>
 <script>
-  import { type Board, boardMatches, hits, KEYS, type Level, matches, notes, options, query, rankings, rankRows, readWant, type Row, type Want } from '../lib/results';
+  import { type Board, boardMatches, hits, KEYS, label, type Level, matches, notes, options, query, rankings, rankRows, readWant, type Row, type Want } from '../lib/results';
   const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
   const page = $('#page'), form = document.querySelector<HTMLFormElement>('#filters');
   if (form) {
@@ -120,7 +120,7 @@ const newest = list.findIndex((g) => g.items.length);
       const active = KEYS.some((k) => want[k]), found = rankings(rows, want), note = notes(found);
       for (const s of selects) {
         const key = s.name as 'year', now = want[key] ?? '';
-        s.replaceChildren(new Option(first.get(s), ''), ...options(rows, want, key, boards).map(([v, n]) => new Option(v === now ? v : `${v} (${n || 'link'})`, v)));
+        s.replaceChildren(new Option(first.get(s), ''), ...options(rows, want, key, boards).map(([v, n]) => new Option(v === now ? label(key, v) : `${label(key, v)} (${n || 'link'})`, v)));
         s.value = now;
         s.classList.toggle('set', !!now);
       }
@@ -146,7 +146,7 @@ const newest = list.findIndex((g) => g.items.length);
       who.textContent = `${want.athlete} ×`;
       who.setAttribute('aria-label', `Show all athletes, not only ${want.athlete}`);
       fold.hidden = !found.podiums;
-      label();
+      foldText();
       const table = (id: string, html: string, note: string) => {
         const box = $(id), body = box.querySelector('tbody')!;
         body.innerHTML = html;
@@ -157,7 +157,7 @@ const newest = list.findIndex((g) => g.items.length);
       table('#countries', rankRows(found.countries, want), note.countries);
       table('#athletes', rankRows(found.athletes, want), note.athletes);
     };
-    const label = () => { fold.textContent = groups.some((g) => !g.el.hidden && !g.el.open) ? 'Open all' : 'Fold all'; };
+    const foldText = () => { fold.textContent = groups.some((g) => !g.el.hidden && !g.el.open) ? 'Open all' : 'Fold all'; };
     const more = (box: HTMLElement) => {
       const t = box.querySelector<HTMLElement>('table')!, n = t.querySelectorAll('tbody tr').length, top = +t.dataset.top!;
       let b = box.querySelector<HTMLButtonElement>('.more');
@@ -182,9 +182,9 @@ const newest = list.findIndex((g) => g.items.length);
     fold.addEventListener('click', () => {
       const open = fold.textContent === 'Open all';
       for (const g of groups) if (!g.el.hidden) g.el.open = open;
-      label();
+      foldText();
     });
-    for (const g of groups) g.el.addEventListener('toggle', label);
+    for (const g of groups) g.el.addEventListener('toggle', foldText);
 
     // On a phone one part shows at a time. The address keeps which one.
     const tabs = [...document.querySelectorAll<HTMLAnchorElement>('.views a')];

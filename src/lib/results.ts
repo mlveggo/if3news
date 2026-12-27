@@ -22,20 +22,24 @@ export const toRow = (r: Result): Row => ({
   level: r.level === 'world' || r.level === 'national' ? r.level : 'continental', team: r.division !== 'Individual',
 });
 
+/** "Masters 40-44" also answers to "Masters", which means every Masters age group. */
+const ageGroup = (age: string) => age.split(' ')[0];
+export const label = (key: string, value: string) => (key !== 'age' ? value : value === 'Masters' ? 'All Masters' : value === 'Junior' ? 'All juniors' : value);
+
 /** The placings that fit the country and the athlete asked for. */
 export const hits = (row: Row, want: Want) =>
   row.podium.filter((p) => (!want.country || p.country === want.country) && (!want.athlete || p.name === want.athlete));
 export const matches = (row: Row, want: Want) =>
-  (['year', 'event', 'competition', 'age'] as const).every((k) => !want[k] || row[k] === want[k]) && hits(row, want).length > 0;
+  (['year', 'event', 'competition', 'age'] as const).every((k) => !want[k] || values(row, k).includes(want[k])) && hits(row, want).length > 0;
 
 /** A linked page holds every class, so only the year, competition, country and age group can rule it out. */
 export const boardMatches = (b: Board, want: Want) =>
   !want.athlete && (!want.year || String(b.year) === want.year) && (!want.competition || b.competition === want.competition)
-  && (!want.country || b.country === want.country) && (!want.age || b.groups.includes(want.age.split(' ')[0]));
+  && (!want.country || b.country === want.country) && (!want.age || b.groups.includes(ageGroup(want.age)));
 const boardValue = (b: Board, key: Key) => (key === 'year' ? String(b.year) : key === 'competition' ? b.competition : key === 'country' ? b.country : undefined);
 
 const values = (row: Row, key: Key, want: Want = {}) =>
-  key === 'country' ? hits(row, want).map((p) => p.country) : key === 'athlete' ? hits(row, want).map((p) => p.name) : [row[key]];
+  key === 'country' ? hits(row, want).map((p) => p.country) : key === 'athlete' ? hits(row, want).map((p) => p.name) : key === 'age' ? [ageGroup(row.age), row.age] : [row[key]];
 
 const place = (list: string[], v: string) => { const i = list.findIndex((x) => v.startsWith(x)); return i < 0 ? list.length : i; };
 const compare: Partial<Record<Key, (a: string, b: string) => number>> = {
@@ -67,13 +71,16 @@ export function readWant(search: string, rows: Row[], boards: Board[] = []): Wan
   return want;
 }
 
-export interface Ranked { rank: number; name: string; country?: string; medals: [number, number, number] }
+/** IF3 has two athlete profiles for each of these, and no source says they are one person. So each medal keeps its own row. */
+export const APART = ['Hege Nyquist, Norway', 'Mikhail Orlov, Russia'];
+
+export interface Ranked { rank: number; name: string; country?: string; year?: string; medals: [number, number, number] }
 const ranked = (table: [string, Ranked['medals']][]): Ranked[] => {
   let rank = 0, last = '';
   return table.map(([key, medals], i) => {
     if (String(medals) !== last) { rank = i + 1; last = String(medals); }
-    const [name, country] = key.split('\n');
-    return { rank, name, country, medals };
+    const [name, country, year] = key.split('\n');
+    return { rank, name, country, year, medals };
   });
 };
 
@@ -89,11 +96,11 @@ export function rankings(rows: Row[], want: Want) {
   const shown = rows.filter((r) => matches(r, want));
   const level = (['world', 'continental', 'national'] as const).find((l) => shown.some((r) => r.level === l));
   const counted = shown.filter((r) => r.level === level);
-  const placings = (list: Row[]) => list.flatMap((r) => hits(r, want));
+  const placings = (list: Row[]) => list.flatMap((r) => hits(r, want).map((p) => ({ ...p, year: r.year })));
   return {
     podiums: shown.length, level, counted: counted.length,
     countries: level === 'national' ? [] : ranked(tally(placings(counted), (p) => p.country)),
-    athletes: ranked(tally(placings(counted.filter((r) => !r.team)), (p) => `${p.name}\n${p.country}`)),
+    athletes: ranked(tally(placings(counted.filter((r) => !r.team)), (p) => `${p.name}\n${p.country}${APART.includes(`${p.name}, ${p.country}`) ? `\n${p.year}` : ''}`)),
   };
 }
 
@@ -110,7 +117,7 @@ export function notes({ podiums, level, counted, athletes }: ReturnType<typeof r
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** Table rows. With `want`, each name links to its podiums on top of the filters already set. */
 export const rankRows = (list: Ranked[], want?: Want) => list.map((r) => {
-  const link = want && query({ ...want, ...(r.country ? { athlete: r.name, country: r.country } : { country: r.name }) });
+  const link = want && query({ ...want, ...(r.country ? { athlete: r.name, country: r.country } : { country: r.name }), ...(r.year && { year: r.year }) });
   const name = link ? `<a href="${esc(link)}">${esc(r.name)}</a>` : esc(r.name);
-  return `<tr><td>${r.rank}</td><th scope="row">${name}${r.country ? `<span class="small">${esc(r.country)}</span>` : ''}</th>${r.medals.map((n) => `<td${n ? '' : ' class="nil"'}>${n}</td>`).join('')}<td>${r.medals[0] + r.medals[1] + r.medals[2]}</td></tr>`;
+  return `<tr><td>${r.rank}</td><th scope="row">${name}${r.country ? `<span class="small">${esc(r.country)}${r.year ? `, ${r.year}` : ''}</span>` : ''}</th>${r.medals.map((n) => `<td${n ? '' : ' class="nil"'}>${n}</td>`).join('')}<td>${r.medals[0] + r.medals[1] + r.medals[2]}</td></tr>`;
 }).join('');
