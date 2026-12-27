@@ -3,7 +3,9 @@ import { z } from 'astro/zod';
 /** Spoken languages on the Watch page. Add one here before using it in data/media.json. */
 export const LANGUAGES = {
   en: 'English', sv: 'Swedish', de: 'German', es: 'Spanish', it: 'Italian', pt: 'Portuguese',
-  zxx: 'No talking', // the standard code for "no spoken language"
+  da: 'Danish', hu: 'Hungarian', lt: 'Lithuanian', no: 'Norwegian',
+  zxx: 'No talking', // the standard codes for "no spoken language" and "not known"
+  und: 'Language not checked',
 } as const;
 
 /** Who made it, so nobody mistakes a fan podcast for an official message. */
@@ -18,7 +20,7 @@ const keys = <T extends object>(o: T) => Object.keys(o) as [keyof T & string, ..
 const line = (max: number) => z.string().trim().min(3).max(max).regex(/^[^\n<>]*$/, 'plain text on one line only');
 const day = z.iso.date();
 const language = z.enum(keys(LANGUAGES));
-const link = z.string().regex(/^https:\/\/(open\.spotify\.com\/show\/\w{22}|www\.youtube\.com\/(@[\w.-]+|channel\/UC[\w-]{22}|playlist\?list=PL[\w-]+))$/, 'must be a Spotify show or a YouTube channel or playlist');
+const link = z.string().regex(/^https:\/\/(open\.spotify\.com\/show\/\w{22}|www\.youtube\.com\/(@[\w.-]+|channel\/UC[\w-]{22}|playlist\?list=PL[\w-]+)|podcasts\.apple\.com\/[a-z]{2}\/podcast\/[\w%-]+\/id\d+)$/, 'must be a Spotify or Apple Podcasts show, or a YouTube channel or playlist');
 
 const item = z
   .strictObject({
@@ -29,16 +31,17 @@ const item = z
     maker: z.enum(keys(MAKERS)),
     region: z.enum(['global', 'europe', 'africa', 'asia', 'north-america', 'south-america', 'oceania']),
     country: line(60).optional(),
-    /** The day it was published on the platform. */
+    /** The day it was first published. */
     date: day,
     seconds: z.int().positive().max(24 * 3600),
     youtube: z.string().regex(/^[\w-]{11}$/).optional(),
     spotify: z.string().regex(/^\w{22}$/).optional(),
+    apple: z.string().regex(/^https:\/\/podcasts\.apple\.com\/[a-z]{2}\/podcast\/[\w%-]+\/id\d+\?i=\d+$/, 'must be an Apple Podcasts episode').optional(),
     /** One line in our own words on why it is worth the time. */
     why: line(200),
     checkedOn: day,
   })
-  .refine((m) => m.youtube || m.spotify, { message: 'needs a YouTube or a Spotify id' })
+  .refine((m) => m.youtube || m.spotify || m.apple, { message: 'needs a link to YouTube, Spotify or Apple Podcasts' })
   .refine((m) => m.date <= m.checkedOn, { message: 'was published after we checked it' });
 
 const show = z
@@ -54,6 +57,9 @@ const show = z
   })
   .refine((s) => s.relevant <= s.total, { message: 'has more relevant episodes than episodes' });
 
+/** A role is listed only with the official page that proves it. */
+const person = z.strictObject({ name: line(80), role: line(120), proof: z.url({ protocol: /^https$/ }), checkedOn: day });
+
 const channel = z.strictObject({
   name: line(120),
   url: link,
@@ -64,7 +70,7 @@ const channel = z.strictObject({
   checkedOn: day,
 });
 
-const media = z.strictObject({ items: z.array(item), shows: z.array(show), channels: z.array(channel) });
+const media = z.strictObject({ items: z.array(item), people: z.array(person), shows: z.array(show), channels: z.array(channel) });
 
 export type Media = z.infer<typeof media>;
 export type MediaItem = Media['items'][number];
@@ -80,22 +86,23 @@ export function parseMedia(raw: unknown, now = new Date()): Media {
         return `${String(list)} "${entry?.title ?? entry?.name ?? String(i)}"${rest.length ? `, ${rest.join('.')}` : ''}: ${message}`;
       });
   if (result.success) {
-    const { items, shows, channels } = result.data;
+    const { items, people, shows, channels } = result.data;
     const seen = new Set<string>();
-    for (const id of [...items.flatMap((m) => [m.youtube, m.spotify]), ...[...shows, ...channels].map((s) => s.url)]) {
+    for (const id of [...items.flatMap((m) => [m.youtube, m.spotify, m.apple]), ...people.map((p) => p.name), ...[...shows, ...channels].map((s) => s.url)]) {
       if (id && seen.has(id)) problems.push(`${id} is listed twice`);
       if (id) seen.add(id);
     }
+    for (const p of people) if (!items.some((m) => `${m.title} ${m.why}`.includes(p.name))) problems.push(`people "${p.name}" is not in any item`);
     // One day of slack: it can already be tomorrow where the editor sits.
     const latest = new Date(+now + 864e5).toISOString().slice(0, 10);
-    for (const d of [...items.map((m) => m.checkedOn), ...shows.map((s) => s.countedOn), ...channels.map((c) => c.checkedOn)]) if (d > latest) problems.push(`${d} is in the future`);
+    for (const d of [...items.map((m) => m.checkedOn), ...shows.map((s) => s.countedOn), ...[...people, ...channels].map((c) => c.checkedOn)]) if (d > latest) problems.push(`${d} is in the future`);
   }
   if (!result.success || problems.length) throw new Error(`data/media.json is not valid:\n- ${problems.join('\n- ')}`);
   return { ...result.data, items: result.data.items.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title)) };
 }
 
-/** What an item can be played as. An episode that is on both platforms counts as both. */
-export const kinds = (m: Pick<MediaItem, 'youtube' | 'spotify'>) => [m.youtube && 'video', m.spotify && 'podcast'].filter((k): k is 'video' | 'podcast' => !!k);
+/** What an item can be played as. An episode that is also on YouTube counts as both. */
+export const kinds = (m: Pick<MediaItem, 'youtube' | 'spotify' | 'apple'>) => [m.youtube && 'video', (m.spotify || m.apple) && 'podcast'].filter((k): k is 'video' | 'podcast' => !!k);
 
 /** 61 → "1 min", 4980 → "1 h 23 min" */
 export function length(seconds: number) {

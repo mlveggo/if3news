@@ -1,9 +1,10 @@
 {
   "items": [
-    { "title": "Sample interview with a team coach", "by": "Sample channel", "language": "en", "maker": "independent", "region": "europe", "country": "Nordvik", "date": "2026-12-20", "seconds": 1980, "youtube": "AAAAAAAAAAA", "why": "Invented item that shows how a video looks in the list.", "checkedOn": "2026-12-27" },
+    { "title": "Sample interview with a team coach", "by": "Sample channel", "language": "en", "maker": "independent", "region": "europe", "country": "Nordvik", "date": "2026-12-20", "seconds": 1980, "youtube": "AAAAAAAAAAA", "why": "Invented item with Robin Example that shows how a video looks in the list.", "checkedOn": "2026-12-27" },
     { "title": "Exempelavsnitt om ett mästerskap", "by": "Sample podcast", "language": "sv", "maker": "independent", "region": "africa", "country": "Kalundi", "date": "2026-11-02", "seconds": 4100, "spotify": "AAAAAAAAAAAAAAAAAAAAAA", "why": "Invented item that shows how a podcast looks in the list.", "checkedOn": "2026-12-27" },
     { "title": "Sample highlights", "by": "Sample federation", "language": "zxx", "maker": "federation", "region": "asia", "country": "Soravan", "date": "2025-06-14", "seconds": 95, "youtube": "BBBBBBBBBBB", "why": "Invented item without speech, from an earlier year.", "checkedOn": "2026-12-27" }
   ],
+  "people": [{ "name": "Robin Example", "role": "invented coach", "proof": "https://example.org/", "checkedOn": "2026-12-27" }],
   "shows": [{ "name": "Sample podcast", "url": "https://open.spotify.com/show/AAAAAAAAAAAAAAAAAAAAAA", "language": "sv", "about": "Invented show.", "relevant": 3, "total": 10, "countedOn": "2026-12-27" }],
   "channels": [{ "name": "Sample federation", "url": "https://www.youtube.com/@sample", "maker": "federation", "about": "Invented channel.", "basis": "Invented.", "checkedOn": "2026-12-27" }]
 }

@@ -4,7 +4,7 @@ import { shortDay } from '../lib/site';
 interface Props { item: MediaItem }
 const { item: m } = Astro.props;
 const day = shortDay(new Date(m.date));
-const lang = m.language === 'en' || m.language === 'zxx' ? undefined : m.language;
+const lang = ['en', 'zxx', 'und'].includes(m.language) ? undefined : m.language;
 ---
 <li class:list={['story', 'clip', `r-${m.region}`]} data-kinds={kinds(m).join(' ')} data-lang={m.language}>
   <time class="day" datetime={m.date}><b>{day.day}</b><span>{day.month}</span>{day.year && <span>{day.year}</span>}</time>
@@ -16,6 +16,7 @@ const lang = m.language === 'en' || m.language === 'zxx' ? undefined : m.languag
     <div class="go">
       {m.youtube && <a class="button" data-youtube={m.youtube} data-title={m.title} href={`https://www.youtube.com/watch?v=${m.youtube}`}>Play video<span class="visually-hidden">: {m.title}</span></a>}
       {m.spotify && <a class="button light" href={`https://open.spotify.com/episode/${m.spotify}`}>Listen on Spotify<span class="visually-hidden">: {m.title}</span></a>}
+      {m.apple && <a class="button light" href={m.apple}>Listen on Apple Podcasts<span class="visually-hidden">: {m.title}</span></a>}
     </div>
   </div>
 </li>

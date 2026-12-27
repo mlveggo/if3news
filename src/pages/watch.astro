@@ -6,10 +6,10 @@ import { longDate, SITE, u } from '../lib/site';
 import real from '../../data/media.json';
 import demo from '../../demo/media.json';
 
-const { items, shows, channels } = parseMedia(SITE.demo ? demo : real);
+const { items, people, shows, channels } = parseMedia(SITE.demo ? demo : real);
 const count = (l: string) => items.filter((m) => m.language === l).length;
 // Most used language first; "no talking" last.
-const languages = [...new Set(items.map((m) => m.language))].sort((a, b) => +(a === 'zxx') - +(b === 'zxx') || count(b) - count(a) || LANGUAGES[a].localeCompare(LANGUAGES[b]));
+const languages = [...new Set(items.map((m) => m.language))].filter((l) => l !== 'und').sort((a, b) => +(a === 'zxx') - +(b === 'zxx') || count(b) - count(a) || LANGUAGES[a].localeCompare(LANGUAGES[b]));
 const picks = [
   { id: 'type', legend: 'Show', options: [['all', 'All'], ['video', 'Videos'], ['podcast', 'Podcasts']] },
   { id: 'lang', legend: 'Language', options: [['all', 'All'], ...languages.map((l) => [l, LANGUAGES[l]])] },
@@ -21,7 +21,7 @@ const counted = shows.map((s) => s.countedOn).sort().at(-1);
   <div class="wrap watch">
     <div class="page-head">
       <h1>Watch and listen</h1>
-      <p>Interviews, highlights and full streams about IF3 and federation sport. Each one is checked on YouTube or Spotify.</p>
+      <p>Interviews, highlights and full streams about IF3 and federation sport. Each one is checked on YouTube, Spotify or Apple Podcasts.</p>
       <ul class="plain jump">
         <li><a href="#shows">Podcasts to follow</a></li>
         <li><a href="#channels">Federation channels</a></li>
@@ -34,11 +34,11 @@ const counted = shows.map((s) => s.countedOn).sort().at(-1);
         <div class="pick" id="pick">
           {picks.map((p) => <fieldset>
             <legend>{p.legend}</legend>
-            {p.options.map(([value, name], i) => <label><input type="radio" name={p.id} id={`${p.id}-${value}`} checked={i === 0} /><span>{name}</span></label>)}
+            <div class="options">{p.options.map(([value, name], i) => <label><input type="radio" name={p.id} id={`${p.id}-${value}`} checked={i === 0} /><span>{name}</span></label>)}</div>
           </fieldset>)}
         </div>
         <p id="count" role="status" class="small">{items.length} videos and podcasts in all, newest first</p>
-        <p class="small">Nothing loads from YouTube until you press play. Podcasts open in Spotify.</p>
+        <p class="small">Nothing loads from YouTube until you press play. Podcasts open in Spotify or Apple Podcasts.</p>
         <ul class="plain stories" id="clips">{items.map((m) => <Clip item={m} />)}</ul>
         <p class="none empty">Nothing here in that language yet. Pick another language, or show all.</p>
       </section>
@@ -60,6 +60,13 @@ const counted = shows.map((s) => s.countedOn).sort().at(-1);
             <p class="small">{c.basis}</p>
           </li>)}</ul>
         </section>
+        <section>
+          <div class="section-head"><h2>Who is who</h2></div>
+          <details>
+            <summary>{people.length} people and the official pages that confirm their roles</summary>
+            <ul class="plain who">{people.map((p) => <li><a href={p.proof}>{p.name}</a><span class="small">{p.role}</span></li>)}</ul>
+          </details>
+        </section>
         <section class="empty">
           <p>Know an interview or a podcast we should add? It needs a clear link to IF3 or a national federation.</p>
           <p><a href={u('/submit/')}>Send us a tip</a></p>
@@ -72,15 +79,21 @@ const counted = shows.map((s) => s.countedOn).sort().at(-1);
   .jump { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin-top: .8rem; font-weight: 700; }
   .jump a, .rows h3 a, .front-side .empty a { display: inline-block; padding-block: .7rem; }
   .pick { display: grid; gap: 1rem; background: var(--floor); padding: 1rem; margin-bottom: 1rem; }
-  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  /* On a phone each group is one row to swipe, so the list starts higher up. */
+  .options { display: flex; gap: .5rem; overflow-x: auto; overscroll-behavior-x: contain; margin-right: -1rem; padding: 0 1rem .2rem 0; }
+  @media (min-width: 40rem) { .options { flex-wrap: wrap; margin-right: 0; padding-right: 0; } }
   legend { padding: 0; margin-bottom: .45rem; font-weight: 750; }
-  .pick label { position: relative; display: block; cursor: pointer; }
+  .pick label { position: relative; display: block; flex: none; cursor: pointer; }
   .pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
   .pick span { display: flex; align-items: center; min-height: 2.9rem; padding: 0 .95rem; background: #fff; box-shadow: inset 0 0 0 2px var(--ink); font-weight: 700; }
   .pick label:hover span { background: var(--pop); }
   .pick input:checked + span { background: var(--ink); color: #fff; }
-  .pick input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .pick input:focus-visible + span { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 5px var(--pop); }
   .rows > li { padding-block: .6rem 1rem; overflow-wrap: anywhere; }
+  summary { padding-block: .7rem; font-weight: 700; cursor: pointer; }
+  .who a { display: inline-block; padding-top: .7rem; font-weight: 700; }
+  .who span { display: block; }
   .rows + .small { border-top: 1px solid var(--line); padding-top: .8rem; }
 </style>
 <script>
