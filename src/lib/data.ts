@@ -10,8 +10,11 @@ export const getArticles = async () =>
 
 export const getFederations = async () => (await getCollection('federations')).sort((a, b) => a.data.country.localeCompare(b.data.country));
 
+/** Newest first. Within a year: World Championships before national ones, and the senior class before age groups. */
+const tier = (r: CollectionEntry<'results'>) => (r.data.level === 'world' ? 0 : r.data.level === 'national' ? 2 : 1);
+const aged = (r: CollectionEntry<'results'>) => (r.data.ageCategory === 'Senior' ? 0 : 1);
 export const getResults = async () =>
-  (await getCollection('results')).sort((a, b) => b.data.year - a.data.year || a.data.competition.localeCompare(b.data.competition));
+  (await getCollection('results')).sort((a, b) => b.data.year - a.data.year || tier(a) - tier(b) || aged(a) - aged(b) || a.data.competition.localeCompare(b.data.competition));
 
 export async function getEvents() {
   const all = await getCollection('events');

@@ -1,14 +1,17 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { toRow } from '../lib/results';
 import { longDate } from '../lib/site';
-interface Props { result: CollectionEntry<'results'>; hidden?: boolean }
-const { result: { data: r } } = Astro.props;
+/** `slim` is for the results page, where the list around it already names the competition and the source. */
+interface Props { result: CollectionEntry<'results'>; slim?: boolean }
+const { result: { data: r }, slim } = Astro.props;
 const what = [r.division, r.gender, r.ageCategory].filter(Boolean).join(', ');
+const row = toRow(r);
 ---
-<article class="result" data-level={r.level} data-year={r.year} data-country={JSON.stringify([...new Set([r.country, ...r.podium.map((p) => p.country)])])} data-competition={r.competition} data-division={r.division} data-age={r.ageCategory} data-gender={r.gender ?? ''} data-podium={JSON.stringify(r.podium.map((p) => [p.place, p.country]))}>
-  <div><h3>{r.competition} {r.year}</h3><p class="small">{what}. Host: {r.country}.</p></div>
+<article class:list={['result', { slim }]} data-event={slim && row.event} data-age={slim && row.age} data-team={slim && row.team}>
+  {slim ? <h4>{row.event}, {row.age}</h4> : <div><h3>{r.competition} {r.year}</h3><p class="small">{what}. Host: {r.country}.</p></div>}
   <ol class="podium plain">
-    {r.podium.map((p) => <li class={`p${p.place}`}><b>{p.place}</b><span>{p.name}</span><span class="small">{p.country}</span></li>)}
+    {r.podium.map((p) => <li class={`p${p.place}`}><b>{p.place}</b><span>{p.name}</span>{!(slim && row.level === 'national') && <span class="small">{p.country}</span>}</li>)}
   </ol>
-  <p class="small">Source: <a href={r.source.url}>{r.source.name}</a>, checked {longDate(r.source.checkedOn)}</p>
+  {!slim && <p class="small">Source: <a href={r.source.url}>{r.source.name}</a>, checked {longDate(r.source.checkedOn)}</p>}
 </article>
