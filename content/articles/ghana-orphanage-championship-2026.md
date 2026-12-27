@@ -12,7 +12,7 @@ sourceName: "Obu Sports"
 sourceUrl: "https://obusports.org/2026/05/03/great-james-foundation-dethrones-chosen-home-to-win-3rd-edition-of-dawn-of-the-orphanage/"
 ---
 
-Three orphanages, three points between them. Great James Foundation won the third “Dawn of the Orphanage” championship in Dansoman on 1 May with 33 points. Chosen Home, winner of the first two editions, scored 32, and newcomer Open Heavens 31.
+Three orphanages, and only two points between first and last. Great James Foundation won the third “Dawn of the Orphanage” championship in Dansoman on 1 May with 33 points. Chosen Home, winner of the first two editions, scored 32, and newcomer Open Heavens 31.
 
 The Functional Sports League Ghana runs the one-day event, with tests in endurance, bodyweight, strength, power and mixed work. The teams had trained for three months.
 

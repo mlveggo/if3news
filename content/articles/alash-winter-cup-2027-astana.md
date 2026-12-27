@@ -21,6 +21,6 @@ There are nine classes:
 - Masters 35+, men
 - Masters 45+, men and women
 - Teams of two men and two women
-- Hybrid Athlete, men and women
+- Hybrid Athlete, one class open to both men and women
 
 The rules are on the federation’s site, in Russian. Check there before you book anything.

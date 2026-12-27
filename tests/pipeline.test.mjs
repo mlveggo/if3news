@@ -85,6 +85,9 @@ test('collector: queues new items once, skips old ones, survives a broken source
   const server = createServer(async (req, res) => {
     if (req.url === '/robots.txt') return res.end('User-agent: *\nDisallow: /secret');
     if (req.url === '/feed') return res.end(rss(new Date().toUTCString()));
+    if (req.url === '/page') return res.end('<a href="/s/gone">A link that is broken</a><a href="/s/one">Already published story</a><a href="/s/two">Brand new story here</a>');
+    if (/^\/s\/(one|two)$/.test(req.url)) { res.writeHead(308, { location: req.url.replace('/s/', '/news/') }); return res.end(); }
+    if (req.url.startsWith('/news/')) return res.end('story');
     if (req.url.startsWith('/repos/o/r/issues')) {
       if (req.method === 'GET') return res.end(JSON.stringify(issues));
       let b = ''; for await (const c of req) b += c;
@@ -111,6 +114,15 @@ test('collector: queues new items once, skips old ones, survives a broken source
   env.ARTICLES_DIR = stories;
   await go();
   assert.equal(issues.length, 0);
+  // Short links that redirect are compared, and queued, by the address they lead to.
+  await writeFile(file, JSON.stringify([{ ...source, type: 'page', url: `${at}/page`, linkPattern: '/s/', resolveLinks: true }]));
+  const short = await go();
+  assert.match(short.stdout, /skipped .*\/s\/gone for now: HTTP 404/);
+  assert.match(short.stdout, /3 found, 1 new/);
+  assert.equal(issues.length, 1);
+  assert.ok(issues[0].body.includes(`${at}/news/two`));
+  await go();
+  assert.equal(issues.length, 1);
   server.close();
 });
 
