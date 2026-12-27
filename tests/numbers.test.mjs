@@ -8,7 +8,7 @@ const fed = (country, numbers) => ({ data: { country, numbers } });
 const feds = [
   fed('Aland', { clubs: fig(50), members: fig(2000) }),
   fed('Bland', { clubs: fig(40, { precision: 'more-than' }), individuals: fig(180) }),
-  fed('Cland', { clubs: fig(9), members: fig(264123, { covers: 'all gymnastics' }) }),
+  fed('Cland', { clubs: fig(9), members: fig(90000, { covers: 'all gymnastics' }) }),
   fed('Dland'),
 ];
 
@@ -26,12 +26,12 @@ test('two federations in one country are not added together', () => {
 test('by size: biggest first, wider figures after them, no figure last', () => {
   assert.deepEqual(bySize(feds, 'clubs').map((f) => f.data.country), ['Aland', 'Bland', 'Cland', 'Dland']);
   assert.deepEqual(bySize(feds, 'members').map((f) => f.data.country), ['Aland', 'Cland', 'Bland', 'Dland']);
-  assert.ok(rank(fig(1)) > rank(fig(264123, { covers: 'all gymnastics' })) && rank(fig(1, { covers: 'x' })) > rank());
+  assert.ok(rank(fig(1)) > rank(fig(90000, { covers: 'all gymnastics' })) && rank(fig(1, { covers: 'x' })) > rank());
 });
 test('wording says more than and about when the source does', () => {
   assert.equal(phrase('clubs', fig(40, { precision: 'more-than' })), 'more than 40 clubs');
   assert.equal(phrase('clubs', fig(1)), '1 club');
-  assert.equal(phrase('members', fig(264123, { covers: 'all gymnastics' })), '264,123 club members (all gymnastics)');
+  assert.equal(phrase('members', fig(90000, { covers: 'all gymnastics' })), '90,000 club members (all gymnastics)');
   assert.equal(amount({ count: 1200, precision: 'about' }), 'about 1,200');
 });
 test('a bare year is the source’s own, never the year we looked', () => {

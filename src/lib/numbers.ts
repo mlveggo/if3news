@@ -24,7 +24,7 @@ type Fed = { data: { country: string; numbers?: Numbers } };
 const grouped = (n: number) => n.toLocaleString('en-GB');
 const WORDS = { exact: '', about: 'about ', 'more-than': 'more than ' };
 export const amount = (f: Pick<Figure, 'count' | 'precision'>) => WORDS[f.precision] + grouped(f.count);
-/** "50 clubs", "more than 40 clubs", "264,123 club members (all gymnastics and fitness)" */
+/** "50 clubs", "more than 40 clubs", "89 clubs (weightlifting, kettlebell and functional fitness)" */
 export function phrase(kind: Kind, f: Figure) {
   const k = KINDS.find((x) => x.id === kind)!;
   return `${amount(f)} ${f.count === 1 ? k.one : k.many}${f.covers ? ` (${f.covers})` : ''}`;
