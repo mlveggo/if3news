@@ -1,25 +1,24 @@
 ---
 import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource-variable/source-serif-4/index.css';
 import '../styles/global.css';
 import Mark from '../components/Mark.astro';
-import { SITE, u } from '../lib/site';
+import { CATEGORIES, SITE, u } from '../lib/site';
 
 interface Props { title?: string; description?: string; image?: string; imageAlt?: string; article?: { published: string; modified?: string; section: string }; jsonLd?: object; noindex?: boolean }
 const { title, description = SITE.description, image = u('/og/default.png'), imageAlt, article, jsonLd, noindex } = Astro.props;
 const abs = (p: string) => new URL(p, Astro.site).href;
 const full = title ? `${title} | ${SITE.name}` : `${SITE.name}: international functional fitness news`;
 const nav = [
-  ['/news/', 'Latest News'],
-  ['/category/if3-international/', 'IF3 International'],
-  ['/federations/', 'National Federations'],
+  ['/', 'Latest'],
   ['/category/world-championships/', 'Worlds'],
   ['/category/european-championships/', 'Europeans'],
   ['/category/national-championships/', 'Nationals'],
+  ['/results/', 'Results'],
   ['/calendar/', 'Calendar'],
-  ['/results/', 'Results & Rankings'],
+  ['/federations/', 'Federations'],
+  ['/category/if3-international/', 'IF3'],
   ['/athletes/', 'Athletes'],
-  ['/category/media-streaming/', 'Media & Streaming'],
+  ['/category/media-streaming/', 'Watch'],
   ['/category/interviews-features/', 'Interviews'],
 ];
 const here = (p: string) => (Astro.url.pathname.replace(/\/?$/, '/') === u(p) ? 'page' : undefined);
@@ -31,10 +30,13 @@ const here = (p: string) => (Astro.url.pathname.replace(/\/?$/, '/') === u(p) ? 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{full}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#10283c" />
+    <meta name="theme-color" content="#ffd60a" />
     {(noindex || SITE.demo) && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={abs(Astro.url.pathname)} />
     <link rel="icon" type="image/svg+xml" href={u('/favicon.svg')} />
+    <link rel="apple-touch-icon" href={u('/icons/apple-touch-icon.png')} />
+    <link rel="manifest" href={u('/manifest.webmanifest')} />
+    <meta name="apple-mobile-web-app-title" content={SITE.shortName} />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href={u('/rss.xml')} />
     <link rel="sitemap" href={u('/sitemap-index.xml')} />
     <meta property="og:site_name" content={SITE.name} />
@@ -54,27 +56,33 @@ const here = (p: string) => (Astro.url.pathname.replace(/\/?$/, '/') === u(p) ? 
   <body>
     <a class="skip" href="#main">Skip to content</a>
     {SITE.demo && <p class="demo-bar">Design preview. Every country, person, event and result here is invented.</p>}
+    <div class="strip"><p class="wrap">Independent news. Not run or endorsed by IF3.</p></div>
     <header class="mast">
       <div class="wrap mast-top">
-        <a class="brand" href={u('/')}><Mark /><span><b>IF3 Global News</b><span>Independent. Not an IF3 site.</span></span></a>
-        <div class="mast-actions"><a href={u('/search/')}>Search</a><a class="button" href={u('/submit/')}>Submit news</a></div>
-        <details class="menu"><summary>Menu</summary>
-          <nav aria-label="Main"><a href={u('/submit/')}>Submit news</a><a href={u('/search/')}>Search</a>{nav.map(([p, n]) => <a href={u(p)} aria-current={here(p)}>{n}</a>)}</nav>
-        </details>
+        <a class="brand" href={u('/')}><Mark /><b>IF3 Global News</b></a>
+        <div class="mast-actions"><a class="text" href={u('/submit/')}>Submit news</a><a href={u('/search/')} aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="10" cy="10" r="6.5" /><path d="m15 15 6.5 6.5" /></svg></a></div>
       </div>
-      <nav class="nav-desktop" aria-label="Main"><ul class="wrap plain">{nav.map(([p, n]) => <li><a href={u(p)} aria-current={here(p)}>{n}</a></li>)}</ul></nav>
     </header>
+    <nav class="tabs" aria-label="Main"><ul class="plain">{nav.map(([p, n]) => <li><a href={u(p)} aria-current={here(p)}>{n}</a></li>)}</ul></nav>
     <main id="main"><slot /></main>
     <footer class="foot dark">
       <div class="wrap">
         <div>
           <a class="brand" href={u('/')}><Mark /><b>IF3 Global News</b></a>
-          <p>{SITE.tagline}</p>
           <p>An independent news project. It is not run, endorsed or approved by the International Functional Fitness Federation (IF3) or any national federation.</p>
         </div>
-        <ul class="plain"><li><a href={u('/about/')}>About and editorial policy</a></li><li><a href={u('/about/#corrections')}>Corrections</a></li><li><a href={u('/about/#privacy')}>Privacy</a></li></ul>
-        <ul class="plain"><li><a href={u('/submit/')}>Submit news</a></li><li><a href={u('/rss.xml')}>RSS feed</a></li><li><a href={u('/calendar.ics')}>Calendar feed</a></li></ul>
+        <ul class="plain"><li><a href={u('/news/')}>All news</a></li>{CATEGORIES.map((c) => <li><a href={u(`/category/${c.id}/`)}>{c.name}</a></li>)}</ul>
+        <ul class="plain"><li><a href={u('/phone/')}>Put it on your phone</a></li><li><a href={u('/submit/')}>Submit news</a></li><li><a href={u('/about/')}>About and editorial policy</a></li><li><a href={u('/about/#corrections')}>Corrections</a></li><li><a href={u('/about/#privacy')}>Privacy</a></li><li><a href={u('/rss.xml')}>RSS feed</a></li><li><a href={u('/calendar.ics')}>Calendar feed</a></li></ul>
       </div>
     </footer>
+    <script>
+      // Bring the current section into view in the sideways-scrolling menu.
+      const tab = document.querySelector<HTMLElement>('.tabs [aria-current]'), bar = tab?.closest('ul');
+      if (tab && bar) bar.scrollLeft = tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2;
+      if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+        const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+        navigator.serviceWorker.register(`${base}/sw.js`, { scope: `${base}/` }).catch(() => {});
+      }
+    </script>
   </body>
 </html>

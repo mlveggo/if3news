@@ -24,14 +24,14 @@ Also turn on **Settings > Actions > General > Allow GitHub Actions to create and
 
 If something is missing, a comment says what, and the label is removed so you can try again.
 
-**A story of your own:** add a file in `content/articles/`, copying an existing one. Set `lead: true` on the story that should top the homepage (the newest one wins).
+**A story of your own:** add a file in `content/articles/`, copying an existing one. Set `lead: true` on the story that should top the homepage. The newest one wins, and it steps down once there is news more than three weeks newer.
 
 **Data:** edit the files in `data/`. The build stops with an explanation if a rule is broken.
 
 | File | Rule |
 | --- | --- |
 | `federations.json` | `membership` can be `verified` or `former` only with a `membershipSource` |
-| `events.json` | A date needs a `source`. Without one, use `"status": "awaiting"` and no date or place |
+| `events.json` | A date or place needs a `source`. If the exact date is not set, use `"status": "awaiting"`, with `expected` for a rough period such as "November 2027" |
 | `results.json` | Every podium needs a `source` |
 | `athletes.json` | Every profile needs a `source`. No athletes under 18 |
 

@@ -3,14 +3,14 @@ import type { Event } from '../lib/data';
 import { dateRange, isoDate, longDate } from '../lib/site';
 interface Props { event: Event }
 const { event: { id, data: e } } = Astro.props;
-const label = { confirmed: ['Confirmed', 'ok'], provisional: ['Provisional', 'wait'], awaiting: ['Not yet verified', 'wait'], cancelled: ['Cancelled', 'off'] }[e.status];
+const label = { confirmed: ['Confirmed', 'ok'], provisional: ['Provisional', 'wait'], awaiting: [e.source ? 'Dates not set' : 'Not announced', 'wait'], cancelled: ['Cancelled', 'off'] }[e.status];
 const place = [e.venue, e.city, e.country].filter(Boolean).join(', ');
 ---
 <li id={id}>
-  <div class="event-date">{e.start ? <time datetime={isoDate(e.start)}>{dateRange(e.start, e.end)}</time> : <span>{e.year}, no verified date</span>}</div>
+  <div class="event-date">{e.start ? <time datetime={isoDate(e.start)}>{dateRange(e.start, e.end)}</time> : <span>{e.expected ?? `${e.year}, no date yet`}</span>}</div>
   <div>
     <h3>{e.name}</h3>
-    {(place || e.groups.length > 0) && <p>{[place, e.groups.length ? e.groups.join(' and ') : ''].filter(Boolean).join('. ')}</p>}
+    {(place || e.groups.length > 0) && <p>{[place, e.groups.length ? e.groups.join(', ') : ''].filter(Boolean).join('. ')}</p>}
     {e.organizer && <p class="small">Organizer: {e.organizer}</p>}
     <div class="links">
       {e.website && <a href={e.website}>Event site</a>}

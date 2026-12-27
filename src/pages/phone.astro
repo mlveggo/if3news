@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Put it on your phone" description="How to add IF3 Global News to the home screen of an iPhone, iPad or Android phone.">
+  <div class="wrap"><div class="page-head"><h1>Put it on your phone</h1><p>Get an icon on your home screen that opens straight to the news list. There is nothing to download from an app store, and it is free.</p>
+      <p><button class="button" id="install" type="button" hidden>Add to home screen</button></p></div>
+    <div class="steps" style="padding-bottom:3rem">
+      <section><div class="section-head"><h2>iPhone and iPad</h2></div><ol><li>Open this site in Safari.</li><li>Tap the Share button.</li><li>Choose “Add to Home Screen”.</li><li>Tap “Add”.</li></ol></section>
+      <section><div class="section-head"><h2>Android</h2></div><ol><li>Open this site in Chrome.</li><li>Tap the menu with three dots.</li><li>Choose “Add to home screen” or “Install app”.</li><li>Confirm.</li></ol></section>
+    </div></div>
+</Base>
+<script>
+  // Browsers that support it hand us the install prompt; everyone else follows the steps.
+  let ask: (Event & { prompt(): Promise<unknown> }) | undefined;
+  const button = document.querySelector<HTMLButtonElement>('#install')!;
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ask = e as typeof ask; button.hidden = false; });
+  button.addEventListener('click', async () => { await ask?.prompt(); button.hidden = true; });
+</script>

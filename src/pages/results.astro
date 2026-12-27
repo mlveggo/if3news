@@ -23,8 +23,8 @@ const filters = [
       <p id="count" role="status" class="small">{results.length} podiums</p>
       <div class="two section">
         <section><div class="section-head"><h2>Podiums</h2></div><div id="results">{results.map((r) => <Podium result={r} />)}</div><p id="none" hidden>No podiums match. Clear a filter to see more.</p></section>
-        <section><div class="section-head"><h2>Medal table</h2></div><p class="small">Counts the podiums currently shown.</p>
-          <table><thead><tr><th scope="col">Country</th><th scope="col">Gold</th><th scope="col">Silver</th><th scope="col">Bronze</th></tr></thead><tbody id="medals">{medalTable(results.map((r) => r.data.podium)).map(([c, m]) => <tr><td>{c}</td>{m.map((n) => <td>{n}</td>)}</tr>)}</tbody></table></section>
+        <section><div class="section-head"><h2>Medal table</h2></div><p class="small">Counts the international podiums shown here. National championships are left out, and so are podiums we have no source for.</p>
+          <table><thead><tr><th scope="col">Country</th><th scope="col">Gold</th><th scope="col">Silver</th><th scope="col">Bronze</th></tr></thead><tbody id="medals">{medalTable(results.filter((r) => r.data.level !== 'national').map((r) => r.data.podium)).map(([c, m]) => <tr><td>{c}</td>{m.map((n) => <td>{n}</td>)}</tr>)}</tbody></table></section>
       </div></>}
   </div>
 </Base>
@@ -42,7 +42,7 @@ const filters = [
       });
       document.querySelector('#count')!.textContent = `${shown.length} ${shown.length === 1 ? 'podium' : 'podiums'}`;
       document.querySelector<HTMLElement>('#none')!.hidden = shown.length > 0;
-      const table = medalTable(shown.map((r) => (JSON.parse(r.dataset.podium!) as [number, string][]).map(([place, country]) => ({ place, country }))));
+      const table = medalTable(shown.filter((r) => r.dataset.level !== 'national').map((r) => (JSON.parse(r.dataset.podium!) as [number, string][]).map(([place, country]) => ({ place, country }))));
       document.querySelector('#medals')!.replaceChildren(...table.map(([c, m]) => {
         const tr = document.createElement('tr');
         for (const v of [c, ...m]) tr.insertCell().textContent = String(v);

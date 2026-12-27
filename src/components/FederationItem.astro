@@ -6,6 +6,6 @@ const { fed: { id, data: f } } = Astro.props;
 ---
 <div class={`r-${f.region}`}>
   <h3><span class="dot"></span><a href={u(`/federations/${id}/`)}>{f.country}</a></h3>
-  <p>{f.name}</p>
-  <p class="small">{{ verified: 'IF3 membership verified', unverified: 'IF3 membership not yet verified', former: 'Former IF3 member' }[f.membership]}</p>
+  <p>{f.name}{f.shortName && ` (${f.shortName})`}</p>
+  {f.membership !== 'verified' && <p class="small">{f.membership === 'former' ? 'Former IF3 member' : 'IF3 membership not yet verified'}</p>}
 </div>

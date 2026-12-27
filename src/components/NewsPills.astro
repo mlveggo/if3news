@@ -1,5 +1,0 @@
----
-import { CATEGORIES, u } from '../lib/site';
-interface Props { current?: string }
----
-<nav class="pills" aria-label="News categories"><a href={u('/news/')} aria-current={!Astro.props.current ? 'page' : undefined}>All</a>{CATEGORIES.map((c) => <a href={u(`/category/${c.id}/`)} aria-current={Astro.props.current === c.id ? 'page' : undefined}>{c.name}</a>)}</nav>

@@ -1,17 +1,18 @@
 ---
 import type { Article } from '../lib/data';
-import { isoDate, longDate, regionName, u } from '../lib/site';
+import { categoryName, isoDate, regionName, shortDay, u } from '../lib/site';
 import Origin from './Origin.astro';
-interface Props { article: Article; brief?: boolean }
-const { article: { id, data: a }, brief } = Astro.props;
+interface Props { article: Article; lead?: boolean; as?: 'h2' | 'h3' }
+const { article: { id, data: a }, lead, as: H = 'h3' } = Astro.props;
+const day = shortDay(a.date);
 ---
-<article class="story">
-  {a.image && !brief && <img src={u(a.image.src)} alt={a.image.alt} loading="lazy" />}
-  <h3><a href={u(`/news/${id}/`)}>{a.title}</a></h3>
-  {!brief && <p class="sum">{a.summary}</p>}
-  <div class="meta">
-    <span><span class={`dot r-${a.region}`}></span>{a.country ?? regionName(a.region)}</span>
-    <time datetime={isoDate(a.date)}>{longDate(a.date)}</time>
-    <Origin origin={a.origin} />
+<article class:list={['story', `r-${a.region}`, { lead, 'has-image': a.image && !lead }]} data-id={id}>
+  <time class="day" datetime={isoDate(a.date)}><b>{day.day}</b><span>{day.month}</span>{day.year && <span>{day.year}</span>}</time>
+  <div class="story-body">
+    <div class="meta"><b>{a.country ?? regionName(a.region)}</b><span>{categoryName(a.category)}</span></div>
+    <H><a href={u(`/news/${id}/`)}>{a.title}</a></H>
+    <p class="sum">{a.summary}</p>
+    <div class="meta"><Origin origin={a.origin} /></div>
   </div>
+  {a.image && <img src={u(a.image.src)} alt={a.image.alt} loading={lead ? 'eager' : 'lazy'} />}
 </article>

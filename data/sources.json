@@ -1,15 +1,18 @@
 [
-  {
-    "id": "swe3f",
-    "name": "SWE3F",
-    "enabled": false,
-    "type": "page",
-    "url": "https://swe3f.se/",
-    "linkPattern": "",
-    "origin": "National federation",
-    "category": "National Federations",
-    "region": "Europe",
-    "country": "Sweden",
-    "note": "Address from the starter project. Run the 'Check a news source' workflow on it, then fill in url/linkPattern and enable."
-  }
+  { "id": "if3", "name": "IF3", "enabled": true, "type": "rss", "url": "https://functionalfitness.sport/feed/", "origin": "IF3", "category": "IF3 International", "region": "Global", "country": "", "note": "Checked 2026-12-27: robots.txt allows it, no terms against it found." },
+  { "id": "swe3f", "name": "SWE3F", "enabled": true, "type": "rss", "url": "https://swe3f.se/feed/", "origin": "National federation", "category": "National Federations", "region": "Europe", "country": "Sweden", "note": "Checked 2026-12-27: robots.txt allows it, no terms against it found." },
+  { "id": "nor3f", "name": "NOR3F", "enabled": true, "type": "rss", "url": "https://nor3f.no/feed/", "origin": "National federation", "category": "National Federations", "region": "Europe", "country": "Norway", "note": "Checked 2026-12-27: robots.txt allows it, no terms against it found. Newest item January 2026." },
+  { "id": "dbvff", "name": "DBVfF", "enabled": true, "type": "rss", "url": "https://dbvff.de/feed/", "origin": "National federation", "category": "National Federations", "region": "Europe", "country": "Germany", "note": "Checked 2026-12-27: robots.txt allows it. Legal notice covers copyright only; we store headline, link and date." },
+  { "id": "hunf3", "name": "HUNF3", "enabled": true, "type": "rss", "url": "https://hunf3.com/feed/", "origin": "National federation", "category": "National Federations", "region": "Europe", "country": "Hungary", "note": "Checked 2026-12-27: robots.txt allows it, no terms against it found." },
+  { "id": "bf3", "name": "British Functional Fitness Federation", "enabled": true, "type": "rss", "url": "https://britishfunctionalfitness.sport/feed/", "origin": "National federation", "category": "National Federations", "region": "Europe", "country": "United Kingdom", "note": "Checked 2026-12-27: robots.txt allows it. Its terms link shows no terms. Newest item January 2026." },
+  { "id": "usaff", "name": "USA Functional Fitness", "enabled": true, "type": "rss", "url": "https://usafunctionalfitness.org/feed/", "origin": "National federation", "category": "National Federations", "region": "North America", "country": "United States", "note": "Checked 2026-12-27: robots.txt allows it. All rights reserved; we store headline, link and date. Newest item May 2026." },
+  { "id": "russia", "name": "Федерация функционального многоборья", "enabled": true, "type": "page", "url": "https://vseffm.ru/federation/news2", "linkPattern": "/federation/news2/item/\\d+", "origin": "National federation", "category": "National Federations", "region": "Europe", "country": "Russia", "note": "Checked 2026-12-27: robots.txt allows it, no terms against it found. No feed, so the news page is read." },
+  { "id": "canada", "name": "CF3", "enabled": false, "type": "rss", "url": "https://www.functionalfitnessfederation.ca/news?format=rss", "origin": "National federation", "category": "National Federations", "region": "North America", "country": "Canada", "note": "The feed works, but news has moved to https://cf3.thesport.fit/news, which has no feed." },
+  { "id": "gymdanmark", "name": "GymDanmark", "enabled": false, "type": "rss", "url": "https://gymdanmark.dk/feed/", "origin": "National federation", "category": "National Federations", "region": "Europe", "country": "Denmark", "note": "The feed works, but it is mostly gymnastics. There is no feed for functional fitness only." },
+  { "id": "faroe-islands", "name": "Føroya Styrkisamband", "enabled": false, "type": "rss", "url": "https://fss.fo/feed/", "origin": "National federation", "category": "National Federations", "region": "Europe", "country": "Faroe Islands", "note": "The feed works, but it covers all strength sports." },
+  { "id": "saudi-arabia", "name": "Saudi Sports for All Federation", "enabled": false, "type": "rss", "url": "https://sportsforall.com.sa/feed/", "origin": "National federation", "category": "National Federations", "region": "Asia", "country": "Saudi Arabia", "note": "The feed works, but it covers all recreational sport. Read its terms before enabling." },
+  { "id": "slovenia", "name": "Fitnes Zveza Slovenije", "enabled": false, "type": "rss", "url": "https://fitnes-zveza.si/feed/", "origin": "National federation", "category": "National Federations", "region": "Europe", "country": "Slovenia", "note": "The feed works, but it is mostly general fitness advice." },
+  { "id": "bulgaria", "name": "Bulgarian Functional Fitness Association", "enabled": false, "type": "rss", "url": "https://ffbulgaria.com/feed/", "origin": "National federation", "category": "National Federations", "region": "Europe", "country": "Bulgaria", "note": "The feed works, but nothing new since December 2024." },
+  { "id": "lithuania", "name": "Lithuanian Functional Fitness Federation", "enabled": false, "type": "rss", "url": "https://functionalfitness.lt/feed/", "origin": "National federation", "category": "National Federations", "region": "Europe", "country": "Lithuania", "note": "The feed works, but nothing new since December 2023." },
+  { "id": "spain", "name": "FEDEFF", "enabled": false, "type": "page", "url": "https://www.fedeff.es/blog", "linkPattern": "/blog/noticias-9/.+", "origin": "National federation", "category": "National Federations", "region": "Europe", "country": "Spain", "note": "No working feed. The page shows old posts without dates, so the first run would queue all of them." }
 ]

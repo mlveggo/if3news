@@ -1,9 +1,8 @@
 ---
 interface Props { class?: string }
 ---
-<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" aria-hidden="true" class={Astro.props.class}>
-  <circle cx="32" cy="32" r="29" stroke-width="6" />
-  <ellipse cx="32" cy="32" rx="13" ry="28" stroke-width="3" />
-  <path d="M8 21h48M8 43h48" stroke-width="3" />
-  <circle cx="32" cy="32" r="7.5" fill="currentColor" stroke="none" />
+<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true" class={Astro.props.class}>
+  <path d="M14 9 12 55M27 8l-1 47M39 9v46M51 8l2 47" />
+  <path d="M3 46 61 18" stroke="var(--knock, var(--pop))" stroke-width="15" />
+  <path d="M3 46 61 18" />
 </svg>

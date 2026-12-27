@@ -2,15 +2,17 @@
 import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
 import Story from '../../components/Story.astro';
-import NewsPills from '../../components/NewsPills.astro';
+import LoadMore from '../../components/LoadMore.astro';
 import Empty from '../../components/Empty.astro';
 import { getArticles } from '../../lib/data';
-export const getStaticPaths = (async ({ paginate }) => paginate(await getArticles(), { pageSize: 24 })) satisfies GetStaticPaths;
+import { PAGE_SIZE } from '../../lib/site';
+export const getStaticPaths = (async ({ paginate }) => paginate(await getArticles(), { pageSize: PAGE_SIZE })) satisfies GetStaticPaths;
 const { page } = Astro.props;
 ---
 <Base title={page.currentPage > 1 ? `Latest news, page ${page.currentPage}` : 'Latest news'} description="All stories from IF3 Global News, newest first.">
-  <div class="wrap"><div class="page-head"><h1>Latest news</h1></div><NewsPills />
-    <section class="section">{page.data.length ? <div class="stories">{page.data.map((a) => <Story article={a} />)}</div> : <Empty text="No stories yet." />}</section>
-    <nav class="links" aria-label="Pages">{page.url.prev && <a href={page.url.prev}>Newer stories</a>}{page.url.next && <a href={page.url.next}>Older stories</a>}</nav>
+  <div class="wrap"><div class="page-head"><h1>Latest news</h1></div>
+    <div style="padding-bottom:3rem">{page.data.length ? <div class="stories">{page.data.map((a) => <Story article={a} as="h2" />)}</div> : <Empty text="No stories yet." />}
+      <LoadMore next={page.url.next} />
+      {page.url.prev && <p style="margin-top:1rem"><a href={page.url.prev}>Newer stories</a></p>}</div>
   </div>
 </Base>
