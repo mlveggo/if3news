@@ -1,0 +1,29 @@
+---
+import { duration, LANGUAGES, platform, SOURCES, youtubeId, type Media, type MediaItem } from '../lib/media';
+import { shortDay } from '../lib/site';
+interface Props { item: MediaItem; people: Media['people'] }
+const { item: i, people } = Astro.props;
+const day = shortDay(new Date(i.date)), video = i.kind === 'video';
+---
+<article class:list={['story', { podcast: !video }]} data-kind={i.kind} data-language={i.language} data-youtube={youtubeId(i.url)}>
+  <time class="day" datetime={i.date}><b>{day.day}</b><span>{day.month}</span>{day.year && <span>{day.year}</span>}</time>
+  <div class="story-body">
+    <div class="meta"><b>{video ? 'Video' : 'Podcast'}, {i.format}</b><span>{duration(i.seconds)}</span><span>{!i.speech && 'Title in '}{LANGUAGES[i.language]}</span></div>
+    <h3><a href={i.url} lang={i.language}>{i.title}</a></h3>
+    <p class="sum">{i.why}</p>
+    {i.people.length > 0 && <ul class="plain with">{i.people.map((p) => <li><b>{people[p]!.name}</b>, {people[p]!.role}</li>)}</ul>}
+    <div class="meta"><span lang={i.language}>{i.by}</span><span>{SOURCES[i.source]}</span></div>
+    <span class="go">{video ? 'Play video (loads YouTube)' : `Listen on ${platform(i.url)}`}</span>
+  </div>
+</article>
+<style>
+  /* Video dates are black and podcast dates yellow, so the list can be scanned while scrolling. */
+  .story { --c: var(--ink); }
+  .podcast .day { background: var(--pop); color: var(--ink); }
+  .story h3 a { overflow-wrap: anywhere; hyphens: auto; }
+  .with { font-size: .95rem; }
+  .go { justify-self: start; margin-top: .35rem; padding: .7rem 1rem; border: 2px solid var(--ink); font-weight: 750; line-height: 1.2; }
+  .story:hover .go { background: var(--pop); }
+  .playing .go { display: none; }
+  .story.playing h3 a::after { content: none; }
+</style>

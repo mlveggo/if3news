@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import Empty from '../components/Empty.astro';
+import MediaItem from '../components/MediaItem.astro';
+import { LANGUAGES, parseMedia, platform } from '../lib/media';
+import { longDate, SITE, u } from '../lib/site';
+import demo from '../../demo/media.json';
+import real from '../../data/media.json';
+const { items, people, shows, channels, checkedOn } = parseMedia(SITE.demo ? demo : real);
+const videos = items.filter((i) => i.kind === 'video').length;
+const languages = Object.entries(LANGUAGES).map(([id, name]) => ({ id, name, n: items.filter((i) => i.language === id).length })).filter((l) => l.n).sort((a, b) => a.name.localeCompare(b.name));
+const checked = longDate(new Date(checkedOn));
+const who = Object.values(people).sort((a, b) => a.name.localeCompare(b.name));
+---
+<Base title="Watch and listen" description="Videos and podcasts about IF3 and its national federations: interviews, livestreams and explainers in several languages.">
+  <div class="wrap">
+    <div class="page-head">
+      <h1>Watch and listen</h1>
+      <p>Interviews, livestreams and podcasts about IF3 and its national federations. YouTube loads only when you press play.</p>
+      <p class="news"><a href={u('/category/media-streaming/')}>News about streams and where to watch</a></p>
+    </div>
+    {items.length === 0 ? <section style="padding-bottom:3rem"><Empty text="Nothing here yet. We list a video or podcast once we have opened it and checked who made it." action="Tip us about one" /></section> : <div class="front">
+      <section>
+        <form class="pick" id="pick" hidden>
+          <fieldset><legend class="visually-hidden">Type</legend>{[['', 'All', items.length], ['video', 'Videos', videos], ['podcast', 'Podcasts', items.length - videos]].map(([v, name, n]) => <label><input type="radio" name="kind" value={v} checked={v === ''} /><span>{name} <small>{n}</small></span></label>)}</fieldset>
+          <label class="lang"><span class="visually-hidden">Language</span><select name="language"><option value="">All languages</option>{languages.map((l) => <option value={l.id}>{l.name} ({l.n})</option>)}</select></label>
+        </form>
+        <h2 class="visually-hidden">All videos and episodes, newest first</h2>
+        <p id="count" role="status" class="small">{items.length} videos and episodes</p>
+        <div class="stories" id="media">{items.map((item) => <MediaItem item={item} people={people} />)}</div>
+        <p id="none" class="empty" hidden>Nothing in that language here yet. <a href={u('/submit/')}>Tip us about one</a></p>
+      </section>
+      <div class="front-side">
+        <section>
+          <div class="section-head"><h2>Podcasts to follow</h2></div>
+          <ul class="plain rows">{shows.map((s) => <li><h3><a href={s.url} lang={s.language}>{s.name}</a></h3><p>{s.why}</p><p class="small">{LANGUAGES[s.language]}, on {platform(s.url)}. {s.relevant} of {s.episodes} episodes mention IF3, a national federation or their championships. Latest episode {longDate(new Date(s.latest))}.</p></li>)}</ul>
+          <p class="small">Counted from titles and descriptions on {checked}.</p>
+        </section>
+        <section>
+          <div class="section-head"><h2>Federation channels</h2></div>
+          <ul class="plain rows channels">{channels.map((c) => <li><a href={c.url}><b>{c.who}</b>{c.name}</a></li>)}</ul>
+        </section>
+        <section>
+          <div class="section-head"><h2>How we checked</h2></div>
+          <p>We opened every link on {checked} and took title, date and length from the platform. “Title in English” means we do not know what language is spoken, if any. Know something we missed? <a href={u('/submit/')}>Tell us</a>.</p>
+          <details><summary>Who is who, and where we checked</summary><ul class="plain">{who.map((p) => <li><a href={p.proof}>{p.name}</a>, {p.role}</li>)}</ul></details>
+        </section>
+      </div>
+    </div>}
+  </div>
+</Base>
+<style>
+  .page-head .news { font-size: 1rem; margin-top: .4rem; }
+  .page-head .news a { display: inline-block; padding-block: .6rem; color: var(--ink); font-weight: 650; }
+  .pick { display: grid; gap: .75rem; margin-bottom: 1rem; }
+  fieldset { display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid var(--ink); margin: 0; padding: 0; min-width: 0; }
+  fieldset label { position: relative; display: block; }
+  fieldset label + label { border-left: 2px solid var(--ink); }
+  fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+  fieldset label > span { display: grid; place-content: center; grid-auto-flow: column; gap: .4em; align-items: baseline; min-height: 3rem; padding-inline: .3rem; font-weight: 750; }
+  fieldset small { font-weight: 500; }
+  fieldset :checked + span { background: var(--ink); color: #fff; }
+  fieldset label:hover :not(:checked) + span { background: var(--pop); }
+  fieldset :focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .lang select { min-height: 3rem; font-weight: 650; }
+  @media (min-width: 40rem) { .pick { grid-template-columns: minmax(0, 24rem) 14rem; } }
+  .rows h3 a { display: inline-block; padding-block: .2rem; }
+  .rows + .small { border-top: 1px solid var(--line); padding-top: .9rem; }
+  .channels > li { padding: 0; } .channels > li:first-child { padding: 0; }
+  .channels a { display: grid; padding-block: .8rem; text-decoration: none; overflow-wrap: anywhere; }
+  summary { padding-block: .8rem; font-weight: 750; cursor: pointer; }
+  details li { padding-block: .45rem; }
+  .stories :global(iframe) { display: block; grid-column: 1 / -1; width: 100%; aspect-ratio: 16/9; border: 0; margin-top: 1rem; background: var(--ink); }
+</style>
+<script>
+  const list = document.querySelector('#media'), form = document.querySelector<HTMLFormElement>('#pick');
+  if (list && form) {
+    const rows = [...list.querySelectorAll<HTMLElement>('article')];
+    const stop = (r: HTMLElement) => { r.classList.remove('playing'); r.querySelector('iframe')?.remove(); };
+    // Nothing is fetched from YouTube before this click. One video plays at a time.
+    list.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>('h3 a'), row = a?.closest<HTMLElement>('[data-youtube]');
+      if (!a || !row || e.defaultPrevented || (e as MouseEvent).ctrlKey || (e as MouseEvent).metaKey || (e as MouseEvent).shiftKey || row.classList.contains('playing')) return;
+      e.preventDefault();
+      rows.forEach(stop);
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${row.dataset.youtube}?autoplay=1`;
+      f.title = a.textContent!;
+      f.allow = 'autoplay; encrypted-media; picture-in-picture';
+      f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      row.classList.add('playing');
+      row.append(f);
+    });
+    const apply = () => {
+      const kind = (form.elements.namedItem('kind') as RadioNodeList).value, language = (form.elements.namedItem('language') as HTMLSelectElement).value;
+      let n = 0;
+      for (const r of rows) {
+        r.hidden = Boolean((kind && r.dataset.kind !== kind) || (language && r.dataset.language !== language));
+        if (r.hidden) stop(r); else n++;
+      }
+      const word = kind === 'video' ? ['video', 'videos'] : kind === 'podcast' ? ['episode', 'episodes'] : ['video or episode', 'videos and episodes'];
+      document.querySelector('#count')!.textContent = `${n} ${word[n === 1 ? 0 : 1]}`;
+      document.querySelector<HTMLElement>('#none')!.hidden = n > 0;
+    };
+    form.addEventListener('change', apply);
+    form.hidden = false; // the filters need this script; without it the whole list is simply there
+    apply(); // a browser may restore an earlier choice
+  }
+</script>

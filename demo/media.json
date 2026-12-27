@@ -1,0 +1,16 @@
+{
+  "checkedOn": "2026-01-01",
+  "people": {
+    "example": {"name":"Robin Example","role":"invented chair of an invented federation","proof":"https://example.org/board"}
+  },
+  "items": [
+    {"kind":"podcast","format":"interview","title":"Invented episode: how our federation started","by":"Invented Podcast","source":"independent","language":"en","date":"2025-12-20","seconds":3120,"url":"https://open.spotify.com/episode/demo000000000000000001","why":"An invented interview, here to show how a podcast looks in the list.","people":["example"]},
+    {"kind":"video","format":"highlights","title":"Påhittad video: höjdpunkter från mästerskapet","by":"Invented Federation","source":"federation","language":"sv","speech":false,"date":"2025-11-02","seconds":95,"url":"https://www.youtube.com/watch?v=demo0000001","why":"An invented highlight film, here to show how a video looks in the list.","people":[]}
+  ],
+  "shows": [
+    {"name":"Invented Podcast","url":"https://open.spotify.com/show/demo000000000000000002","language":"en","episodes":40,"relevant":12,"latest":"2025-12-20","why":"An invented show about invented championships."}
+  ],
+  "channels": [
+    {"name":"Invented Federation","url":"https://www.youtube.com/@invented-federation-demo","who":"Exampleland"}
+  ]
+}
