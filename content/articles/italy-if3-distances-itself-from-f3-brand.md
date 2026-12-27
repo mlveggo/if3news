@@ -14,7 +14,7 @@ sourceUrl: "https://functionalfitness.sport/if3-statement/"
 
 IF3 has distanced itself from an Italian organisation that promotes functional fitness under the name “F3”. It used to operate under the brand Stenathlon, IF3 says, and has no connection to IF3 or to the Italian member federation.
 
-That federation is the Associazione Functional Fitness Italia (AFFI). IF3 has recognised it since 2020 as the only governing body for the sport in Italy, and the only one that can run recognised events and give out places at international competitions.
+That federation is the Associazione Functional Fitness Italia (AFFI). IF3 recognises it as the only governing body for the sport in Italy, and the only one that can run recognised events and give out places at international competitions.
 
 Anyone may use the words “functional fitness”, IF3 points out. Its objection is to combining them with “F3”, which it calls misleading.
 
