@@ -102,6 +102,13 @@ test('collector: queues new items once, skips old ones, survives a broken source
   assert.equal(issues.length, 1);
   await go();
   assert.equal(issues.length, 1);
+  // A story that is already published is not collected again, even if no issue remembers it.
+  issues.length = 0;
+  const stories = await mkdtemp(join(tmpdir(), 'art-'));
+  await writeFile(join(stories, 'one.md'), `---\ntitle: One\nsourceUrl: "${at}/news/one"\n---\n`);
+  env.ARTICLES_DIR = stories;
+  await go();
+  assert.equal(issues.length, 0);
   server.close();
 });
 

@@ -3,7 +3,9 @@
 // summary and add the "approved" label.
 //   npm run collect            prints what it would do
 //   npm run collect -- --open  opens the issues (needs GITHUB_TOKEN)
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { extractLinks, parseFeed } from './lib/feeds.mjs';
 import { politeGet } from './lib/http.mjs';
 import { CATEGORIES, collectedIssue, hash, ORIGINS, readMarker, REGIONS } from './lib/submissions.mjs';
@@ -20,7 +22,13 @@ async function gh(path, init = {}) {
   return res.json();
 }
 
+// Skip what is already published, and what has been collected before.
 const known = new Set();
+const stories = process.env.ARTICLES_DIR ?? fileURLToPath(new URL('../content/articles/', import.meta.url));
+for (const f of (await readdir(stories)).filter((f) => f.endsWith('.md'))) {
+  const url = (await readFile(join(stories, f), 'utf8')).match(/^sourceUrl: *["']?([^\s"']+)/m)?.[1];
+  if (url) known.add(hash(url));
+}
 if (open && sources.length) {
   for (let page = 1; ; page++) {
     const issues = await gh(`/issues?labels=collected&state=all&per_page=100&page=${page}`);
