@@ -1,0 +1,113 @@
+name: Submit news
+description: Send a functional fitness story to the editors
+title: "[News] "
+labels: [needs-review]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Everything here is public, so leave out private email addresses and phone numbers. An editor reviews each submission before anything is published.
+  - type: input
+    id: headline
+    attributes:
+      label: Headline
+      placeholder: "National team announced for..."
+    validations:
+      required: true
+  - type: dropdown
+    id: publisher
+    attributes:
+      label: Original publisher
+      description: Who first published this? Choose IF3 Global News only for our own reporting.
+      options:
+        - IF3
+        - National federation
+        - Competition organizer
+        - Independent media
+        - IF3 Global News
+    validations:
+      required: true
+  - type: input
+    id: organization
+    attributes:
+      label: Organization
+      placeholder: "Name of the federation, organizer or outlet"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - IF3 International
+        - National Federations
+        - World Championships
+        - European Championships
+        - National Championships
+        - Athletes
+        - Media & Streaming
+        - Interviews & Features
+    validations:
+      required: true
+  - type: dropdown
+    id: region
+    attributes:
+      label: Region
+      options:
+        - Global
+        - Europe
+        - Africa
+        - Asia
+        - North America
+        - South America
+        - Oceania
+    validations:
+      required: true
+  - type: input
+    id: country
+    attributes:
+      label: Country
+    validations:
+      required: false
+  - type: input
+    id: source
+    attributes:
+      label: Original source URL
+      placeholder: "https://"
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Publication date
+      placeholder: "YYYY-MM-DD"
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: Article text or summary
+      description: Short and factual, in English. Say what is confirmed and what is only planned. The first two sentences become the summary.
+    validations:
+      required: true
+  - type: textarea
+    id: images
+    attributes:
+      label: Images and permission
+      description: Attach photos only if you own them or have written permission. Name the photographer and who gave permission.
+    validations:
+      required: false
+  - type: input
+    id: contact
+    attributes:
+      label: Public contact
+      description: Optional. An address or account you are happy to show publicly. We can also reply here.
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: The information is accurate and public, and I have the right to share any images.
+          required: true

@@ -1,0 +1,80 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/source-serif-4/index.css';
+import '../styles/global.css';
+import Mark from '../components/Mark.astro';
+import { SITE, u } from '../lib/site';
+
+interface Props { title?: string; description?: string; image?: string; imageAlt?: string; article?: { published: string; modified?: string; section: string }; jsonLd?: object; noindex?: boolean }
+const { title, description = SITE.description, image = u('/og/default.png'), imageAlt, article, jsonLd, noindex } = Astro.props;
+const abs = (p: string) => new URL(p, Astro.site).href;
+const full = title ? `${title} | ${SITE.name}` : `${SITE.name}: international functional fitness news`;
+const nav = [
+  ['/news/', 'Latest News'],
+  ['/category/if3-international/', 'IF3 International'],
+  ['/federations/', 'National Federations'],
+  ['/category/world-championships/', 'Worlds'],
+  ['/category/european-championships/', 'Europeans'],
+  ['/category/national-championships/', 'Nationals'],
+  ['/calendar/', 'Calendar'],
+  ['/results/', 'Results & Rankings'],
+  ['/athletes/', 'Athletes'],
+  ['/category/media-streaming/', 'Media & Streaming'],
+  ['/category/interviews-features/', 'Interviews'],
+];
+const here = (p: string) => (Astro.url.pathname.replace(/\/?$/, '/') === u(p) ? 'page' : undefined);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#10283c" />
+    {(noindex || SITE.demo) && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={abs(Astro.url.pathname)} />
+    <link rel="icon" type="image/svg+xml" href={u('/favicon.svg')} />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href={u('/rss.xml')} />
+    <link rel="sitemap" href={u('/sitemap-index.xml')} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:title" content={title ?? SITE.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={abs(Astro.url.pathname)} />
+    <meta property="og:image" content={abs(image)} />
+    <meta property="og:image:alt" content={imageAlt ?? title ?? SITE.name} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {article && <meta property="article:published_time" content={article.published} />}
+    {article?.modified && <meta property="article:modified_time" content={article.modified} />}
+    {article && <meta property="article:section" content={article.section} />}
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
+    {SITE.goatcounter && !SITE.demo && <script is:inline async data-goatcounter={SITE.goatcounter} src="https://gc.zgo.at/count.js"></script>}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    {SITE.demo && <p class="demo-bar">Design preview. Every country, person, event and result here is invented.</p>}
+    <header class="mast">
+      <div class="wrap mast-top">
+        <a class="brand" href={u('/')}><Mark /><span><b>IF3 Global News</b><span>Independent. Not an IF3 site.</span></span></a>
+        <div class="mast-actions"><a href={u('/search/')}>Search</a><a class="button" href={u('/submit/')}>Submit news</a></div>
+        <details class="menu"><summary>Menu</summary>
+          <nav aria-label="Main"><a href={u('/submit/')}>Submit news</a><a href={u('/search/')}>Search</a>{nav.map(([p, n]) => <a href={u(p)} aria-current={here(p)}>{n}</a>)}</nav>
+        </details>
+      </div>
+      <nav class="nav-desktop" aria-label="Main"><ul class="wrap plain">{nav.map(([p, n]) => <li><a href={u(p)} aria-current={here(p)}>{n}</a></li>)}</ul></nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="foot dark">
+      <div class="wrap">
+        <div>
+          <a class="brand" href={u('/')}><Mark /><b>IF3 Global News</b></a>
+          <p>{SITE.tagline}</p>
+          <p>An independent news project. It is not run, endorsed or approved by the International Functional Fitness Federation (IF3) or any national federation.</p>
+        </div>
+        <ul class="plain"><li><a href={u('/about/')}>About and editorial policy</a></li><li><a href={u('/about/#corrections')}>Corrections</a></li><li><a href={u('/about/#privacy')}>Privacy</a></li></ul>
+        <ul class="plain"><li><a href={u('/submit/')}>Submit news</a></li><li><a href={u('/rss.xml')}>RSS feed</a></li><li><a href={u('/calendar.ics')}>Calendar feed</a></li></ul>
+      </div>
+    </footer>
+  </body>
+</html>

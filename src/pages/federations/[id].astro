@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Story from '../../components/Story.astro';
+import Empty from '../../components/Empty.astro';
+import EventRow from '../../components/EventRow.astro';
+import Podium from '../../components/Podium.astro';
+import { getArticles, getEvents, getFederations, getResults } from '../../lib/data';
+import { issueUrl, longDate, regionName, u } from '../../lib/site';
+export async function getStaticPaths() {
+  return (await getFederations()).map((fed) => ({ params: { id: fed.id }, props: { fed } }));
+}
+const { fed } = Astro.props;
+const f = fed.data;
+const mine = (x: { data: { federation?: { id: string } } }) => x.data.federation?.id === fed.id;
+const articles = (await getArticles()).filter(mine);
+const { upcoming } = await getEvents();
+const events = upcoming.filter(mine);
+const results = (await getResults()).filter(mine);
+const athletes = (await getCollection('athletes')).filter(mine);
+const s = f.membershipSource;
+---
+<Base title={`${f.name}, ${f.country}`} description={`${f.name}: news, competitions, championship results and contact details for functional fitness in ${f.country}.`}>
+  <div class="wrap">
+    <div class="page-head"><h1>{f.name}</h1><p>National federation, <a href={u(`/regions/${f.region}/`)}>{f.country}, {regionName(f.region)}</a></p>{f.about && <p>{f.about}</p>}</div>
+    <aside class="source-box" style="margin-top:0" aria-label="Federation details">
+      <dl class="facts">
+        <dt>IF3 member</dt><dd>{f.membership === 'unverified' ? 'Not yet verified by us' : <>{f.membership === 'verified' ? 'Yes' : 'Former member'} (<a href={s!.url}>{s!.name}</a>, checked {longDate(s!.checkedOn)})</>}</dd>
+        <dt>Website</dt><dd>{f.website ? <a href={f.website}>{f.website.replace(/^https?:\/\/|\/$/g, '')}</a> : 'Not listed'}</dd>
+        {f.newsPage && <><dt>News page</dt><dd><a href={f.newsPage}>{f.newsPage.replace(/^https?:\/\/|\/$/g, '')}</a></dd></>}
+        {f.rss && <><dt>RSS</dt><dd><a href={f.rss}>Feed</a></dd></>}
+        {f.social.length > 0 && <><dt>Social</dt><dd class="links">{f.social.map((x) => <a href={x.url}>{x.label}</a>)}</dd></>}
+        {f.contact && <><dt>Contact</dt><dd>{f.contact}</dd></>}
+      </dl>
+      <p class="small"><a href={issueUrl('add-federation.yml')}>Correct or add details</a></p>
+    </aside>
+    <section class="section"><div class="section-head"><h2>News</h2></div>{articles.length ? <div class="stories">{articles.map((a) => <Story article={a} />)}</div> : <Empty text={`No news from ${f.name} yet.`} />}</section>
+    <section class="section"><div class="section-head"><h2>Upcoming competitions</h2></div>{events.length ? <ul class="rows events plain">{events.map((e) => <EventRow event={e} />)}</ul> : <Empty text="No upcoming competitions listed." action="Send us an event" />}</section>
+    <section class="section"><div class="section-head"><h2>Championship results</h2></div>{results.length ? <div class="grid">{results.map((r) => <Podium result={r} />)}</div> : <Empty text="No results published yet." action="Send us results" />}</section>
+    <section class="section"><div class="section-head"><h2>Athletes</h2></div>{athletes.length ? <ul class="rows plain">{athletes.map((a) => <li><h3><a href={u(`/athletes/${a.id}/`)}>{a.data.name}</a></h3></li>)}</ul> : <Empty text="No athlete profiles yet." action="Suggest an athlete" />}</section>
+  </div>
+</Base>

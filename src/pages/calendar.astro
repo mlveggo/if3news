@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import EventRow from '../components/EventRow.astro';
+import Empty from '../components/Empty.astro';
+import { getEvents } from '../lib/data';
+import { u } from '../lib/site';
+const { upcoming, past, awaiting } = await getEvents();
+---
+<Base title="Competition calendar" description="Functional fitness competitions worldwide, with confirmed and provisional dates clearly marked.">
+  <div class="wrap">
+    <div class="page-head"><h1>Competition calendar</h1><p>Confirmed means an official source states the date. Provisional means a source has given it but it could change. <a href={u('/calendar.ics')}>Subscribe in your calendar app</a>.</p></div>
+    <section class="section" style="padding-top:0"><div class="section-head"><h2>Coming up</h2></div>{upcoming.length ? <ul class="rows events plain">{upcoming.map((e) => <EventRow event={e} />)}</ul> : <Empty text="No dated competitions yet. We list a date once we can link to the source." action="Send us an event" />}</section>
+    {awaiting.length > 0 && <section class="section"><div class="section-head"><h2>No verified date yet</h2></div><p class="small" style="margin-bottom:1rem">We expect these but have not yet checked an official source for the date or host.</p><ul class="rows events plain">{awaiting.map((e) => <EventRow event={e} />)}</ul></section>}
+    {past.length > 0 && <section class="section"><div class="section-head"><h2>Past competitions</h2></div><ul class="rows events plain">{past.map((e) => <EventRow event={e} />)}</ul></section>}
+  </div>
+</Base>

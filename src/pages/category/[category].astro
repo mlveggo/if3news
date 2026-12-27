@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import Story from '../../components/Story.astro';
+import NewsPills from '../../components/NewsPills.astro';
+import Empty from '../../components/Empty.astro';
+import EventRow from '../../components/EventRow.astro';
+import Podium from '../../components/Podium.astro';
+import { getArticles, getEvents, getResults } from '../../lib/data';
+import { CATEGORIES, u } from '../../lib/site';
+export const getStaticPaths = () => CATEGORIES.map((c) => ({ params: { category: c.id }, props: { c } }));
+const { c } = Astro.props;
+const articles = (await getArticles()).filter((a) => a.data.category === c.id);
+const level = ({ 'world-championships': 'world', 'european-championships': 'european', 'national-championships': 'national' } as Record<string, string>)[c.id];
+const { upcoming, awaiting } = await getEvents();
+const events = [...upcoming, ...awaiting].filter((e) => e.data.level === level);
+const results = (await getResults()).filter((r) => r.data.level === level).slice(0, 6);
+---
+<Base title={c.name} description={c.about}>
+  <div class="wrap"><div class="page-head"><h1>{c.name}</h1><p>{c.about}</p></div><NewsPills current={c.id} />
+    <section class="section">{articles.length ? <div class="stories">{articles.map((a) => <Story article={a} />)}</div> : <Empty text={`No stories in ${c.name} yet.`} />}</section>
+    {level && <>
+      <section class="section"><div class="section-head"><h2>Coming up</h2><a href={u('/calendar/')}>Full calendar</a></div>
+        {events.length ? <ul class="rows events plain">{events.map((e) => <EventRow event={e} />)}</ul> : <Empty text="No upcoming events listed." action="Send us an event" />}</section>
+      <section class="section"><div class="section-head"><h2>Winners</h2><a href={u('/results/')}>All results</a></div>
+        {results.length ? <div class="grid">{results.map((r) => <Podium result={r} />)}</div> : <Empty text="No results published yet. We add a podium once we can link it to an official source." action="Send us results" />}</section>
+    </>}
+  </div>
+</Base>

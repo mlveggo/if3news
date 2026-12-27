@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { CATEGORIES, issueUrl, SITE } from '../lib/site';
+const on = SITE.submitEndpoint;
+---
+<Base title="Submit news" description="How national federations, organizers and athletes can send news to IF3 Global News.">
+  <div class="wrap article">
+    <header><h1>Submit news</h1><p class="standfirst">Open to national federations, competition organizers, clubs, athletes and readers. Editors review everything before it is published.</p></header>
+    <div class="prose">
+      <h2 style="margin-top:0">What we need</h2>
+      <ul><li>A headline and a short factual text, in English</li><li>The organization and country</li><li>A link to the original announcement or results page</li><li>The publication date</li><li>Photos only if you own them or have written permission, with the photographer’s name</li></ul>
+    </div>
+    {on ? (
+      <form class="form section" method="post" action={on}>
+        <label>Organization<input name="organization" required maxlength="120" /></label>
+        <label>Country<input name="country" required maxlength="80" /></label>
+        <label>Contact email (never published)<input type="email" name="email" required autocomplete="email" /></label>
+        <label>Headline<input name="headline" required maxlength="140" /></label>
+        <label>Category<select name="category" required><option value="">Choose one</option>{CATEGORIES.map((c) => <option>{c.name}</option>)}</select></label>
+        <label>Publication date<input type="date" name="date" required /></label>
+        <label>Link to the original source<input type="url" name="source" required placeholder="https://" /></label>
+        <label>Article text or summary<textarea name="text" rows="9" required maxlength="8000"></textarea></label>
+        <label>Image links, photographer and permission (optional)<textarea name="images" rows="3" maxlength="1500"></textarea></label>
+        <label class="check"><input type="checkbox" name="confirm" required /> The information is accurate, and I have the right to share any images.</label>
+        <div><button class="button">Send for review</button></div>
+      </form>
+    ) : (
+      <div class="section">
+        <p style="margin-bottom:1rem"><a class="button" href={issueUrl('submit-news.yml')}>Open the submission form</a></p>
+        <p>The form is on GitHub and needs a free account. Submissions there are public, so leave out private phone numbers and email addresses. We reply on the submission itself.</p>
+      </div>
+    )}
+    {SITE.email && <p style="padding-bottom:2rem">Rather not use the form? Write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>}
+    <div class="prose" style="padding-bottom:3rem">
+      <h2>What happens next</h2>
+      <ol><li>An editor checks the source, the date and any image rights.</li><li>We may ask you a question.</li><li>We edit for length and clarity, label who the news comes from and publish it with a link to the original.</li></ol>
+      <p>Sending something does not guarantee publication. We decline stories we cannot verify.</p>
+    </div>
+  </div>
+</Base>

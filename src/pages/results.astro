@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import Podium from '../components/Podium.astro';
+import Empty from '../components/Empty.astro';
+import { getResults } from '../lib/data';
+import { medalTable } from '../lib/medals';
+const results = await getResults();
+const uniq = (xs: (string | number | undefined)[]) => [...new Set(xs.filter((x) => x !== undefined && x !== ''))].sort();
+const filters = [
+  ['year', 'Year', uniq(results.map((r) => r.data.year)).reverse()],
+  ['competition', 'Competition', uniq(results.map((r) => r.data.competition))],
+  ['country', 'Country', uniq(results.flatMap((r) => [r.data.country, ...r.data.podium.map((p) => p.country)]))],
+  ['division', 'Division', uniq(results.map((r) => r.data.division))],
+  ['age', 'Age category', uniq(results.map((r) => r.data.ageCategory))],
+  ['gender', 'Gender', uniq(results.map((r) => r.data.gender))],
+] as const;
+---
+<Base title="Results and rankings" description="Championship podiums and medal tables for functional fitness, each linked to its source.">
+  <div class="wrap">
+    <div class="page-head"><h1>Results and rankings</h1><p>Championship podiums, each linked to the source it was taken from.</p></div>
+    {results.length === 0 ? <section style="padding-bottom:3rem"><Empty text="No results published yet. We are not filling this page from memory: a podium appears here once we can link it to an official results page." action="Send us results" /></section> : <>
+      <form class="filters" id="filters">{filters.map(([key, name, options]) => <label>{name}<select name={key}><option value="">All</option>{options.map((o) => <option>{o}</option>)}</select></label>)}</form>
+      <p id="count" role="status" class="small">{results.length} podiums</p>
+      <div class="two section">
+        <section><div class="section-head"><h2>Podiums</h2></div><div id="results">{results.map((r) => <Podium result={r} />)}</div><p id="none" hidden>No podiums match. Clear a filter to see more.</p></section>
+        <section><div class="section-head"><h2>Medal table</h2></div><p class="small">Counts the podiums currently shown.</p>
+          <table><thead><tr><th scope="col">Country</th><th scope="col">Gold</th><th scope="col">Silver</th><th scope="col">Bronze</th></tr></thead><tbody id="medals">{medalTable(results.map((r) => r.data.podium)).map(([c, m]) => <tr><td>{c}</td>{m.map((n) => <td>{n}</td>)}</tr>)}</tbody></table></section>
+      </div></>}
+  </div>
+</Base>
+<script>
+  import { medalTable } from '../lib/medals';
+  const form = document.querySelector<HTMLFormElement>('#filters');
+  if (form) {
+    const rows = [...document.querySelectorAll<HTMLElement>('#results .result')];
+    const apply = () => {
+      const want = [...new FormData(form)].filter(([, v]) => v) as [string, string][];
+      const shown = rows.filter((r) => {
+        const ok = want.every(([k, v]) => (k === 'country' ? (JSON.parse(r.dataset.country!) as string[]).includes(v) : r.dataset[k] === v));
+        r.hidden = !ok;
+        return ok;
+      });
+      document.querySelector('#count')!.textContent = `${shown.length} ${shown.length === 1 ? 'podium' : 'podiums'}`;
+      document.querySelector<HTMLElement>('#none')!.hidden = shown.length > 0;
+      const table = medalTable(shown.map((r) => (JSON.parse(r.dataset.podium!) as [number, string][]).map(([place, country]) => ({ place, country }))));
+      document.querySelector('#medals')!.replaceChildren(...table.map(([c, m]) => {
+        const tr = document.createElement('tr');
+        for (const v of [c, ...m]) tr.insertCell().textContent = String(v);
+        return tr;
+      }));
+    };
+    form.addEventListener('change', apply);
+    apply();
+  }
+</script>

@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import FederationItem from '../../components/FederationItem.astro';
+import { getFederations } from '../../lib/data';
+import { issueUrl, REGIONS } from '../../lib/site';
+const feds = await getFederations();
+const groups = REGIONS.map((r) => ({ ...r, feds: feds.filter((f) => f.data.region === r.id) }));
+---
+<Base title="National federations" description="Directory of national functional fitness federations, by region, with news, contacts and championship results.">
+  <div class="wrap">
+    <div class="page-head"><h1>National federations</h1><p>A federation is marked as a verified IF3 member only when we can link to a source for it. “Not yet verified” means we have not checked, not that it isn’t a member.</p>
+      <p><a class="button" href={issueUrl('add-federation.yml')}>Add a federation</a></p></div>
+    {groups.map((g) => <section class="section" id={g.id}><div class="section-head"><h2>{g.name}</h2></div>
+      {g.feds.length ? <div class="grid">{g.feds.map((f) => <FederationItem fed={f} />)}</div> : <p class="small">No federations listed yet.</p>}</section>)}
+  </div>
+</Base>

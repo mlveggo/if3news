@@ -1,0 +1,161 @@
+[
+  {
+    "id": "w26w",
+    "competition": "Sample World Championships",
+    "level": "world",
+    "year": 2026,
+    "country": "Soravan",
+    "division": "Individual",
+    "ageCategory": "Senior",
+    "gender": "Women",
+    "podium": [
+      {
+        "place": 1,
+        "name": "Ida Fjellström",
+        "country": "Nordvik",
+        "athlete": "ida"
+      },
+      {
+        "place": 2,
+        "name": "Amara Diallo-Keene",
+        "country": "Kalundi",
+        "athlete": "amara"
+      },
+      {
+        "place": 3,
+        "name": "Li Senda",
+        "country": "Soravan"
+      }
+    ],
+    "source": {
+      "name": "Sample leaderboard",
+      "url": "https://example.org/",
+      "checkedOn": "2026-12-20"
+    }
+  },
+  {
+    "id": "w26m",
+    "competition": "Sample World Championships",
+    "level": "world",
+    "year": 2026,
+    "country": "Soravan",
+    "division": "Individual",
+    "ageCategory": "Senior",
+    "gender": "Men",
+    "podium": [
+      {
+        "place": 1,
+        "name": "Tomas Arrieta",
+        "country": "Meridia",
+        "athlete": "tomas"
+      },
+      {
+        "place": 2,
+        "name": "Marek Holub",
+        "country": "Estavia"
+      },
+      {
+        "place": 3,
+        "name": "Jon Vikdal",
+        "country": "Nordvik"
+      }
+    ],
+    "source": {
+      "name": "Sample leaderboard",
+      "url": "https://example.org/",
+      "checkedOn": "2026-12-20"
+    }
+  },
+  {
+    "id": "w26t",
+    "competition": "Sample World Championships",
+    "level": "world",
+    "year": 2026,
+    "country": "Soravan",
+    "division": "Team",
+    "ageCategory": "Open",
+    "gender": "Mixed",
+    "podium": [
+      {
+        "place": 1,
+        "name": "Team Kalundi",
+        "country": "Kalundi"
+      },
+      {
+        "place": 2,
+        "name": "Team Nordvik",
+        "country": "Nordvik"
+      },
+      {
+        "place": 3,
+        "name": "Team Estavia",
+        "country": "Estavia"
+      }
+    ],
+    "source": {
+      "name": "Sample leaderboard",
+      "url": "https://example.org/",
+      "checkedOn": "2026-12-20"
+    }
+  },
+  {
+    "id": "e25w",
+    "competition": "Sample European Championships",
+    "level": "european",
+    "year": 2025,
+    "country": "Estavia",
+    "division": "Individual",
+    "ageCategory": "Masters 40–44",
+    "gender": "Women",
+    "podium": [
+      {
+        "place": 1,
+        "name": "Hanne Lund",
+        "country": "Nordvik"
+      },
+      {
+        "place": 2,
+        "name": "Petra Holub",
+        "country": "Estavia"
+      }
+    ],
+    "source": {
+      "name": "Sample leaderboard",
+      "url": "https://example.org/",
+      "checkedOn": "2026-12-20"
+    }
+  },
+  {
+    "id": "n25",
+    "competition": "Nordvik National Championships",
+    "level": "national",
+    "year": 2025,
+    "country": "Nordvik",
+    "division": "Individual",
+    "ageCategory": "Senior",
+    "gender": "Men",
+    "podium": [
+      {
+        "place": 1,
+        "name": "Jon Vikdal",
+        "country": "Nordvik"
+      },
+      {
+        "place": 2,
+        "name": "Per Ås",
+        "country": "Nordvik"
+      },
+      {
+        "place": 3,
+        "name": "Olle Berg",
+        "country": "Nordvik"
+      }
+    ],
+    "source": {
+      "name": "Sample leaderboard",
+      "url": "https://example.org/",
+      "checkedOn": "2026-12-20"
+    },
+    "federation": "nor"
+  }
+]

@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import Story from '../components/Story.astro';
+import EventRow from '../components/EventRow.astro';
+import Podium from '../components/Podium.astro';
+import RegionBar from '../components/RegionBar.astro';
+import FederationItem from '../components/FederationItem.astro';
+import Empty from '../components/Empty.astro';
+import Origin from '../components/Origin.astro';
+import Mark from '../components/Mark.astro';
+import { getCollection } from 'astro:content';
+import { getArticles, getEvents, getFederations, getResults } from '../lib/data';
+import { isoDate, longDate, regionName, u } from '../lib/site';
+
+const articles = await getArticles();
+const lead = articles.find((a) => a.data.lead) ?? articles[0];
+const rest = articles.filter((a) => a !== lead);
+const fedNews = rest.filter((a) => a.data.category === 'national-federations' || a.data.category === 'national-championships').slice(0, 3);
+const latest = rest.filter((a) => !fedNews.includes(a)).slice(0, 6);
+const { upcoming, awaiting } = await getEvents();
+const events = [...upcoming, ...awaiting].slice(0, 4);
+const results = (await getResults()).slice(0, 3);
+const feds = (await getFederations()).slice(0, 4);
+const athletes = (await getCollection('athletes')).slice(0, 4);
+---
+<Base>
+  {lead && (
+    <section class="lead dark" aria-label="Lead story">
+      {!lead.data.image && <Mark class="lead-plate" />}
+      <div class:list={['wrap', lead.data.image && 'has-image']}>
+        <div class="lead-copy">
+          <h1><a href={u(`/news/${lead.id}/`)}>{lead.data.title}</a></h1>
+          <p class="standfirst">{lead.data.summary}</p>
+          <div class="meta"><Origin origin={lead.data.origin} /><span>{lead.data.country ?? regionName(lead.data.region)}</span><time datetime={isoDate(lead.data.date)}>{longDate(lead.data.date)}</time></div>
+        </div>
+        {lead.data.image && <img src={u(lead.data.image.src)} alt={lead.data.image.alt} />}
+      </div>
+    </section>
+  )}
+  <section class="section wrap">
+    <div class="section-head"><h2>Latest news</h2><a href={u('/news/')}>All news</a></div>
+    {latest.length ? <div class="stories">{latest.map((a) => <Story article={a} />)}</div> : <Empty text="No other stories yet." />}
+  </section>
+  <RegionBar />
+  <section class="section wrap two">
+    <div>
+      <div class="section-head"><h2>From the federations</h2><a href={u('/category/national-federations/')}>More</a></div>
+      {fedNews.length ? <div>{fedNews.map((a) => <Story article={a} />)}</div> : <Empty text="No federation news yet. If you run a national federation, your announcement could be the first." />}
+    </div>
+    <div>
+      <div class="section-head"><h2>Directory</h2><a href={u('/federations/')}>All federations</a></div>
+      <div class="grid">{feds.map((f) => <FederationItem fed={f} />)}</div>
+    </div>
+  </section>
+  <section class="section wrap">
+    <div class="section-head"><h2>Upcoming competitions</h2><a href={u('/calendar/')}>Full calendar</a></div>
+    {events.length ? <ul class="rows events plain">{events.map((e) => <EventRow event={e} />)}</ul> : <Empty text="No upcoming competitions listed." action="Send us an event" />}
+  </section>
+  <section class="section wrap two">
+    <div>
+      <div class="section-head"><h2>Latest results</h2><a href={u('/results/')}>All results</a></div>
+      {results.length ? results.map((r) => <Podium result={r} />) : <Empty text="No results published yet. We add a podium once we can link it to an official source." action="Send us results" />}
+    </div>
+    <div>
+      <div class="section-head"><h2>Athletes</h2><a href={u('/athletes/')}>All athletes</a></div>
+      {athletes.length ? <ul class="rows plain">{athletes.map((a) => <li><h3><a href={u(`/athletes/${a.id}/`)}>{a.data.name}</a></h3><p class="small">{a.data.country}</p></li>)}</ul> : <Empty text="No athlete profiles yet." action="Suggest an athlete" />}
+    </div>
+  </section>
+</Base>

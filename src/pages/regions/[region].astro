@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import Story from '../../components/Story.astro';
+import Empty from '../../components/Empty.astro';
+import EventRow from '../../components/EventRow.astro';
+import FederationItem from '../../components/FederationItem.astro';
+import RegionBar from '../../components/RegionBar.astro';
+import { getArticles, getEvents, getFederations } from '../../lib/data';
+import { REGIONS } from '../../lib/site';
+export const getStaticPaths = () => REGIONS.map((r) => ({ params: { region: r.id }, props: { r } }));
+const { r } = Astro.props;
+const articles = (await getArticles()).filter((a) => a.data.region === r.id);
+const feds = (await getFederations()).filter((f) => f.data.region === r.id);
+const events = (await getEvents()).upcoming.filter((e) => e.data.region === r.id);
+---
+<Base title={r.name} description={`Functional fitness news, national federations and competitions in ${r.name}.`}>
+  <div class="wrap"><div class="page-head"><h1>{r.name}</h1></div></div>
+  <RegionBar current={r.id} />
+  <div class="wrap">
+    <section class="section"><div class="section-head"><h2>News</h2></div>{articles.length ? <div class="stories">{articles.map((a) => <Story article={a} />)}</div> : <Empty text={`No stories from ${r.name} yet.`} />}</section>
+    <section class="section"><div class="section-head"><h2>National federations</h2></div>{feds.length ? <div class="grid">{feds.map((f) => <FederationItem fed={f} />)}</div> : <Empty text={`No federations in ${r.name} listed yet.`} action="Tell us about one" />}</section>
+    <section class="section"><div class="section-head"><h2>Upcoming competitions</h2></div>{events.length ? <ul class="rows events plain">{events.map((e) => <EventRow event={e} />)}</ul> : <Empty text="No upcoming competitions listed." action="Send us an event" />}</section>
+  </div>
+</Base>

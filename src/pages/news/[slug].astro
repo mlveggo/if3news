@@ -1,0 +1,67 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Origin from '../../components/Origin.astro';
+import { getArticles } from '../../lib/data';
+import { categoryName, isoDate, longDate, ORIGINS, regionName, SITE, u } from '../../lib/site';
+export async function getStaticPaths() {
+  return (await getArticles()).map((article) => ({ params: { slug: article.id }, props: { article } }));
+}
+const { article } = Astro.props;
+const a = article.data;
+const { Content } = await render(article);
+const fed = a.federation && (await getEntry(a.federation));
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const image = a.image ? u(a.image.src) : u(`/og/${article.id}.png`);
+const q = encodeURIComponent;
+const share = [
+  ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${q(url)}`],
+  ['X', `https://x.com/intent/post?text=${q(a.title)}&url=${q(url)}`],
+  ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${q(url)}`],
+];
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'NewsArticle', headline: a.title, description: a.summary,
+  datePublished: isoDate(a.date), dateModified: isoDate(a.updated ?? a.date), mainEntityOfPage: url,
+  image: [new URL(image, Astro.site).href], author: { '@type': 'Organization', name: a.author }, publisher: { '@type': 'Organization', name: SITE.name },
+  ...(a.sourceUrl && { isBasedOn: a.sourceUrl }),
+};
+---
+<Base title={a.title} description={a.summary} image={image} imageAlt={a.image?.alt} jsonLd={jsonLd} article={{ published: isoDate(a.date), modified: a.updated && isoDate(a.updated), section: categoryName(a.category) }}>
+  <article class="wrap article">
+    <header>
+      <div><Origin origin={a.origin} /></div>
+      <h1>{a.title}</h1>
+      <p class="standfirst">{a.summary}</p>
+      <div class="meta"><span>By {a.author}</span><time datetime={isoDate(a.date)}>{longDate(a.date)}</time>{a.updated && <span>Updated {longDate(a.updated)}</span>}</div>
+    </header>
+    {a.correction && <p class="empty"><b>Correction:</b> {a.correction}</p>}
+    {a.image && <figure><img src={u(a.image.src)} alt={a.image.alt} /><figcaption>Photo: {a.image.credit}</figcaption></figure>}
+    {a.youtube && <div class="video" data-youtube={a.youtube}><a class="button light" href={`https://www.youtube.com/watch?v=${a.youtube}`}>Play video (loads YouTube)</a></div>}
+    <div class="prose"><Content /></div>
+    <aside class="source-box" aria-label="About this story">
+      <dl class="facts">
+        <dt>Source</dt><dd>{a.sourceUrl ? <a href={a.sourceUrl}>{a.sourceName}</a> : a.sourceName}</dd>
+        <dt>Organization</dt><dd>{fed ? <a href={u(`/federations/${fed.id}/`)}>{a.organization}</a> : a.organization}</dd>
+        <dt>{a.country ? 'Country' : 'Region'}</dt><dd>{a.region === 'global' ? 'Global' : <a href={u(`/regions/${a.region}/`)}>{a.country ? `${a.country}, ${regionName(a.region)}` : regionName(a.region)}</a>}</dd>
+        <dt>Category</dt><dd><a href={u(`/category/${a.category}/`)}>{categoryName(a.category)}</a></dd>
+      </dl>
+      <p class="small">{ORIGINS[a.origin].note}</p>
+    </aside>
+    <div class="share"><b>Share</b>{share.map(([n, h]) => <a href={h} rel="noopener">{n}</a>)}<button type="button" data-copy={url}>Copy link</button></div>
+  </article>
+</Base>
+<script>
+  const b = document.querySelector<HTMLButtonElement>('[data-copy]');
+  b?.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy!); b.textContent = 'Link copied'; } catch { prompt('Copy this link', b.dataset.copy); }
+  });
+  document.querySelectorAll<HTMLElement>('[data-youtube]').forEach((box) =>
+    box.querySelector('a')!.addEventListener('click', (e) => {
+      e.preventDefault();
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${box.dataset.youtube}?autoplay=1`;
+      f.className = 'video'; f.title = 'Video'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      box.replaceWith(f);
+    }));
+</script>

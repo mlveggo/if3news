@@ -1,0 +1,33 @@
+name: Send an event or result
+description: Calendar dates, championship podiums or athlete details
+title: "[Data] "
+labels: [data]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We need a link to an official page for every date and result.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it?
+      options:
+        - Competition date
+        - Championship result
+        - Athlete profile
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Dates, place, organizer. Or division, age category and the top three with countries.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source
+      placeholder: "https://"
+    validations:
+      required: true

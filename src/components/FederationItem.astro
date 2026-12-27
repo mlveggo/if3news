@@ -1,0 +1,11 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { u } from '../lib/site';
+interface Props { fed: CollectionEntry<'federations'> }
+const { fed: { id, data: f } } = Astro.props;
+---
+<div class={`r-${f.region}`}>
+  <h3><span class="dot"></span><a href={u(`/federations/${id}/`)}>{f.country}</a></h3>
+  <p>{f.name}</p>
+  <p class="small">{{ verified: 'IF3 membership verified', unverified: 'IF3 membership not yet verified', former: 'Former IF3 member' }[f.membership]}</p>
+</div>

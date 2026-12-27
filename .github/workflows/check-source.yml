@@ -1,0 +1,29 @@
+name: Check a news source
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Website to look at, for example https://swe3f.se/
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - shell: bash
+        run: node scripts/discover.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          SOURCE_URL: ${{ inputs.url }}

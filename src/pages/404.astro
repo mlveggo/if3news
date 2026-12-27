@@ -1,0 +1,5 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/site';
+---
+<Base title="Page not found" noindex><div class="wrap page-head"><h1>That page isn’t here</h1><p>The link may be old or mistyped. <a href={u('/search/')}>Search the site</a> or <a href={u('/news/')}>see the latest news</a>.</p></div></Base>

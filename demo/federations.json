@@ -1,0 +1,112 @@
+[
+  {
+    "id": "nor",
+    "name": "Nordvik Functional Fitness",
+    "country": "Nordvik",
+    "region": "europe",
+    "membership": "verified",
+    "website": "https://example.org/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://example.org/"
+      }
+    ],
+    "contact": "office@example.org",
+    "membershipSource": {
+      "name": "Sample member list",
+      "url": "https://example.org/",
+      "checkedOn": "2026-12-20"
+    }
+  },
+  {
+    "id": "est",
+    "name": "Estavia Fitness Federation",
+    "country": "Estavia",
+    "region": "europe",
+    "membership": "unverified",
+    "website": "https://example.org/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://example.org/"
+      }
+    ],
+    "contact": "office@example.org"
+  },
+  {
+    "id": "kal",
+    "name": "Kalundi Functional Fitness",
+    "country": "Kalundi",
+    "region": "africa",
+    "membership": "verified",
+    "website": "https://example.org/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://example.org/"
+      }
+    ],
+    "contact": "office@example.org",
+    "membershipSource": {
+      "name": "Sample member list",
+      "url": "https://example.org/",
+      "checkedOn": "2026-12-20"
+    }
+  },
+  {
+    "id": "sor",
+    "name": "Soravan Fitness Union",
+    "country": "Soravan",
+    "region": "asia",
+    "membership": "verified",
+    "website": "https://example.org/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://example.org/"
+      }
+    ],
+    "contact": "office@example.org",
+    "membershipSource": {
+      "name": "Sample member list",
+      "url": "https://example.org/",
+      "checkedOn": "2026-12-20"
+    }
+  },
+  {
+    "id": "mer",
+    "name": "Meridia Functional Fitness",
+    "country": "Meridia",
+    "region": "south-america",
+    "membership": "unverified",
+    "website": "https://example.org/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://example.org/"
+      }
+    ],
+    "contact": "office@example.org"
+  },
+  {
+    "id": "pal",
+    "name": "Palmera Fitness Association",
+    "country": "Palmera",
+    "region": "north-america",
+    "membership": "former",
+    "website": "https://example.org/",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://example.org/"
+      }
+    ],
+    "contact": "office@example.org",
+    "membershipSource": {
+      "name": "Sample member list",
+      "url": "https://example.org/",
+      "checkedOn": "2026-12-20"
+    }
+  }
+]

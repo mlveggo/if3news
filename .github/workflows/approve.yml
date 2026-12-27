@@ -1,0 +1,55 @@
+name: Turn approved submission into a story
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency: approve-${{ github.event.issue.number }}
+
+jobs:
+  draft:
+    if: github.event.label.name == 'approved'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      PR_BODY: ${{ github.workspace }}/../pr-body.md
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - id: story
+        run: node scripts/approve.mjs
+      - name: Ask for the missing details
+        if: steps.story.outputs.ok != 'true'
+        run: |
+          gh issue comment "$ISSUE" --body-file "$PR_BODY"
+          gh issue edit "$ISSUE" --remove-label approved
+      - name: Check that the site still builds
+        if: steps.story.outputs.ok == 'true'
+        run: npm run build && npm run check:site
+      - name: Open a pull request
+        if: steps.story.outputs.ok == 'true'
+        env:
+          SLUG: ${{ steps.story.outputs.slug }}
+        run: |
+          branch="story/$ISSUE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add "content/articles/$SLUG.md"
+          git commit -m "Add story from submission #$ISSUE"
+          git push --force origin "$branch"
+          if [ -n "$(gh pr list --head "$branch" --json number --jq '.[].number')" ]; then exit 0; fi
+          if ! gh pr create --head "$branch" --base "$GITHUB_REF_NAME" --title "Story: $SLUG" --body-file "$PR_BODY"; then
+            printf 'The story is ready on a branch, but this repository does not let workflows open pull requests. [Open it yourself](%s/%s/compare/%s?expand=1), or allow it under Settings > Actions > General > Workflow permissions.\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$branch" > "$PR_BODY"
+            gh issue comment "$ISSUE" --body-file "$PR_BODY"
+          fi

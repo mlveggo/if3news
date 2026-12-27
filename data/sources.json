@@ -1,0 +1,15 @@
+[
+  {
+    "id": "swe3f",
+    "name": "SWE3F",
+    "enabled": false,
+    "type": "page",
+    "url": "https://swe3f.se/",
+    "linkPattern": "",
+    "origin": "National federation",
+    "category": "National Federations",
+    "region": "Europe",
+    "country": "Sweden",
+    "note": "Address from the starter project. Run the 'Check a news source' workflow on it, then fill in url/linkPattern and enable."
+  }
+]

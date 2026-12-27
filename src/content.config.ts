@@ -1,0 +1,132 @@
+import { defineCollection, reference } from 'astro:content';
+import { file, glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+import { CATEGORIES, ORIGINS, REGIONS } from './lib/site';
+
+// DEMO=1 swaps in invented sample content so the full design can be reviewed.
+// It is never used by the deploy workflow.
+const demo = process.env.DEMO === '1';
+const data = (name: string) => file(demo ? `demo/${name}.json` : `data/${name}.json`);
+
+const ids = <T extends readonly { id: string }[]>(list: T) => list.map((x) => x.id) as [T[number]['id'], ...T[number]['id'][]];
+const region = z.enum(ids(REGIONS));
+const httpUrl = z.url({ protocol: /^https?$/ });
+const day = z.coerce.date();
+
+/** Where a fact came from and when a person last checked it. */
+const source = z.object({ name: z.string().min(1), url: httpUrl, checkedOn: day });
+
+const articles = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: demo ? './demo/articles' : './content/articles' }),
+  schema: z
+    .object({
+      title: z.string().min(5).max(140),
+      summary: z.string().min(20).max(320),
+      date: day,
+      updated: day.optional(),
+      category: z.enum(ids(CATEGORIES)),
+      origin: z.enum(Object.keys(ORIGINS) as [keyof typeof ORIGINS, ...(keyof typeof ORIGINS)[]]),
+      region: z.enum(['global', ...ids(REGIONS)]),
+      country: z.string().optional(),
+      organization: z.string().min(1),
+      federation: reference('federations').optional(),
+      sourceName: z.string().min(1),
+      sourceUrl: httpUrl.optional(),
+      author: z.string().default('IF3 Global News'),
+      image: z.object({ src: z.string().startsWith('/images/'), alt: z.string().min(5), credit: z.string().min(2), permission: z.string().min(5) }).optional(),
+      youtube: z.string().regex(/^[\w-]{11}$/).optional(),
+      correction: z.string().optional(),
+      lead: z.boolean().default(false),
+      draft: z.boolean().default(false),
+    })
+    .refine((a) => a.sourceUrl || a.origin === 'independent' || a.origin === 'notice', {
+      message: 'sourceUrl is required unless the article is our own reporting (independent) or an editors’ notice',
+    }),
+});
+
+const federations = defineCollection({
+  loader: data('federations'),
+  schema: z
+    .object({
+      name: z.string(),
+      shortName: z.string().optional(),
+      country: z.string(),
+      region,
+      membership: z.enum(['verified', 'unverified', 'former']),
+      membershipSource: source.optional(),
+      website: httpUrl.optional(),
+      newsPage: httpUrl.optional(),
+      rss: httpUrl.optional(),
+      social: z.array(z.object({ label: z.string(), url: httpUrl })).default([]),
+      contact: z.string().optional(),
+      about: z.string().optional(),
+    })
+    .refine((f) => f.membership === 'unverified' || f.membershipSource, {
+      message: 'membership can only be "verified" or "former" with a membershipSource (name, url, checkedOn)',
+    }),
+});
+
+const events = defineCollection({
+  loader: data('events'),
+  schema: z
+    .object({
+      name: z.string(),
+      status: z.enum(['confirmed', 'provisional', 'awaiting', 'cancelled']),
+      level: z.enum(['world', 'european', 'national', 'qualifier', 'sanctioned']),
+      groups: z.array(z.enum(['Senior', 'Team', 'Junior', 'Masters', 'Adaptive'])).default([]),
+      year: z.number().int(),
+      start: day.optional(),
+      end: day.optional(),
+      country: z.string().optional(),
+      region: region.optional(),
+      city: z.string().optional(),
+      venue: z.string().optional(),
+      organizer: z.string().optional(),
+      federation: reference('federations').optional(),
+      website: httpUrl.optional(),
+      registration: httpUrl.optional(),
+      stream: z.object({ label: z.string(), url: httpUrl, free: z.boolean() }).optional(),
+      results: httpUrl.optional(),
+      source: source.optional(),
+    })
+    .refine((e) => e.status === 'awaiting' || (e.source && e.start), {
+      message: 'events need a start date and a source, unless their status is "awaiting"',
+    })
+    .refine((e) => e.status !== 'awaiting' || !(e.start || e.city || e.venue || e.country), {
+      message: 'an "awaiting" event must not carry a date or place; use "provisional" with a source',
+    })
+    .refine((e) => !e.end || (e.start && e.end >= e.start), { message: 'end is before start' }),
+});
+
+const athletes = defineCollection({
+  loader: data('athletes'),
+  schema: z.object({
+    name: z.string(),
+    country: z.string(),
+    region,
+    federation: reference('federations').optional(),
+    bio: z.string().optional(),
+    links: z.array(z.object({ label: z.string(), url: httpUrl })).default([]),
+    source,
+  }),
+});
+
+const results = defineCollection({
+  loader: data('results'),
+  schema: z.object({
+    competition: z.string(),
+    level: z.enum(['world', 'european', 'national', 'sanctioned']),
+    year: z.number().int(),
+    country: z.string(),
+    federation: reference('federations').optional(),
+    division: z.string(),
+    ageCategory: z.string(),
+    gender: z.enum(['Women', 'Men', 'Mixed', 'Open']).optional(),
+    podium: z
+      .array(z.object({ place: z.number().int().min(1).max(3), name: z.string(), country: z.string(), athlete: reference('athletes').optional() }))
+      .min(1),
+    source,
+  }),
+});
+
+export const collections = { articles, federations, events, athletes, results };

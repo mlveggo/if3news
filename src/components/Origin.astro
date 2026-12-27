@@ -1,0 +1,7 @@
+---
+import { ORIGINS, type Origin } from '../lib/site';
+interface Props { origin: Origin }
+const { origin } = Astro.props;
+const official = ['official-if3', 'federation', 'organizer'].includes(origin);
+---
+<span class:list={['tag', official && 'solid']}>{ORIGINS[origin].name}</span>

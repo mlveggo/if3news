@@ -1,0 +1,5 @@
+[
+  { "id": "world-senior-team-2027", "name": "IF3 Senior & Team World Championships", "status": "awaiting", "level": "world", "groups": ["Senior", "Team"], "year": 2027 },
+  { "id": "world-junior-masters-2027", "name": "IF3 Junior & Masters World Championships", "status": "awaiting", "level": "world", "groups": ["Junior", "Masters"], "year": 2027 },
+  { "id": "european-2027", "name": "IF3 European Championships", "status": "awaiting", "level": "european", "year": 2027 }
+]

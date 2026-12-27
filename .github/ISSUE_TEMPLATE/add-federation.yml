@@ -1,0 +1,67 @@
+name: Add or correct a federation
+description: Help build the national federation directory
+title: "[Federation] "
+labels: [federation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use official, public information only.
+  - type: input
+    id: name
+    attributes:
+      label: Federation name
+    validations:
+      required: true
+  - type: input
+    id: country
+    attributes:
+      label: Country
+    validations:
+      required: true
+  - type: dropdown
+    id: region
+    attributes:
+      label: Region
+      options:
+        - Europe
+        - Africa
+        - Asia
+        - North America
+        - South America
+        - Oceania
+    validations:
+      required: true
+  - type: input
+    id: website
+    attributes:
+      label: Official website
+      placeholder: "https://"
+    validations:
+      required: true
+  - type: input
+    id: news
+    attributes:
+      label: News page or RSS feed
+    validations:
+      required: false
+  - type: textarea
+    id: social
+    attributes:
+      label: Social media links
+    validations:
+      required: false
+  - type: input
+    id: contact
+    attributes:
+      label: Public contact address
+    validations:
+      required: false
+  - type: input
+    id: membership
+    attributes:
+      label: Source for IF3 membership
+      description: A public page that shows it. Without one we list the federation as not yet verified.
+      placeholder: "https://"
+    validations:
+      required: false

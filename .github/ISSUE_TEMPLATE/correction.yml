@@ -1,0 +1,28 @@
+name: Report an error
+description: Ask for a correction
+title: "[Correction] "
+labels: [correction]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. We fix errors and leave a note on the story.
+  - type: input
+    id: page
+    attributes:
+      label: Page address
+      placeholder: "https://"
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source for the correct information
+    validations:
+      required: false

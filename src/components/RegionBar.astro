@@ -1,0 +1,10 @@
+---
+import { REGIONS, u } from '../lib/site';
+interface Props { current?: string }
+---
+<nav class="plates" aria-label="Regions">
+  <div class="wrap">
+    <div><h2>Pick a region</h2><p>News, federations and competitions, continent by continent.</p></div>
+    <ul class="bar plain">{REGIONS.map((r) => <li class={`r-${r.id}`}><a href={u(`/regions/${r.id}/`)} aria-current={Astro.props.current === r.id ? 'page' : undefined}>{r.name}</a></li>)}</ul>
+  </div>
+</nav>

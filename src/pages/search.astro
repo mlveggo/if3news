@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/site';
+---
+<Base title="Search" noindex>
+  <div class="wrap"><div class="page-head"><h1>Search</h1></div>
+    <form id="search" data-index={u('/search.json')} role="search" style="max-width:42rem"><label>Stories, federations, events and athletes<input type="search" name="q" autocomplete="off" /></label></form>
+    <p id="status" role="status" class="small" style="margin-block:1rem"><noscript>Search needs JavaScript. You can also browse the news archive.</noscript></p>
+    <ul id="hits" class="rows plain" style="padding-bottom:3rem"></ul></div>
+</Base>
+<script>
+  import { search, type Doc } from '../lib/search';
+  const form = document.querySelector<HTMLFormElement>('#search')!;
+  const input = form.elements.namedItem('q') as HTMLInputElement;
+  const status = document.querySelector('#status')!;
+  const list = document.querySelector('#hits')!;
+  let docs: Doc[] | undefined;
+  const run = async () => {
+    const q = input.value.trim();
+    history.replaceState(null, '', q ? `?q=${encodeURIComponent(q)}` : location.pathname);
+    try { docs ??= (await (await fetch(form.dataset.index!)).json()) as Doc[]; }
+    catch { status.textContent = 'Search could not load. Check your connection and try again.'; return; }
+    if (q !== input.value.trim()) return;
+    const hits = q ? search(docs, q) : [];
+    status.textContent = !q ? '' : hits.length ? `${hits.length} ${hits.length === 1 ? 'match' : 'matches'}` : `Nothing found for “${q}”. Try a country or a federation name.`;
+    list.replaceChildren(...hits.slice(0, 50).map((d) => {
+      const li = document.createElement('li'), h = document.createElement('h3'), a = document.createElement('a'), p = document.createElement('p'), k = document.createElement('p');
+      a.href = d.url; a.textContent = d.title; h.append(a); p.textContent = d.text; k.textContent = d.kind; k.className = 'small'; li.append(h, p, k);
+      return li;
+    }));
+  };
+  form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
+  input.addEventListener('input', run);
+  input.value = new URLSearchParams(location.search).get('q') ?? '';
+  if (input.value) run(); else input.focus();
+</script>

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ida",
+    "name": "Ida Fjellström",
+    "country": "Nordvik",
+    "region": "europe",
+    "federation": "nor",
+    "bio": "Invented athlete used to show the layout.",
+    "source": {
+      "name": "Sample results",
+      "url": "https://example.org/",
+      "checkedOn": "2026-12-20"
+    }
+  },
+  {
+    "id": "tomas",
+    "name": "Tomas Arrieta",
+    "country": "Meridia",
+    "region": "south-america",
+    "source": {
+      "name": "Sample results",
+      "url": "https://example.org/",
+      "checkedOn": "2026-12-20"
+    }
+  },
+  {
+    "id": "amara",
+    "name": "Amara Diallo-Keene",
+    "country": "Kalundi",
+    "region": "africa",
+    "federation": "kal",
+    "source": {
+      "name": "Sample results",
+      "url": "https://example.org/",
+      "checkedOn": "2026-12-20"
+    }
+  }
+]

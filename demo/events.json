@@ -1,0 +1,92 @@
+[
+  {
+    "id": "worlds",
+    "name": "Sample World Championships",
+    "status": "confirmed",
+    "level": "world",
+    "groups": [
+      "Senior",
+      "Team"
+    ],
+    "year": 2027,
+    "start": "2027-11-18",
+    "end": "2027-11-21",
+    "country": "Nordvik",
+    "region": "europe",
+    "city": "Hamnby",
+    "venue": "Hamnby Arena",
+    "organizer": "Sample organizer",
+    "website": "https://example.org/",
+    "registration": "https://example.org/",
+    "stream": {
+      "label": "YouTube",
+      "url": "https://example.org/",
+      "free": true
+    },
+    "source": {
+      "name": "Sample announcement",
+      "url": "https://example.org/",
+      "checkedOn": "2026-12-20"
+    }
+  },
+  {
+    "id": "nor-nat",
+    "name": "Nordvik National Championships",
+    "status": "provisional",
+    "level": "national",
+    "year": 2027,
+    "start": "2027-05-08",
+    "end": "2027-05-09",
+    "country": "Nordvik",
+    "region": "europe",
+    "city": "Fjellstad",
+    "federation": "nor",
+    "source": {
+      "name": "Federation news page",
+      "url": "https://example.org/",
+      "checkedOn": "2026-12-20"
+    }
+  },
+  {
+    "id": "kal-q",
+    "name": "Kalundi Qualifier",
+    "status": "cancelled",
+    "level": "qualifier",
+    "groups": [
+      "Masters"
+    ],
+    "year": 2027,
+    "start": "2027-03-13",
+    "country": "Kalundi",
+    "region": "africa",
+    "federation": "kal",
+    "source": {
+      "name": "Federation news page",
+      "url": "https://example.org/",
+      "checkedOn": "2026-12-20"
+    }
+  },
+  {
+    "id": "eur",
+    "name": "Sample European Championships",
+    "status": "awaiting",
+    "level": "european",
+    "year": 2027
+  },
+  {
+    "id": "old",
+    "name": "Soravan Open",
+    "status": "confirmed",
+    "level": "sanctioned",
+    "year": 2026,
+    "start": "2026-09-05",
+    "country": "Soravan",
+    "region": "asia",
+    "results": "https://example.org/",
+    "source": {
+      "name": "Organizer site",
+      "url": "https://example.org/",
+      "checkedOn": "2026-12-20"
+    }
+  }
+]

@@ -1,0 +1,6 @@
+---
+import { u } from '../lib/site';
+interface Props { text: string; action?: string }
+const { text, action = 'Send us news' } = Astro.props;
+---
+<div class="empty"><p>{text}</p><p><a href={u('/submit/')}>{action}</a></p></div>

@@ -1,0 +1,24 @@
+---
+import type { Event } from '../lib/data';
+import { dateRange, isoDate, longDate } from '../lib/site';
+interface Props { event: Event }
+const { event: { id, data: e } } = Astro.props;
+const label = { confirmed: ['Confirmed', 'ok'], provisional: ['Provisional', 'wait'], awaiting: ['Not yet verified', 'wait'], cancelled: ['Cancelled', 'off'] }[e.status];
+const place = [e.venue, e.city, e.country].filter(Boolean).join(', ');
+---
+<li id={id}>
+  <div class="event-date">{e.start ? <time datetime={isoDate(e.start)}>{dateRange(e.start, e.end)}</time> : <span>{e.year}, no verified date</span>}</div>
+  <div>
+    <h3>{e.name}</h3>
+    {(place || e.groups.length > 0) && <p>{[place, e.groups.length ? e.groups.join(' and ') : ''].filter(Boolean).join('. ')}</p>}
+    {e.organizer && <p class="small">Organizer: {e.organizer}</p>}
+    <div class="links">
+      {e.website && <a href={e.website}>Event site</a>}
+      {e.registration && <a href={e.registration}>Register</a>}
+      {e.stream && <a href={e.stream.url}>Watch: {e.stream.label} ({e.stream.free ? 'free' : 'subscription'})</a>}
+      {e.results && <a href={e.results}>Results</a>}
+    </div>
+    {e.source && <p class="small">Source: <a href={e.source.url}>{e.source.name}</a>, checked {longDate(e.source.checkedOn)}</p>}
+  </div>
+  <div><span class={`tag ${label[1]}`}>{label[0]}</span></div>
+</li>
