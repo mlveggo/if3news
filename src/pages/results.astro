@@ -151,7 +151,9 @@ const tables = [
 
       const { national, countries, athletes } = rankings(shown, want.country);
       table('countries', countries, national ? 'Only national championships are selected, and those do not count here.' : 'No medals to count.');
-      table('athletes', athletes, shown.length ? 'Only team podiums are selected. They name a country, not the athletes.' : 'No medals to count.');
+      table('athletes', athletes, !shown.length ? 'No medals to count.'
+        : shown.some((r) => r.division === 'Individual') ? 'The individual medals selected are national, and those are not mixed with international ones. Choose the national championship to count them.'
+        : 'Only team podiums are selected. They name a country, not the athletes.');
       $('#athletes .kind').textContent = national ? 'national' : 'international';
       $('#athletes h2').textContent = national ? 'Athletes by national medals' : 'Athletes by medals';
 
@@ -176,7 +178,9 @@ const tables = [
     fold.addEventListener('click', () => { const open = fold.textContent === 'Open all'; for (const c of champs) if (!c.hidden) c.open = open; });
     for (const c of champs) c.addEventListener('toggle', foldText);
     for (const a of links) a.addEventListener('click', (e) => { e.preventDefault(); history.replaceState(null, '', location.search + a.hash); view(a); });
-    view(links.find((a) => a.hash === location.hash) ?? links[0]);
+    const fromHash = () => links.find((a) => a.hash === location.hash);
+    addEventListener('hashchange', () => { const now = fromHash(); if (now) view(now); }); // the Back button
+    view(fromHash() ?? links[0]);
     apply();
   }
 </script>
