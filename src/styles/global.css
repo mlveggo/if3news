@@ -164,13 +164,57 @@ input, select, textarea { font: 400 1rem/1.4 var(--head); color: var(--ink); pad
 input[type=checkbox] { width: 1.25rem; height: 1.25rem; }
 .check { display: flex; align-items: flex-start; gap: .6rem; font-weight: 400; }
 .form { display: grid; gap: 1.2rem; max-width: 42rem; }
-.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 1rem; background: var(--floor); padding: 1.2rem; margin-bottom: 1.5rem; }
-.section-head + .result, #results > .result:first-child { border-top: 0; padding-top: 0; }
+.text-button { background: none; border: 0; padding: .4rem 0; font: 700 1rem/1.3 var(--head); color: inherit; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+.text-button:hover { background: var(--pop); }
+.section-head + .result { border-top: 0; padding-top: 0; }
 .result { border-top: 1px solid var(--line); padding-block: 1.2rem; display: grid; gap: .6rem; align-content: start; }
 .podium { display: grid; gap: .3rem; } .podium li { display: grid; grid-template-columns: 1.9rem 1fr auto; gap: .6rem; align-items: center; }
 .podium b { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; font-size: .925rem; }
+.podium .p1 span:not(.small) { font-weight: 750; } .podium .small { text-align: right; }
 .p1 b { background: #e2b33b; } .p2 b { background: #c9c9c9; } .p3 b { background: #d39a6a; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; } th, td { padding: .6rem .5rem; border-bottom: 1px solid var(--line); text-align: right; } th:first-child, td:first-child { text-align: left; }
+
+/* Results page: a black filter box, championships as fold-out rows, medal tables beside them */
+.finder { background: var(--ink); color: #fff; margin-inline: -1rem; padding: 1.1rem 1rem 0; margin-bottom: 1.75rem; }
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem .75rem; }
+.filters label { font-size: .925rem; gap: .25rem; min-width: 0; align-content: end; } .f-competition { grid-column: 1 / -1; }
+.filters select { border-color: #fff; min-height: 2.9rem; padding: .5rem; font-weight: 600; text-overflow: ellipsis; }
+.found { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; }
+.found p { font-size: 1.5rem; font-weight: 850; font-stretch: 78%; line-height: 1.1; }
+.button.pop { background: var(--pop); color: var(--ink); padding: .75rem 1rem; } .button.pop:hover { background: #fff; box-shadow: none; }
+.views { display: flex; margin: .5rem -1rem 0; border-top: 1px solid #3a3a3c; }
+.views a { flex: 1; text-align: center; padding: .85rem .3rem .7rem; font-weight: 750; text-decoration: none; border-bottom: 5px solid transparent; }
+.views a:hover { background: none; color: var(--pop); } .views a[aria-current] { color: var(--pop); border-color: var(--pop); }
+.panels { display: grid; gap: 2.5rem; } .panels > *, .rankings > * { min-width: 0; }
+.rankings { display: grid; gap: 2.5rem; align-content: start; }
+@media (max-width: 63.99rem) {
+  [data-view=podiums] :is(#countries, #athletes), [data-view=countries] :is(#podiums, #athletes), [data-view=athletes] :is(#podiums, #countries) { display: none; }
+}
+@media (min-width: 40rem) { .filters { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 64rem) {
+  .finder { margin-inline: 0; padding: 1.5rem 1.5rem .9rem; margin-bottom: 2.5rem; } .filters { grid-template-columns: 2.2fr .8fr 1.3fr 1fr 1.3fr; gap: .8rem 1rem; } .f-competition { grid-column: auto; }
+  .views { display: none; }
+  .panels { grid-template-columns: minmax(0, 1fr) 23rem; gap: 3.5rem; } .official { order: -1; }
+}
+.champ { border-top: 1px solid var(--line); } .section-head + .champ { border-top: 0; }
+.champ summary { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto; gap: 0 .9rem; align-items: center; padding-block: .8rem; cursor: pointer; list-style: none; }
+.champ summary::-webkit-details-marker { display: none; }
+.champ summary::after { content: '+'; font: 800 1.9rem/1 var(--head); width: 1.4rem; text-align: center; } .champ[open] summary::after { content: '\2212'; }
+.champ .day { min-height: 3.4rem; } .champ .day b { font-size: 1.45rem; }
+.champ h3 { font-size: clamp(1.35rem, 1.2rem + .7vw, 1.75rem); line-height: 1.05; } .champ summary:hover h3 { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--pop); }
+.champ summary .small { display: block; margin-top: .2rem; }
+.champ-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0 2rem; }
+.champ-source { padding-block: .6rem 1.4rem; }
+.result.short { padding-block: .8rem .9rem; gap: .45rem; } .short .podium { gap: .15rem; } .short .podium li { padding: .1rem .3rem .1rem 0; }
+.result-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; } .result-head h4 { margin: 0; font-size: 1.1rem; font-weight: 800; line-height: 1.2; } .result-head a { padding: .2rem 0; }
+.podium .mine { background: var(--pop); } .podium .mine .small { color: var(--ink); }
+.medals { margin-top: .8rem; } .medals :is(th, td) { padding: .5rem .3rem; } .medals :is(th, td):nth-child(2) { text-align: left; width: 100%; line-height: 1.2; } .medals tbody th { font-weight: 700; overflow-wrap: anywhere; }
+.medals td:first-child { color: var(--ink-soft); padding-left: 0; } .medals td:last-child { font-weight: 750; } .medals .zero { color: #77756d; } .medals tbody th span { display: block; font-size: .875rem; font-weight: 400; color: var(--ink-soft); }
+.medals thead b { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; font-size: .875rem; }
+.medals.cut tbody tr:nth-child(n + 11) { display: none; }
+.rankings p.empty { margin-top: .8rem; }
+.official { background: var(--pop); padding: 1.25rem; } .official h2 { font-size: 1.8rem; } .official p { margin-top: .7rem; } .official .button:hover { background: #fff; }
+.gaps { margin: 0; display: grid; gap: .6rem; align-content: start; } ul.gaps { padding-left: 1.2rem; }
 
 /* Footer */
 .foot { background: var(--ink); color: #dddbd2; padding-block: 2.5rem; }
