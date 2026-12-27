@@ -12,7 +12,7 @@ sourceName: "Mehr News Agency (in Persian)"
 sourceUrl: "https://www.mehrnews.com/news/6919520/"
 ---
 
-Iran came home from the Asian Championships in Kazakhstan with six medals: four gold, one silver and one bronze. Only the hosts did better in the team ranking, and Jordan was third.
+Iran came home from the Asian Championships in Kazakhstan with six medals: four gold, one silver and one bronze. Only the hosts did better in the team ranking, and Jordan was third. Counting golds alone, [IF3’s medal table](https://if3.thesport.fit/event/2026-asian-championships/results/all) has Iran first. The team was nine men and six women.
 
 Shaho Hassanzadeh and Mohammad Meysam Rouhani won the men’s pairs. Ali Taheri won the men’s 35–39 class. The other two golds came in the junior classes.
 

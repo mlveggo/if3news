@@ -12,7 +12,7 @@ sourceName: "IF3 final results, Aruba 2026"
 sourceUrl: "https://if3.thesport.fit/worlds/2026-if3-masters-worlds"
 ---
 
-Brazil had its largest team so far at an IF3 event when the Masters World Championships were held in Aruba. The Brazilian site Hora do Burpee counted 32 athletes before the start, 23 of them from Rio de Janeiro. IF3’s final results list 30.
+Brazil had its largest team so far at an IF3 event when the Masters World Championships were held in Aruba. The Brazilian site Hora do Burpee counted 32 athletes before the start, 23 of them from Rio de Janeiro. IF3’s final results list 30, and only Sweden had more.
 
 The result was six medals:
 

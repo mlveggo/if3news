@@ -30,8 +30,8 @@ More than 120 athletes from nine countries took part in 11 classes. Masters and 
 | Men’s pairs | Iran |
 | Mixed pairs | Mongolia |
 
-Both classes for juniors aged 17–18 went to Iran, which won the most golds: four. Kazakhstan won 16 medals in all, two of them gold.
+Both classes for juniors aged 17–18 went to Iran, which won the most golds: four. Kazakhstan won 16 medals in all, two of them gold. The men’s 40–44 class needed a tie-break, with Khan and Kazakhstan’s runner-up both on 502 points.
 
-IF3’s results page notes that a score is still missing in some classes, so a place could still change.
+IF3’s results page notes that a score is still missing in five classes, so a place could still change.
 
 Sources: [IF3 results](https://if3.thesport.fit/event/2026-asian-championships/results/all), [results from the Kazakh federation](https://www.functionalfitness.kz/en/news/asian-championship-2026-results), [Sport+ Qazaqstan, in Russian](https://sportplustv.kz/ru/news/kazaxstan-vtoroi-god-podriad-zanimaet-pervoe-obshhekomandnoe-mesto-na-cempionat-azii-po-funkcionalnomu-fitnesu).

@@ -24,6 +24,8 @@ Jordan sent ten athletes to the Asian Championships in Kazakhstan and won five m
 - Mohammad Al-Kurdi and Rima Al-Haj, mixed pairs
 - Laith Salam and Amin Atallah, men’s pairs
 
+Zebdieh won by 50 points. The men’s pair was a single point from silver, 514 to Kazakhstan’s 515, [IF3’s results](https://if3.thesport.fit/event/2026-asian-championships/results/all) show.
+
 The Jordanian site Al-Sawsana counts 119 athletes from nine countries at the event.
 
 Some names are our transliteration from Arabic. The medals match the [results from the Kazakh federation](https://www.functionalfitness.kz/en/news/asian-championship-2026-results).

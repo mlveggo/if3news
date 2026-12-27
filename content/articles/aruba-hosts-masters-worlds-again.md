@@ -16,7 +16,7 @@ Aruba has hosted the Masters World Championships for the second time, after 2022
 
 Sports minister Gerlien Croes took part in the medal ceremony and praised the athletes as proof that sport has no age limit. The local federation, F3 Aruba, organised the event with IF3 under its new president, Ronald Speyer.
 
-The hosts won a medal of their own: Veronique Antens took bronze in the women’s 40–44 class.
+The hosts won a medal of their own: Veronique Antens took bronze in the women’s 40–44 class. Lynell Koolman came close to another in the men’s 30–34 class, level on points with third place but fourth on the tie-break.
 
 The championships also ended in grief. Mexican athlete Mario Torruco collapsed on the first day and [died in hospital days later](../mario-torruco-dies-after-masters-worlds/).
 

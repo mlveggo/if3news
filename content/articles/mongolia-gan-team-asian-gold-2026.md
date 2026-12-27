@@ -12,7 +12,7 @@ sourceName: "Asia News Network / GoGo Mongolia"
 sourceUrl: "https://asianews.network/mongolian-team-wins-gold-at-if3-asian-championship/"
 ---
 
-Mongolia won gold at the Asian Championships in Kazakhstan on 14–16 August. Gan Team took first place in the mixed pairs with 576 points.
+Mongolia won gold at the Asian Championships in Kazakhstan on 14–16 August. Gan Team took first place in the mixed pairs with 576 points, ahead of [Uzbekistan and Jordan](https://if3.thesport.fit/event/2026-asian-championships/results/all).
 
 Fourteen Mongolian athletes competed in eight classes. They came from four clubs: GAN CrossFit, T31 Functional Fitness, 976 Training and Saruul Functional Fitness.
 

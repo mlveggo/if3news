@@ -12,7 +12,7 @@ sourceName: "Functional Fitness Federation of Kazakhstan"
 sourceUrl: "https://www.functionalfitness.kz/en/news/if3-masters-2026-team-results"
 ---
 
-Artyom Matsak is the masters world champion in the men’s 30–34 class. Matsak won in Aruba with 568 points after six tests over three days, two months after taking bronze at the Asian Championships in Astana.
+Artyom Matsak is the masters world champion in the men’s 30–34 class. Matsak won in Aruba with 568 points, 32 ahead of Bruno Amorim from Brazil, and was in the top four in [all six tests](https://if3.thesport.fit/worlds/2026-if3-masters-worlds). Two months earlier it was bronze at the Asian Championships in Astana.
 
 Kazakhstan sent five athletes. These were the other results the federation lists:
 
