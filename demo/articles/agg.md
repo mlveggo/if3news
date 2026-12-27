@@ -2,7 +2,7 @@
 title: "Soravan newspaper profiles the country’s first world medallist"
 summary: "A local paper followed Li Senda for a week before the final."
 date: 2026-12-19
-category: "athletes"
+category: "national-federations"
 origin: "aggregated"
 region: "asia"
 organization: "Soravan Daily"

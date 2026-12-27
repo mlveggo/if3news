@@ -103,19 +103,6 @@ const events = defineCollection({
     .refine((e) => !e.end || (e.start && e.end >= e.start), { message: 'end is before start' }),
 });
 
-const athletes = defineCollection({
-  loader: data('athletes'),
-  schema: z.object({
-    name: z.string(),
-    country: z.string(),
-    region,
-    federation: reference('federations').optional(),
-    bio: z.string().optional(),
-    links: z.array(z.object({ label: z.string(), url: httpUrl })).default([]),
-    source,
-  }),
-});
-
 const results = defineCollection({
   loader: data('results'),
   schema: z.object({
@@ -128,10 +115,10 @@ const results = defineCollection({
     ageCategory: z.string(),
     gender: z.enum(['Women', 'Men', 'Mixed', 'Open']).optional(),
     podium: z
-      .array(z.object({ place: z.number().int().min(1).max(3), name: z.string(), country: z.string(), athlete: reference('athletes').optional() }))
+      .array(z.object({ place: z.number().int().min(1).max(3), name: z.string(), country: z.string() }))
       .min(1),
     source,
   }),
 });
 
-export const collections = { articles, federations, events, athletes, results };
+export const collections = { articles, federations, events, results };

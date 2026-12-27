@@ -2,7 +2,7 @@
 title: "Nordvik names 14 athletes for the World Championships"
 summary: "The federation has picked six newcomers for the national team."
 date: 2026-12-25
-category: "athletes"
+category: "national-federations"
 origin: "federation"
 region: "europe"
 organization: "Nordvik Functional Fitness"
