@@ -2,15 +2,68 @@
 import Base from '../../layouts/Base.astro';
 import FederationItem from '../../components/FederationItem.astro';
 import { getFederations } from '../../lib/data';
-import { issueUrl, REGIONS } from '../../lib/site';
+import { amount, bySize, KINDS, rank, total, withNumbers, yearOf } from '../../lib/numbers';
+import { issueUrl, REGIONS, u } from '../../lib/site';
 const feds = await getFederations();
 const groups = REGIONS.map((r) => ({ ...r, feds: feds.filter((f) => f.data.region === r.id) }));
+const totals = KINDS.map((k) => ({ ...k, ...total(feds, k.id) })).filter((t) => t.from);
+const sized = bySize(withNumbers(feds), 'clubs');
+const wide = sized.some((f) => KINDS.some((k) => f.data.numbers?.[k.id]?.covers));
 ---
-<Base title="National federations" description="Directory of national functional fitness federations, by region, with news, contacts and championship results.">
+<Base title="National federations" description="Directory of national functional fitness federations, by region, with clubs and members, news, contacts and championship results.">
   <div class="wrap">
     <div class="page-head"><h1>National federations</h1><p>{feds.length} federations. Each is an IF3 member according to an IF3 source, linked on its page, unless we say otherwise.</p>
-      <p><a class="button" href={issueUrl('add-federation.yml')}>Add a federation</a></p></div>
+      <p><a class="button" href={issueUrl('add-federation.yml')}>Add a federation</a></p>
+      <p class="links">{sized.length > 0 && <a href="#size">By size</a>}{groups.filter((g) => g.feds.length).map((g) => <a href={`#${g.id}`}>{g.name}</a>)}</p></div>
+    {sized.length > 0 && <section class="section" id="size"><div class="section-head"><h2>Clubs and members</h2></div>
+      <ul class="plain totals">{totals.map((t) => <li><b>{amount(t)}</b> {t.count === 1 ? t.one : t.many}<span class="small">from {t.from} of {feds.length} federations</span></li>)}</ul>
+      <div class="notes"><p>This is what we could find in official sources, added up. It is not the size of IF3: for most federations we found no numbers. We found no total for clubs or members from IF3 itself (checked 27 December 2026).</p>
+        <p class="small">Club members are counted through the clubs. Individual members belong to the federation themselves. We keep the two apart, because one person can be in both. The numbers are from different years, and each country counts in its own way.</p></div>
+      <table id="sizes">
+        <caption class="small">{sized.length} of {feds.length} federations have a number. <span id="order">Most clubs first.</span> A dash means not published.</caption>
+        <thead><tr><th scope="col">Country</th>{KINDS.map((k) => <th scope="col" data-kind={k.id} data-many={k.many} aria-sort={k.id === 'clubs' ? 'descending' : undefined}>{k.label}</th>)}</tr></thead>
+        <tbody>{sized.map((f) => <tr data-country={f.data.country} {...Object.fromEntries(KINDS.map((k) => [`data-${k.id}`, rank(f.data.numbers?.[k.id])]))}>
+          <th scope="row"><a href={u(`/federations/${f.id}/#numbers`)}>{f.data.country}</a></th>
+          {KINDS.map((k) => { const n = f.data.numbers?.[k.id]; return <td>{n ? <>{amount(n)}{n.covers && '*'}<span class="small">{yearOf(n)}</span></> : <><span aria-hidden="true">–</span><span class="visually-hidden">Not published</span></>}</td>; })}
+        </tr>)}</tbody>
+      </table>
+      {wide && <p class="small">* Covers other sports too, so it is listed last and left out of the totals.</p>}
+    </section>}
     {groups.map((g) => <section class="section" id={g.id}><div class="section-head"><h2>{g.name}</h2></div>
       {g.feds.length ? <div class="grid">{g.feds.map((f) => <FederationItem fed={f} />)}</div> : <p class="small">No federations listed yet.</p>}</section>)}
   </div>
 </Base>
+<style>
+  .totals { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+  .totals li { background: var(--pop); padding: .8rem 1.1rem .9rem; font-weight: 750; font-size: 1.15rem; }
+  .totals b { display: block; font-size: clamp(2.6rem, 2rem + 2.5vw, 3.6rem); font-weight: 900; font-stretch: 80%; line-height: .95; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .totals b::first-letter { text-transform: uppercase; }
+  .totals .small { display: block; font-weight: 400; color: var(--ink); }
+  .notes { display: grid; gap: .6rem; max-width: 44rem; margin-block: 1.25rem 1.75rem; }
+  table { max-width: 54rem; }
+  caption { text-align: left; padding-bottom: .6rem; }
+  th, td { vertical-align: top; } tbody th { font-weight: 750; } thead th { vertical-align: bottom; line-height: 1.2; }
+  td .small { display: block; }
+  table + p { margin-top: .8rem; }
+  thead :global(button) { display: inline-flex; align-items: end; min-height: 2.75rem; background: none; border: 0; padding: .4rem 0; font: inherit; color: inherit; text-align: right; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+  thead [aria-sort] :global(button) { box-shadow: inset 0 -6px 0 var(--pop); text-decoration: none; }
+  @media (max-width: 29.99rem) { th, td { padding-inline: .3rem; font-size: .95rem; } td .small { font-size: .85rem; } }
+</style>
+<script>
+  // The table arrives sorted by clubs. With JavaScript the headings become buttons that sort it.
+  const table = document.querySelector<HTMLTableElement>('#sizes');
+  const heads = [...(table?.querySelectorAll<HTMLElement>('th[data-kind]') ?? [])];
+  for (const th of heads) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = th.textContent;
+    button.addEventListener('click', () => {
+      const kind = th.dataset.kind!, body = table!.tBodies[0];
+      body.append(...[...body.rows].sort((a, b) => Number(b.dataset[kind]) - Number(a.dataset[kind]) || a.dataset.country!.localeCompare(b.dataset.country!)));
+      for (const h of heads) h.removeAttribute('aria-sort');
+      th.setAttribute('aria-sort', 'descending');
+      document.querySelector('#order')!.textContent = `Most ${th.dataset.many} first.`;
+    });
+    th.replaceChildren(button);
+  }
+</script>

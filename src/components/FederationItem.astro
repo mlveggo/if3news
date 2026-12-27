@@ -1,11 +1,17 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { KINDS, phrase } from '../lib/numbers';
 import { u } from '../lib/site';
 interface Props { fed: CollectionEntry<'federations'> }
 const { fed: { id, data: f } } = Astro.props;
+const found = KINDS.flatMap((k) => { const n = f.numbers?.[k.id]; return n ? [phrase(k.id, n)] : []; });
 ---
 <div class={`r-${f.region}`}>
   <h3><span class="dot"></span><a href={u(`/federations/${id}/`)}>{f.country}</a></h3>
   <p>{f.name}{f.shortName && ` (${f.shortName})`}</p>
+  {found.length ? <p class="found">{found.join(', ')}</p> : <p class="small">Clubs and members: not published</p>}
   {f.membership !== 'verified' && <p class="small">{f.membership === 'former' ? 'Former IF3 member' : 'IF3 membership not yet verified'}</p>}
 </div>
+<style>
+  .found { font-weight: 750; }
+</style>

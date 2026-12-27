@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Story from '../../components/Story.astro';
 import Empty from '../../components/Empty.astro';
 import EventRow from '../../components/EventRow.astro';
+import FederationNumbers from '../../components/FederationNumbers.astro';
 import Podium from '../../components/Podium.astro';
 import { getArticles, getEvents, getFederations, getResults } from '../../lib/data';
 import { issueUrl, longDate, regionName, u } from '../../lib/site';
@@ -32,6 +33,7 @@ const s = f.membershipSource;
       </dl>
       <p class="small"><a href={issueUrl('add-federation.yml')}>Correct or add details</a></p>
     </aside>
+    <FederationNumbers numbers={f.numbers} />
     <section class="section"><div class="section-head"><h2>News</h2></div>{articles.length ? <div class="stories">{articles.map((a) => <Story article={a} />)}</div> : <Empty text={`No news from ${f.name} yet.`} />}</section>
     <section class="section"><div class="section-head"><h2>Upcoming competitions</h2></div>{events.length ? <ul class="rows events plain">{events.map((e) => <EventRow event={e} />)}</ul> : <Empty text="No upcoming competitions listed." action="Send us an event" />}</section>
     <section class="section"><div class="section-head"><h2>Championship results</h2></div>{results.length ? <div class="grid">{results.map((r) => <Podium result={r} />)}</div> : <Empty text="No results published yet." action="Send us results" />}</section>
