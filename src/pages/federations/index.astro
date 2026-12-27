@@ -20,7 +20,7 @@ const wide = sized.some((f) => KINDS.some((k) => f.data.numbers?.[k.id]?.covers)
       <div class="notes"><p>This is what we could find in official sources, added up. It is not the size of IF3: for most federations we found no numbers. We found no total for clubs or members from IF3 itself (checked 27 December 2026).</p>
         <p class="small">Club members are counted through the clubs. Individual members belong to the federation themselves. We keep the two apart, because one person can be in both. The numbers are from different years, and each country counts in its own way.</p></div>
       <table id="sizes">
-        <caption class="small">{sized.length} of {feds.length} federations have a number. <span id="order">Most clubs first.</span> A dash means not published.</caption>
+        <caption class="small">{sized.length} of {feds.length} federations have a number. <span id="order">Most clubs first.</span> A dash means we found no number.</caption>
         <thead><tr><th scope="col">Country</th>{KINDS.map((k) => <th scope="col" data-kind={k.id} data-many={k.many} aria-sort={k.id === 'clubs' ? 'descending' : undefined}>{k.label}</th>)}</tr></thead>
         <tbody>{sized.map((f) => <tr data-country={f.data.country} {...Object.fromEntries(KINDS.map((k) => [`data-${k.id}`, rank(f.data.numbers?.[k.id])]))}>
           <th scope="row"><a href={u(`/federations/${f.id}/#numbers`)}>{f.data.country}</a></th>

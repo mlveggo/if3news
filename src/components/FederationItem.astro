@@ -9,7 +9,7 @@ const found = KINDS.flatMap((k) => { const n = f.numbers?.[k.id]; return n ? [ph
 <div class={`r-${f.region}`}>
   <h3><span class="dot"></span><a href={u(`/federations/${id}/`)}>{f.country}</a></h3>
   <p>{f.name}{f.shortName && ` (${f.shortName})`}</p>
-  {found.length ? <p class="found">{found.join(', ')}</p> : <p class="small">Clubs and members: not published</p>}
+  {found.length ? <p class="found">{found.join(', ')}</p> : <p class="small">Clubs and members: no number found</p>}
   {f.membership !== 'verified' && <p class="small">{f.membership === 'former' ? 'Former IF3 member' : 'IF3 membership not yet verified'}</p>}
 </div>
 <style>

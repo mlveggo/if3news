@@ -18,7 +18,7 @@ const when = (d: string) => (d.length === 4 ? d : longDate(new Date(d)));
       <dt>{n.counted ? 'Counted' : 'In the source'}</dt><dd>{n.counted ? `By us, from the list: ${n.says}` : n.says}</dd>
       <dt>Source</dt><dd><a href={n.source.url}>{n.source.name}</a>, checked {longDate(n.source.checkedOn)}</dd>
     </dl>
-  </div>)}</div> : <p>Not published. We found no number of clubs or members from an official source, and we do not estimate.</p>}
+  </div>)}</div> : <p>We found no number of clubs or members from an official source, and we do not estimate.</p>}
 </section>
 <style>
   .figures { display: grid; gap: 2rem 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); max-width: 62rem; }
