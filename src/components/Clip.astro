@@ -14,9 +14,9 @@ const lang = ['en', 'zxx', 'und'].includes(m.language) ? undefined : m.language;
     <p>{m.why}</p>
     <div class="meta"><span>{m.by}</span><span class="tag">{MAKERS[m.maker]}</span></div>
     <div class="go">
-      {m.youtube && <a class="button" data-youtube={m.youtube} data-title={m.title} href={`https://www.youtube.com/watch?v=${m.youtube}`}>Play video<span class="visually-hidden">: {m.title}</span></a>}
-      {m.spotify && <a class="button light" href={`https://open.spotify.com/episode/${m.spotify}`}>Listen on Spotify<span class="visually-hidden">: {m.title}</span></a>}
-      {m.apple && <a class="button light" href={m.apple}>Listen on Apple Podcasts<span class="visually-hidden">: {m.title}</span></a>}
+      {m.youtube && <a class="button" data-youtube={m.youtube} data-title={m.title} href={`https://www.youtube.com/watch?v=${m.youtube}`}>Play video<span class="visually-hidden">: <span lang={lang}>{m.title}</span></span></a>}
+      {m.spotify && <a class="button light" href={`https://open.spotify.com/episode/${m.spotify}`}>Listen on Spotify<span class="visually-hidden">: <span lang={lang}>{m.title}</span></span></a>}
+      {m.apple && <a class="button light" href={m.apple}>Listen on Apple Podcasts<span class="visually-hidden">: <span lang={lang}>{m.title}</span></span></a>}
     </div>
   </div>
 </li>

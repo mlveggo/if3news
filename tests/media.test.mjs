@@ -65,4 +65,7 @@ test('media: the filter shows "nothing here" only for empty combinations', () =>
   const shown = css.split('\n').find((l) => l.includes('display:block'));
   assert.ok(shown.includes('#type-video:checked):has(#lang-sv:checked)') && shown.includes('#type-podcast:checked):has(#lang-en:checked)'));
   assert.ok(!shown.includes('#type-video:checked):has(#lang-en:checked)'));
+  assert.ok(!shown.includes('#lang-all'));
+  // Only videos: "Podcasts" is empty in every language, also with "All" picked.
+  assert.match(filterCss([{ ...item, spotify: undefined, youtube: 'aaaaaaaaaaa' }]), /#type-podcast:checked\):has\(#lang-all:checked\) \.none/);
 });

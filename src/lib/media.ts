@@ -118,7 +118,7 @@ export function length(seconds: number) {
 export function filterCss(items: MediaItem[]) {
   const picked = (group: string, value: string) => `:has(#${group}-${value}:checked)`;
   const languages = [...new Set(items.map((m) => m.language))], types = ['video', 'podcast'] as const;
-  const empty = types.flatMap((t) => languages.filter((l) => !items.some((m) => m.language === l && kinds(m).includes(t))).map((l) => `.watch${picked('type', t)}${picked('lang', l)} .none`));
+  const empty = types.flatMap((t) => ['all', ...languages].filter((l) => !items.some((m) => (l === 'all' || m.language === l) && kinds(m).includes(t))).map((l) => `.watch${picked('type', t)}${picked('lang', l)} .none`));
   return [
     ...types.map((t) => `.watch${picked('type', t)} .clip:not([data-kinds~="${t}"]){display:none}`),
     ...languages.map((l) => `.watch${picked('lang', l)} .clip:not([data-lang="${l}"]){display:none}`),

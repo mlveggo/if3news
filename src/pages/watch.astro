@@ -40,7 +40,7 @@ const counted = shows.map((s) => s.countedOn).sort().at(-1);
         <p id="count" role="status" class="small">{items.length} videos and podcasts in all, newest first</p>
         <p class="small">Nothing loads from YouTube until you press play. Podcasts open in Spotify or Apple Podcasts.</p>
         <ul class="plain stories" id="clips">{items.map((m) => <Clip item={m} />)}</ul>
-        <p class="none empty">Nothing here in that language yet. Pick another language, or show all.</p>
+        <p class="none empty">Nothing here for that choice yet. Try another one, or show all.</p>
       </section>
       <div class="front-side">
         <section id="shows">
