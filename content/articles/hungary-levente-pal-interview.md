@@ -2,6 +2,7 @@
 title: "Levente Pál builds his work around his training"
 summary: "He started in 2023 because he missed competing. Three years later he went to the Masters Worlds for Hungary."
 date: 2026-10-21
+updated: 2026-12-27
 category: interviews-features
 origin: federation
 region: europe

@@ -2,6 +2,7 @@
 title: "Two brothers, one barn and a national championship"
 summary: "Jens Jacob and Max Jacob Hansen from Bornholm train together five times a week. In June they competed against each other."
 date: 2026-06-23
+updated: 2026-12-27
 category: interviews-features
 origin: federation
 region: europe

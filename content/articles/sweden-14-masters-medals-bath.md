@@ -2,6 +2,7 @@
 title: "Fourteen Swedish masters on the podium in Bath"
 summary: "Five gold, five silver and four bronze at the European Championships in August."
 date: 2026-08-23
+updated: 2026-12-27
 category: european-championships
 origin: federation
 region: europe

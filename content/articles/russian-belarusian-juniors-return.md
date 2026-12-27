@@ -2,6 +2,7 @@
 title: "Russian and Belarusian juniors were the first allowed back"
 summary: "IF3 let them compete under their own flags from February 2026, individually and in teams. Seniors and masters had to wait."
 date: 2026-02-02
+updated: 2026-12-27
 category: if3-international
 origin: official-if3
 region: global

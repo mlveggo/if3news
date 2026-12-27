@@ -2,6 +2,7 @@
 title: "German league opens to pairs"
 summary: "Two athletes can now enter the 2026/27 league together, in one of three divisions."
 date: 2026-06-27
+updated: 2026-12-27
 category: national-federations
 origin: federation
 region: europe

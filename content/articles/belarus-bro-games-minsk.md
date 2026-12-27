@@ -2,6 +2,7 @@
 title: "Bro Games brings mixed pairs to a park in Minsk"
 summary: "The Belarusian federation invited pairs of one man and one woman to an international outdoor contest in July."
 date: 2026-07-12
+updated: 2026-12-27
 category: national-federations
 origin: federation
 region: europe

@@ -2,6 +2,7 @@
 title: "Martin Altemark leaves the Swedish senior team"
 summary: "He had been with the federation since 2019 and coached the national team together with Malin Contreras Tittonen, who stays on."
 date: 2026-02-03
+updated: 2026-12-27
 category: national-federations
 origin: federation
 region: europe

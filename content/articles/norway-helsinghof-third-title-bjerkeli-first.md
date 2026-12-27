@@ -2,6 +2,7 @@
 title: "Helsinghof makes it three in a row in Norway"
 summary: "Victor Helsinghof and Tuva Bjerkeli won the open classes and the King’s Cup at the Norwegian Championships in Oslo."
 date: 2026-10-11
+updated: 2026-12-27
 category: national-championships
 origin: federation
 region: europe

@@ -2,6 +2,7 @@
 title: "Fedotov and Dodonova win in Russia"
 summary: "The federation counted 200 athletes from 40 regions, and there were adaptive classes for the second year."
 date: 2026-07-15
+updated: 2026-12-27
 category: national-championships
 origin: federation
 region: europe

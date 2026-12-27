@@ -2,6 +2,7 @@
 title: "IF3 members debate holding Worlds every other year"
 summary: "IF3’s member federations have debated a proposal to change the rhythm of the World Championships from 2029."
 date: 2026-02-02
+updated: 2026-12-27
 category: world-championships
 origin: official-if3
 region: global

@@ -2,6 +2,7 @@
 title: "Lithuanian athlete provisionally suspended in doping case"
 summary: "IF3 says the case is about evading, refusing or failing to give a sample. It is still open, and nothing has been decided."
 date: 2026-09-14
+updated: 2026-12-27
 category: if3-international
 origin: official-if3
 region: europe

@@ -2,6 +2,7 @@
 title: "The Faroe Islands get a championship of their own"
 summary: "The sport is called rørslumegi in Faroese, and the first national titles were up for grabs in Tórshavn in October."
 date: 2026-09-13
+updated: 2026-12-27
 category: national-championships
 origin: federation
 region: europe

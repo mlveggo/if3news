@@ -2,6 +2,7 @@
 title: "IF3: “F3” in Italy has nothing to do with us"
 summary: "The statement concerns an organisation once known as Stenathlon. IF3 recognises only AFFI in Italy."
 date: 2026-07-10
+updated: 2026-12-27
 category: if3-international
 origin: official-if3
 region: europe

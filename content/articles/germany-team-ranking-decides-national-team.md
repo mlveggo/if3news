@@ -2,6 +2,7 @@
 title: "Germany lets a ranking decide its national team"
 summary: "The Pace Programming won the first team ranking, and with it the right to put together Germany’s team of four."
 date: 2026-07-09
+updated: 2026-12-27
 category: national-federations
 origin: federation
 region: europe

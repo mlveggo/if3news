@@ -2,6 +2,7 @@
 title: "European bronze for Krisztián Tölgyesi in Bath"
 summary: "He was the best of the 13 Hungarians at the junior, masters and team championships."
 date: 2026-08-25
+updated: 2026-12-27
 category: european-championships
 origin: federation
 region: europe

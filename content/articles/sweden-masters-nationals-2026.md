@@ -2,6 +2,7 @@
 title: "Sweden crowns 16 masters champions in Karlskoga"
 summary: "Natalie Niska won the 35–39 class and went on to take the senior title in June."
 date: 2026-05-12
+updated: 2026-12-27
 category: national-championships
 origin: federation
 region: europe

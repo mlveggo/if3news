@@ -2,6 +2,7 @@
 title: "Vettori and Dupertuis are the Swiss champions"
 summary: "The titles were decided in Safenwil in June. Six months later Melanie Vettori won world bronze."
 date: 2026-06-07
+updated: 2026-12-27
 category: national-championships
 origin: federation
 region: europe

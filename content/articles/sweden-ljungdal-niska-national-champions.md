@@ -2,6 +2,7 @@
 title: "Ljungdal and Niska are Swedish champions"
 summary: "The senior titles were decided in Karlstad. Two women shared the bronze."
 date: 2026-06-26
+updated: 2026-12-27
 category: national-championships
 origin: federation
 region: europe

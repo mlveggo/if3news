@@ -2,6 +2,7 @@
 title: "Team Slam win a hot Danish team final"
 summary: "Only four teams started, but the title was not settled until the end."
 date: 2026-06-27
+updated: 2026-12-27
 category: national-championships
 origin: federation
 region: europe
