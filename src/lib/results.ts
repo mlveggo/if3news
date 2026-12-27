@@ -12,8 +12,8 @@ export const KEYS = ['year', 'event', 'competition', 'country', 'age', 'athlete'
 export type Key = (typeof KEYS)[number];
 export type Want = Partial<Record<Key, string>>;
 
-/** A results page elsewhere that we may link to but not copy, or have not copied. */
-export interface Board { year: number; competition: string; level: string; country?: string; groups: string[]; part?: string; on: string; url: string }
+/** A results page elsewhere that we may link to but not copy, or have not copied. `only` is set when it holds just women, just men or just teams. */
+export interface Board { year: number; competition: string; level: string; country?: string; groups: string[]; only?: string; part?: string; on: string; url: string }
 
 /** "Women", "Men" or "Mixed team": one choice instead of separate division and gender filters. */
 export const toRow = (r: Result): Row => ({
@@ -32,10 +32,11 @@ export const hits = (row: Row, want: Want) =>
 export const matches = (row: Row, want: Want) =>
   (['year', 'event', 'competition', 'age'] as const).every((k) => !want[k] || values(row, k).includes(want[k])) && hits(row, want).length > 0;
 
-/** A linked page holds every class, so only the year, competition, country and age group can rule it out. */
+/** A linked page holds every class unless `only` says otherwise. "Women" and "Men" are individual events, all others are teams or pairs. */
 export const boardMatches = (b: Board, want: Want) =>
   !want.athlete && (!want.year || String(b.year) === want.year) && (!want.competition || b.competition === want.competition)
-  && (!want.country || b.country === want.country) && (!want.age || b.groups.includes(ageGroup(want.age)));
+  && (!want.country || b.country === want.country) && (!want.age || b.groups.includes(ageGroup(want.age)))
+  && (!want.event || !b.only || b.only === (/^(Women|Men)$/.test(want.event) ? want.event : 'Team'));
 const boardValue = (b: Board, key: Key) => (key === 'year' ? String(b.year) : key === 'competition' ? b.competition : key === 'country' ? b.country : undefined);
 
 const values = (row: Row, key: Key, want: Want = {}) =>
@@ -49,11 +50,14 @@ const compare: Partial<Record<Key, (a: string, b: string) => number>> = {
 };
 export const byEvent = (a: Row, b: Row) => compare.age!(a.age, b.age) || compare.event!(a.event, b.event);
 
-/** What can still be chosen in one filter, given the others, with the number of results each choice shows. 0 means links only. */
+/** What can still be chosen in one filter, given the others, with the number of results each choice shows. 0 means links only.
+ * The choice already made always stays in the list, so a filter in use can never vanish from its menu. */
 export function options(rows: Row[], want: Want, key: Key, boards: Board[] = []): [value: string, count: number][] {
   const others = { ...want, [key]: undefined }, counts = new Map<string, number>();
   for (const row of rows) if (matches(row, others)) for (const v of new Set(values(row, key, others))) counts.set(v, (counts.get(v) ?? 0) + 1);
   for (const b of boards) { const v = boardValue(b, key); if (v && !counts.has(v) && boardMatches(b, others)) counts.set(v, 0); }
+  const own = want[key];
+  if (own && !counts.has(own)) counts.set(own, 0);
   return [...counts].sort(([a], [b]) => (compare[key] ?? ((x, y) => x.localeCompare(y)))(a, b));
 }
 
@@ -106,11 +110,11 @@ export function rankings(rows: Row[], want: Want) {
 
 /** What the tables counted, in words. Used by the build and the browser. */
 export function notes({ podiums, level, counted, athletes }: ReturnType<typeof rankings>) {
-  const n = `${counted} ${level === 'world' ? 'World Championship' : level} ${counted === 1 ? 'result' : 'results'}`;
+  const kind = level === 'world' ? 'World Championship' : level, n = `${counted} ${kind} ${counted === 1 ? 'result' : 'results'}`;
   const rest = podiums === counted ? '' : level === 'world' ? ' Continental and national championships are left out.' : ' National championships are left out.';
   return {
     countries: !level ? 'No results match.' : level === 'national' ? 'Only national championships match, and they do not count for countries.' : `Counts ${n}.${rest}`,
-    athletes: !level ? 'No results match.' : !athletes.length ? 'Only team results match. The sources name the team, not the athletes.' : `Counts ${n}. Team medals are left out, because the sources name the team, not the athletes.${level === 'national' ? ' Some sources name the winners only.' : ''}`,
+    athletes: !level ? 'No results match.' : !athletes.length ? `The ${kind} results that match are for teams, and the sources name the team, not the athletes.${rest}` : `Counts ${n}. Team medals are left out, because the sources name the team, not the athletes.${level === 'national' ? ' Some sources name the winners only.' : ''}`,
   };
 }
 

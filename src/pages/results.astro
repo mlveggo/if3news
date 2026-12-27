@@ -88,7 +88,7 @@ const newest = list.findIndex((g) => g.items.length);
     </>}
   </div>
 </Base>
-{boards.length > 0 && <script is:inline type="application/json" id="boards" set:html={JSON.stringify(boards.map(({ year, competition, level, country, groups, on, url }) => ({ year, competition, level, country, groups, on, url }))).replace(/</g, '\\u003c')} />}
+{boards.length > 0 && <script is:inline type="application/json" id="boards" set:html={JSON.stringify(boards.map(({ year, competition, level, country, groups, only, on, url }) => ({ year, competition, level, country, groups, only, on, url }))).replace(/</g, '\\u003c')} />}
 <noscript><style is:inline>.filters, .views { display: none !important; } details::details-content { content-visibility: visible; block-size: auto; }</style></noscript>
 <script>
   import { type Board, boardMatches, hits, KEYS, label, type Level, matches, notes, options, query, rankings, rankRows, readWant, type Row, type Want } from '../lib/results';
@@ -191,7 +191,7 @@ const newest = list.findIndex((g) => g.items.length);
     const view = () => {
       const id = tabs.some((a) => a.hash === location.hash) ? location.hash : '#podiums';
       page.dataset.view = id.slice(1);
-      for (const a of tabs) a.toggleAttribute('aria-current', a.hash === id);
+      for (const a of tabs) { if (a.hash === id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
     };
     const open = (hash: string) => { history.replaceState(null, '', location.pathname + location.search + hash); view(); };
     for (const a of tabs) a.addEventListener('click', (e) => { e.preventDefault(); open(a.hash); });

@@ -50,6 +50,11 @@ test('rankings: continental championships count only when no World Championship 
   assert.deepEqual(rankings(more, {}).countries, rankings(small, {}).countries);
   assert.deepEqual(names(rankings(more, { competition: 'Europeans' }).countries), ['Norway 1 0 0']);
 });
+test('rankings: an empty athlete table says what was left out', () => {
+  const list = [small[2], small[3]];
+  assert.equal(notes(rankings(list, {})).athletes, 'The World Championship results that match are for teams, and the sources name the team, not the athletes. Continental and national championships are left out.');
+  assert.equal(notes(rankings([small[2]], {})).athletes, 'The World Championship results that match are for teams, and the sources name the team, not the athletes.');
+});
 test('rankings: national titles count for athletes when nothing else matches', () => {
   const r = rankings(small, { age: 'Masters 30-34' });
   assert.equal(r.level, 'national');
@@ -80,6 +85,21 @@ test('filters: every choice offered gives a result or a link, and the number is 
     assert.equal(rows.filter((r) => matches(r, next)).length, n, JSON.stringify(next));
     assert.ok(n || boards.some((b) => boardMatches(b, next)), `dead end: ${JSON.stringify(next)}`);
   }
+});
+test('filters: a linked page for women, men or teams only follows the athletes filter', () => {
+  const board = (only) => ({ year: 2025, competition: 'Cup', level: 'national', country: 'Iran', groups: ['Senior'], only, on: 'x', url: 'https://x.org/' });
+  const fits = (only) => ['Women', 'Men', 'Mixed team', 'Women pairs'].map((event) => boardMatches(board(only), { event }));
+  assert.deepEqual(fits('Women'), [true, false, false, false]);
+  assert.deepEqual(fits('Men'), [false, true, false, false]);
+  assert.deepEqual(fits('Team'), [false, false, true, true]);
+  assert.deepEqual(fits(undefined), [true, true, true, true]);
+  assert.deepEqual(options(small, { event: 'Men' }, 'competition', [board('Women')]).map(([v]) => v), ['Worlds']);
+});
+test('filters: a choice in use stays in its menu when only links match', () => {
+  const want = { event: 'Women', age: 'Masters 30-34', competition: 'Finnish Championships' };
+  assert.equal(rows.filter((r) => matches(r, want)).length, 0);
+  assert.ok(boards.some((b) => boardMatches(b, want)));
+  for (const key of Object.keys(want)) assert.ok(options(rows, want, key, boards).some(([v]) => v === want[key]), key);
 });
 test('results data: ids are unique, places are in order and nobody is listed twice in a podium', () => {
   assert.equal(new Set(results.map((r) => r.id)).size, results.length);
@@ -134,5 +154,8 @@ test('leaderboard links: https, unique, and with the page that lists them', () =
     for (const url of [b.url, b.foundOn]) assert.equal(new URL(url).protocol, 'https:');
     assert.ok(b.groups.every((g) => ['Senior', 'Masters', 'Junior', 'Team'].includes(g)), b.url);
     assert.equal(b.level === 'national', Boolean(b.country), b.url);
+    assert.ok([undefined, 'Women', 'Men', 'Team'].includes(b.only), b.url);
+    if (b.groups.join() === 'Team') assert.equal(b.only, 'Team', b.url);
+    if (/^(wo)?men$/.test(b.part ?? '')) assert.equal(b.only?.toLowerCase(), b.part, b.url);
   }
 });
