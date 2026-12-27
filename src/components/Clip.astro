@@ -1,0 +1,29 @@
+---
+import { kinds, LANGUAGES, length, MAKERS, type MediaItem } from '../lib/media';
+import { shortDay } from '../lib/site';
+interface Props { item: MediaItem }
+const { item: m } = Astro.props;
+const day = shortDay(new Date(m.date));
+const lang = ['en', 'zxx', 'und'].includes(m.language) ? undefined : m.language;
+---
+<li class:list={['story', 'clip', `r-${m.region}`]} data-kinds={kinds(m).join(' ')} data-lang={m.language}>
+  <time class="day" datetime={m.date}><b>{day.day}</b><span>{day.month}</span>{day.year && <span>{day.year}</span>}</time>
+  <div class="story-body">
+    <div class="meta"><b>{m.country ?? 'International'}</b><span>{LANGUAGES[m.language]}</span><span>{length(m.seconds)}</span></div>
+    <h3 lang={lang}>{m.title}</h3>
+    <p>{m.why}</p>
+    <div class="meta"><span>{m.by}</span><span class="tag">{MAKERS[m.maker]}</span></div>
+    <div class="go">
+      {m.youtube && <a class="button" data-youtube={m.youtube} data-title={m.title} href={`https://www.youtube.com/watch?v=${m.youtube}`}>Play video<span class="visually-hidden">: <span lang={lang}>{m.title}</span></span></a>}
+      {m.spotify && <a class="button light" href={`https://open.spotify.com/episode/${m.spotify}`}>Listen on Spotify<span class="visually-hidden">: <span lang={lang}>{m.title}</span></span></a>}
+      {m.apple && <a class="button light" href={m.apple}>Listen on Apple Podcasts<span class="visually-hidden">: <span lang={lang}>{m.title}</span></span></a>}
+    </div>
+  </div>
+</li>
+<style>
+  .clip h3 { overflow-wrap: anywhere; }
+  .go { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .35rem; }
+  .go .button { min-height: 3rem; }
+  .go .light { box-shadow: inset 0 0 0 2px var(--ink); }
+  .clip :global(iframe.video) { grid-column: 1 / -1; margin: 1rem 0 .4rem; }
+</style>
