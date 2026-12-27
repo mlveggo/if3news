@@ -1,16 +1,73 @@
 ---
 import Base from '../../layouts/Base.astro';
 import FederationItem from '../../components/FederationItem.astro';
+import SizeList from '../../components/SizeList.astro';
 import { getFederations } from '../../lib/data';
-import { issueUrl, REGIONS } from '../../lib/site';
+import { kindsOf, PEOPLE, phrase, total, unit, type Kind } from '../../lib/numbers';
+import { issueUrl, REGIONS, u } from '../../lib/site';
 const feds = await getFederations();
 const groups = REGIONS.map((r) => ({ ...r, feds: feds.filter((f) => f.data.region === r.id) }));
+const totals = (['clubs', ...PEOPLE] as Kind[]).map((kind) => ({ kind, ...total(feds, kind) })).filter((t) => t.from);
+const wider = feds.filter((f) => f.data.numbers?.covers);
+const list = new Intl.ListFormat('en-GB');
 ---
-<Base title="National federations" description="Directory of national functional fitness federations, by region, with news, contacts and championship results.">
+<Base title="National federations" description="Directory of national functional fitness federations, by region or size, with clubs, members, news, contacts and championship results.">
   <div class="wrap">
     <div class="page-head"><h1>National federations</h1><p>{feds.length} federations. Each is an IF3 member according to an IF3 source, linked on its page, unless we say otherwise.</p>
       <p><a class="button" href={issueUrl('add-federation.yml')}>Add a federation</a></p></div>
-    {groups.map((g) => <section class="section" id={g.id}><div class="section-head"><h2>{g.name}</h2></div>
-      {g.feds.length ? <div class="grid">{g.feds.map((f) => <FederationItem fed={f} />)}</div> : <p class="small">No federations listed yet.</p>}</section>)}
+
+    {totals.length > 0 && <section class="totals" aria-labelledby="totals">
+      <h2 id="totals">Clubs and members</h2>
+      <ul class="plain">{totals.map((t) => <li><b>{t.text}</b> {unit(t.kind, t.sum)}<span>from {t.from} of {feds.length} federations, {t.years}</span></li>)}</ul>
+      <p>This adds up the official numbers we found. It is not the size of IF3: for most federations we found no number, and we found no total from IF3 itself. Members and people active in clubs are counted in different ways, so we keep them apart.</p>
+      {wider.length > 0 && <details><summary>{wider.length} more {wider.length === 1 ? 'federation covers' : 'federations cover'} other sports too, so we left them out</summary>
+        <ul class="plain">{wider.map(({ id, data: { country, numbers } }) => <li><a href={u(`/federations/${id}/`)}>{country}</a>: {list.format(kindsOf(numbers).map((k) => phrase(k, numbers![k]!)))}. Covers {numbers!.covers}.</li>)}</ul></details>}
+    </section>}
+
+    <fieldset class="sort"><legend>Sort by</legend>
+      <label><input type="radio" name="sort" id="sort-region" checked /><span>Region</span></label>
+      <label><input type="radio" name="sort" id="sort-clubs" /><span>Clubs</span></label>
+      <label><input type="radio" name="sort" id="sort-members" /><span>Members</span></label>
+    </fieldset>
+
+    <div class="by-region">{groups.map((g) => <section class="section" id={g.id}><div class="section-head"><h2>{g.name}</h2></div>
+      {g.feds.length ? <div class="grid">{g.feds.map((f) => <FederationItem fed={f} />)}</div> : <p class="small">No federations listed yet.</p>}</section>)}</div>
+    <div class="by-clubs"><section class="section"><div class="section-head"><h2>Most clubs</h2></div>
+      <SizeList feds={feds} kinds={['clubs']} what="Clubs" /></section></div>
+    <div class="by-members"><section class="section"><div class="section-head"><h2>Most members</h2><p class="small">Members or people active in clubs, whichever the source counted</p></div>
+      <SizeList feds={feds} kinds={PEOPLE} what="Members" /></section></div>
   </div>
 </Base>
+
+<style>
+  .totals { background: var(--ink); color: #fff; margin-inline: -1rem; padding: 1.5rem 1rem 1.6rem; display: grid; gap: 1.1rem; }
+  .totals ul { display: grid; gap: 1.1rem 2.5rem; }
+  .totals > ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .totals > ul li { font-weight: 650; }
+  .totals b { display: block; color: var(--pop); font-size: clamp(2.6rem, 2rem + 2.6vw, 4rem); line-height: .95; font-weight: 900; font-stretch: 78%; letter-spacing: -.012em; }
+  .totals span { display: block; font-weight: 400; }
+  .totals span, .totals > p { color: #dddbd2; }
+  .totals > p { max-width: 46rem; }
+  .totals :focus-visible { outline-color: var(--pop); }
+  summary { cursor: pointer; padding-block: .5rem; font-weight: 650; }
+  details ul { padding-top: .5rem; gap: .6rem; }
+  @media (min-width: 48rem) { .totals { margin-inline: 0; padding: 1.75rem; } }
+
+  .sort { border: 0; margin: 2rem 0 0; padding: 0; display: flex; }
+  .sort legend { padding: 0; margin-bottom: .5rem; font-weight: 650; }
+  .sort label { flex: 1; display: block; position: relative; }
+  .sort input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .sort span { display: grid; place-items: center; height: 100%; min-height: 3rem; padding: .4rem .5rem; border: 2px solid var(--ink); text-align: center; line-height: 1.15; }
+  .sort label + label span { border-left: 0; }
+  .sort input:checked + span { background: var(--ink); color: #fff; }
+  .sort input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .sort label:hover input:not(:checked) + span { background: var(--pop); }
+  @media (min-width: 48rem) { .sort { max-width: 32rem; } }
+
+  /* Sorting is plain CSS, so it works without JavaScript. Old browsers show all three lists. */
+  @supports selector(:has(*)) {
+    .wrap:not(:has(#sort-region:checked)) .by-region,
+    .wrap:not(:has(#sort-clubs:checked)) .by-clubs,
+    .wrap:not(:has(#sort-members:checked)) .by-members { display: none; }
+  }
+</style>

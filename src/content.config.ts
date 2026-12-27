@@ -16,6 +16,16 @@ const day = z.coerce.date();
 /** Where a fact came from and when a person last checked it. */
 const source = z.object({ name: z.string().min(1), url: httpUrl, checkedOn: day });
 
+/** One published number. `asOf` is the year or day it refers to; `counted` means we counted the federation's own list. */
+const figure = z.object({
+  value: z.number().int().positive(),
+  qualifier: z.enum(['about', 'more than']).optional(),
+  asOf: z.union([z.string().regex(/^\d{4}$/), z.iso.date()]),
+  counted: z.boolean().default(false),
+  note: z.string().optional(),
+  source,
+});
+
 const articles = defineCollection({
   loader: glob({ pattern: '**/*.md', base: demo ? './demo/articles' : './content/articles' }),
   schema: z
@@ -60,6 +70,18 @@ const federations = defineCollection({
       social: z.array(z.object({ label: z.string(), url: httpUrl })).default([]),
       contact: z.string().optional(),
       about: z.string().optional(),
+      /** Clubs, members, people active in clubs and licence holders are different things: store what the source counted. */
+      numbers: z
+        .object({
+          /** Set when the numbers also cover other sports. They are then shown, but left out of the totals. */
+          covers: z.string().optional(),
+          clubs: figure.optional(),
+          members: figure.optional(),
+          active: figure.optional(),
+          licences: figure.optional(),
+        })
+        .refine((n) => n.clubs || n.members || n.active || n.licences, { message: 'leave "numbers" out when there is no number' })
+        .optional(),
     })
     .refine((f) => f.membership === 'unverified' || f.membershipSource, {
       message: 'membership can only be "verified" or "former" with a membershipSource (name, url, checkedOn)',

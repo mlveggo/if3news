@@ -17,6 +17,27 @@
       "name": "Sample member list",
       "url": "https://example.org/",
       "checkedOn": "2026-12-20"
+    },
+    "numbers": {
+      "clubs": {
+        "value": 48,
+        "asOf": "2025",
+        "source": {
+          "name": "Sample annual report",
+          "url": "https://example.org/",
+          "checkedOn": "2026-12-20"
+        }
+      },
+      "active": {
+        "value": 2140,
+        "asOf": "2025",
+        "note": "Invented sample number.",
+        "source": {
+          "name": "Sample annual report",
+          "url": "https://example.org/",
+          "checkedOn": "2026-12-20"
+        }
+      }
     }
   },
   {
@@ -52,6 +73,28 @@
       "name": "Sample member list",
       "url": "https://example.org/",
       "checkedOn": "2026-12-20"
+    },
+    "numbers": {
+      "clubs": {
+        "value": 12,
+        "asOf": "2026-12-20",
+        "counted": true,
+        "source": {
+          "name": "Sample annual report",
+          "url": "https://example.org/",
+          "checkedOn": "2026-12-20"
+        }
+      },
+      "members": {
+        "value": 900,
+        "qualifier": "about",
+        "asOf": "2024",
+        "source": {
+          "name": "Sample annual report",
+          "url": "https://example.org/",
+          "checkedOn": "2026-12-20"
+        }
+      }
     }
   },
   {
@@ -72,6 +115,28 @@
       "name": "Sample member list",
       "url": "https://example.org/",
       "checkedOn": "2026-12-20"
+    },
+    "numbers": {
+      "covers": "weightlifting and functional fitness",
+      "clubs": {
+        "value": 300,
+        "qualifier": "more than",
+        "asOf": "2025",
+        "source": {
+          "name": "Sample annual report",
+          "url": "https://example.org/",
+          "checkedOn": "2026-12-20"
+        }
+      },
+      "licences": {
+        "value": 5200,
+        "asOf": "2025",
+        "source": {
+          "name": "Sample annual report",
+          "url": "https://example.org/",
+          "checkedOn": "2026-12-20"
+        }
+      }
     }
   },
   {

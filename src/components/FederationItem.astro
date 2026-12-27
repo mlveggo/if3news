@@ -1,11 +1,18 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { kindsOf, phrase } from '../lib/numbers';
 import { u } from '../lib/site';
 interface Props { fed: CollectionEntry<'federations'> }
 const { fed: { id, data: f } } = Astro.props;
+const numbers = kindsOf(f.numbers).map((k) => phrase(k, f.numbers![k]!));
 ---
 <div class={`r-${f.region}`}>
   <h3><span class="dot"></span><a href={u(`/federations/${id}/`)}>{f.country}</a></h3>
   <p>{f.name}{f.shortName && ` (${f.shortName})`}</p>
+  <p class="small">{numbers.length ? <>{numbers.map((n, i) => <>{i > 0 && ', '}<b>{n}</b></>)}{f.numbers!.covers && ' (covers other sports too)'}</> : 'Clubs and members: not published'}</p>
   {f.membership !== 'verified' && <p class="small">{f.membership === 'former' ? 'Former IF3 member' : 'IF3 membership not yet verified'}</p>}
 </div>
+
+<style>
+  b { color: var(--ink); font-weight: 750; }
+</style>

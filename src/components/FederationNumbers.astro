@@ -1,0 +1,26 @@
+---
+// Every published number for one federation, each with its date and source.
+import type { CollectionEntry } from 'astro:content';
+import { amount, asOfText, kindsOf, unit } from '../lib/numbers';
+import { longDate } from '../lib/site';
+import Empty from './Empty.astro';
+interface Props { fed: CollectionEntry<'federations'>['data'] }
+const { fed: { name, numbers } } = Astro.props;
+---
+{numbers ? <>
+  {numbers.covers && <p class="covers">These numbers cover {numbers.covers}, so they are not part of our totals for functional fitness.</p>}
+  <div class="grid">{kindsOf(numbers).map((kind) => { const f = numbers[kind]!; return <div class="number">
+    <p class="big"><b>{amount(f)}</b> {unit(kind, f.value)}</p>
+    <p>{f.counted ? `Counted by us from the federation’s club list on ${asOfText(f.asOf)}.` : f.asOf.length === 4 ? `Figure for ${f.asOf}.` : `As of ${asOfText(f.asOf)}.`}</p>
+    {f.note && <p>{f.note}</p>}
+    <p class="small">Source: <a href={f.source.url}>{f.source.name}</a>, checked {longDate(f.source.checkedOn)}</p>
+  </div>; })}</div>
+</> : <Empty text={`Not published. We found no official number of clubs or members for ${name}.`} action="Send us a source" />}
+
+<style>
+  .covers { max-width: 42rem; margin-bottom: 1.25rem; }
+  .number { border-left: 8px solid var(--pop); padding-left: 1rem; display: grid; gap: .5rem; align-content: start; }
+  .big { font-weight: 650; }
+  .big b { display: block; font-size: clamp(2.2rem, 1.8rem + 1.6vw, 3rem); line-height: 1; font-weight: 900; font-stretch: 78%; letter-spacing: -.012em; }
+  .big b::first-letter { text-transform: uppercase; }
+</style>

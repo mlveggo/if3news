@@ -1,0 +1,35 @@
+---
+// Federations with a published number, largest first. The bar shows the size within the list.
+import type { CollectionEntry } from 'astro:content';
+import { amount, asOfText, bySize, phrase, unit, type Kind } from '../lib/numbers';
+import { u } from '../lib/site';
+interface Props { feds: CollectionEntry<'federations'>[]; kinds: Kind[]; what: string }
+const { feds, kinds, what } = Astro.props;
+const rows = bySize(feds.filter((f) => !f.data.numbers?.covers), kinds);
+const wider = bySize(feds.filter((f) => f.data.numbers?.covers), kinds);
+const missing = feds.filter((f) => !kinds.some((k) => f.data.numbers?.[k]));
+const link = (id: string) => u(`/federations/${id}/`);
+const year = (asOf: string) => asOfText(asOf.slice(0, 4));
+---
+<ol class="plain sizes">
+  {rows.map(({ fed, kind, figure }) => <li class={`r-${fed.data.region}`} style={`--size:${(figure.value / rows[0].figure.value) * 100}%`}>
+    <a href={link(fed.id)}>{fed.data.country}</a>
+    <p class="figure"><b>{amount(figure)}</b> {unit(kind, figure.value)} <span class="small">({year(figure.asOf)})</span></p>
+  </li>)}
+</ol>
+{wider.length > 0 && <div class="extra"><h3>Covers more than functional fitness</h3>
+  <ul class="plain wider">{wider.map(({ fed, kind, figure }) => <li><a href={link(fed.id)}>{fed.data.country}</a>: {phrase(kind, figure)} ({year(figure.asOf)}). <span class="small">Covers {fed.data.numbers!.covers}.</span></li>)}</ul></div>}
+<div class="extra"><h3>{what} not published</h3>
+  <p class="links">{missing.map((f) => <a href={link(f.id)}>{f.data.country}</a>)}</p></div>
+
+<style>
+  .sizes { display: grid; gap: 1.1rem; }
+  .sizes li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 .5rem; }
+  .sizes li > a { font-weight: 850; font-stretch: 78%; font-size: 1.4rem; line-height: 1.2; }
+  .sizes li::after { content: ''; flex: 0 0 100%; height: .6rem; margin-top: .3rem; background: linear-gradient(var(--pop) 0 0) 0 / max(var(--size), .4rem) 100% no-repeat var(--floor); }
+  .figure b { font-weight: 850; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+  .figure { margin-left: auto; }
+  .extra { margin-top: 2.5rem; } .extra h3 { margin-bottom: .8rem; }
+  .wider { display: grid; gap: .7rem; }
+  .links a { padding-block: .25rem; }
+</style>
