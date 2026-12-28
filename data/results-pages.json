@@ -1,0 +1,14 @@
+[
+  { "id": "if3-worlds", "name": "IF3, World Championships", "url": "https://if3.thesport.fit/worlds", "links": "/worlds/." },
+  { "id": "if3-previous", "name": "IF3, links to earlier results", "url": "https://functionalfitness.sport/events/previous-results/", "links": "circle21\\.|competitioncorner\\.|thesport\\.fit" },
+  { "id": "sweden-senior", "name": "SWE3F, senior championships", "url": "https://swe3f.se/tavling/resultat-senior-nat/", "lines": "^(guld|silver|brons)\\b" },
+  { "id": "sweden-masters", "name": "SWE3F, masters championships", "url": "https://swe3f.se/tavling/resultat-veteran-nat/", "lines": "^(guld|silver|brons)\\b" },
+  { "id": "sweden-junior", "name": "SWE3F, junior championships", "url": "https://swe3f.se/tavling/resultat-junior-nat/", "lines": "^(guld|silver|brons)\\b" },
+  { "id": "norway", "name": "NOR3F, champions", "url": "https://nor3f.no/norgesmestre-verdensmestre/", "lines": "//|\\bplass\\b" },
+  { "id": "denmark", "name": "GymDanmark, functional fitness news", "url": "https://gymdanmark.dk/feed/", "feed": "funktionel fitness" },
+  { "id": "germany", "name": "DBVfF, event archive", "url": "https://dbvff.de/event-archiv/", "links": "circle21\\.|competitioncorner\\." },
+  { "id": "switzerland", "name": "Swiss Functional Fitness, national team and champions", "url": "https://www.swissfunctionalfitness.ch/nationalteam", "lines": "(meister|platziert).*20\\d\\d" },
+  { "id": "slovenia", "name": "Fitnes Zveza Slovenije, competitions", "url": "https://fitnes-zveza.si/tekmovanja/", "lines": "(državno prvenstvo|za leto).*20\\d\\d" },
+  { "id": "luxembourg", "name": "FLFF, national championship", "url": "https://www.flff.online/about-5", "lines": "🥇|🥈|🥉|^(landesmeeschterschaft|saison|em & wm) 20\\d\\d" },
+  { "id": "kazakhstan", "name": "Functional Fitness Federation of Kazakhstan, results news", "url": "https://www.functionalfitness.kz/en/news", "links": "/en/news/[^/]*(result|winner|champion)" }
+]

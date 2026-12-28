@@ -38,6 +38,7 @@ If something is missing, a comment says what, and the label is removed so you ca
 | `leaderboards.json` | Links to results we cannot copy. `on` says where they are, `foundOn` is the page that lists them. Add `only` if the page has just women, men or teams |
 | `media.json` | The Watch page. Each video or episode needs a YouTube, Spotify or Apple Podcasts link and one line in our own words. A person’s role needs an official page as `proof` |
 | `sources.json` | Websites to collect news from, see [below](#automatic-news-collection) |
+| `results-pages.json` | Official pages to check for new results, see [below](#daily-check-for-new-results) |
 
 A source is `{ "name": "...", "url": "https://...", "checkedOn": "2027-01-15" }`. Field lists are in `src/content.config.ts`, for `media.json` in `src/lib/media.ts` and for `leaderboards.json` in `src/lib/results.ts`. Complete examples are in `demo/`, except for `leaderboards.json`.
 
@@ -56,18 +57,30 @@ A source is `{ "name": "...", "url": "https://...", "checkedOn": "2027-01-15" }`
 
 The collector obeys robots.txt, waits between requests and stores only headline, link and date. It never publishes. Read a site's terms before enabling it.
 
+## Daily check for new results
+
+**Check for new results** looks at the official pages in `data/results-pages.json` every morning. It opens one issue per page that has something new, with the label `data`. It never changes the results itself.
+
+1. Open the issue and compare the page with `data/results.json`.
+2. Add what is missing, then close the issue. The same lines are not reported again.
+
+The issue says how many lines or links are new, but repeats no names, because some pages list athletes under 18.
+
+**To add a page:** give it an `id`, `name` and `url`, and one way to recognise results: `lines` (text on the page), `links` (addresses) or `feed` (titles in an RSS feed). Each is a regular expression. Then run `npm run check:results -- --save`, so that what is already there does not count as new.
+
 ## Work on the code
 
 Needs Node 22.23.4 or later.
 
 ```bash
 npm install
-npm run dev         # the real site
-npm run dev:demo    # full design with invented sample content
+npm run dev            # the real site
+npm run dev:demo       # full design with invented sample content
 npm test
 npm run typecheck
 npm run build && npm run check:site
-npm run collect     # shows what would be collected, changes nothing
+npm run collect        # shows what would be collected, changes nothing
+npm run check:results  # shows which results pages have something new, changes nothing
 ```
 
 ```text
@@ -75,7 +88,7 @@ content/articles/   stories (Markdown)
 data/               federations, events, results, videos and podcasts, news sources
 demo/               invented sample content, never published
 public/images/      photos you have permission to use
-scripts/            collector, approval, site checks
+scripts/            collector, results check, approval, site checks
 src/                pages, components, styles
 tests/              automated tests
 .github/            workflows and submission forms

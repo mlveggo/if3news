@@ -14,7 +14,7 @@ export const readMarker = (body) => body?.match(/<!-- item:([0-9a-f]{16}) -->/)?
 
 // Titles come from other people's sites: keep them on one line, unable to open
 // HTML or a heading, and unable to notify GitHub users through an @mention.
-const inert = (s) => s.replace(/\s+/g, ' ').replace(/[<>]/g, '').replace(/@(?=\w)/g, '@\u200b').replace(/^#+\s*/, '').trim();
+export const inert = (s) => s.replace(/\s+/g, ' ').replace(/[<>]/g, '').replace(/@(?=\w)/g, '@\u200b').replace(/^#+\s*/, '').trim();
 
 export function collectedIssue(item, source) {
   const title = inert(item.title);

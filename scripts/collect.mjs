@@ -7,6 +7,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cleanUrl, extractLinks, parseFeed } from './lib/feeds.mjs';
+import { issuesWith, openIssue } from './lib/github.mjs';
 import { politeGet } from './lib/http.mjs';
 import { CATEGORIES, collectedIssue, hash, ORIGINS, readMarker, REGIONS } from './lib/submissions.mjs';
 
@@ -14,13 +15,6 @@ const MAX_AGE_DAYS = 21, MAX_PER_SOURCE = 8;
 const open = process.argv.includes('--open');
 const file = process.env.SOURCES_FILE ?? new URL('../data/sources.json', import.meta.url);
 const sources = JSON.parse(await readFile(file, 'utf8')).filter((s) => s.enabled);
-const api = process.env.GITHUB_API_URL ?? 'https://api.github.com', repo = process.env.GITHUB_REPOSITORY;
-
-async function gh(path, init = {}) {
-  const res = await fetch(`${api}/repos/${repo}${path}`, { ...init, headers: { authorization: `Bearer ${process.env.GITHUB_TOKEN}`, accept: 'application/vnd.github+json', 'content-type': 'application/json' } });
-  if (!res.ok) throw new Error(`GitHub API ${path}: ${res.status} ${await res.text()}`);
-  return res.json();
-}
 
 // Skip what is already published, and what has been collected before.
 const known = new Set();
@@ -29,13 +23,7 @@ for (const f of (await readdir(stories)).filter((f) => f.endsWith('.md'))) {
   const url = (await readFile(join(stories, f), 'utf8')).match(/^sourceUrl: *["']?([^\s"']+)/m)?.[1];
   if (url) known.add(hash(url));
 }
-if (open && sources.length) {
-  for (let page = 1; ; page++) {
-    const issues = await gh(`/issues?labels=collected&state=all&per_page=100&page=${page}`);
-    for (const i of issues) known.add(readMarker(i.body));
-    if (issues.length < 100) break;
-  }
-}
+if (open && sources.length) for (const i of await issuesWith('collected')) known.add(readMarker(i.body));
 
 if (!sources.length) console.log('No enabled sources in data/sources.json.');
 let failed = 0;
@@ -66,7 +54,7 @@ for (const s of sources) {
     }
     for (const i of fresh) {
       if (open) {
-        await gh('/issues', { method: 'POST', body: JSON.stringify(collectedIssue(i, s)) });
+        await openIssue(collectedIssue(i, s));
         await new Promise((r) => setTimeout(r, Number(process.env.FETCH_GAP ?? 1500)));
       }
       console.log(`${open ? 'Queued' : 'New'}: ${s.name}: ${i.title}  ${i.url}`);

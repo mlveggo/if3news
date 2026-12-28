@@ -45,15 +45,15 @@ export function parseFeed(xml, base) {
 
 const attr = (tag, name) => tag.match(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i'))?.slice(1).find((x) => x !== undefined);
 
-/** Links on a news page whose address matches `pattern` (a regular expression). */
-export function extractLinks(html, base, pattern) {
+/** Links on a page whose address matches `pattern` (a regular expression). Short titles are mostly menus, so news pages skip them. */
+export function extractLinks(html, base, pattern, minTitle = 12) {
   if (!pattern) throw new Error('page sources need a linkPattern');
   const re = new RegExp(pattern);
   const seen = new Map();
   for (const [, tag, inner] of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
     const url = cleanUrl(attr(tag, 'href'), base);
     const title = plain(inner);
-    if (!url || !re.test(url) || title.length < 12) continue;
+    if (!url || !re.test(url) || title.length < minTitle) continue;
     if (!seen.has(url)) seen.set(url, { title: title.slice(0, 200), url, date: undefined });
   }
   return [...seen.values()];

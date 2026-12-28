@@ -35,6 +35,7 @@ A CMS can be added later on top of the same files.
 - The medal tables count one level at a time: World Championships if any match, then continental, then national. National championships never count for a country, because that would only show whose results we have.
 - Medals are added together only for the same name and country. Names that look alike stay apart until a source settles it. `tests/results.test.mjs` lists those already looked at (`OPEN`) and fails on a new pair.
 - Results on services that do not allow copying are linked from `data/leaderboards.json`. IF3’s own ranking is linked, never copied.
+- A daily check (`scripts/check-results.mjs`) compares 12 official pages with what was there before. It looks only at the lines or links that announce results, so other changes on a page do not count. What it has seen is kept as short codes in `data/results-seen.json` and in the issues it opened, so nothing has to be saved between runs.
 - Federation pages show the results that have `federation` set. Only senior national championships do, or Sweden and Norway would each list about 100 podiums.
 
 ## Watch page
@@ -71,4 +72,5 @@ Many federations will not have GitHub accounts, so add a form service before inv
 - The results page holds every podium: 295 KB with 499 of them, 35 KB to download. Split it by year if it grows several times larger.
 - GitHub pauses scheduled workflows in public repositories after 60 days without activity.
 - `npm audit` reports issues in Astro's SVG optimiser. It runs only while building, on our own files.
-- Collection from pages without a feed depends on their layout.
+- Collection from pages without a feed depends on their layout, and so does the check for new results. If a page no longer matches, the run fails and GitHub sends an email.
+- The check for new results does not cover Finland, the Faroe Islands, Lithuania, Italy, Brazil and Iran, where we have not found a page that a script can follow reliably. Results from Canada, Hungary and Russia show up through the news collection.
