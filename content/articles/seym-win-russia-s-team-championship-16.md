@@ -7,6 +7,7 @@ origin: federation
 region: europe
 country: Russia
 organization: Russian Functional Fitness Federation
+federation: russia
 sourceName: Russian Functional Fitness Federation
 sourceUrl: https://vseffm.ru/federation/news2/item/1017-chempionat-rossii-po-funktsionalnomu-mnogoboryu-sredi-komand-itogi
 ---
