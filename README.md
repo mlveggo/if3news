@@ -18,7 +18,16 @@ Also turn on **Settings > Actions > General > Allow GitHub Actions to create and
 
 ## Daily editing
 
-**A submission or collected story**
+**Every morning** at 09:30 Swedish time, a scheduled Claude task reads the open news issues, both collected news and what people send in. It checks each one against its source, writes the stories in English and opens one pull request with all of them.
+
+1. Read the pull request. It says what to look at, what it left out and why.
+2. Merge it to publish. The issues it covers are closed at the same time.
+
+To drop a story, delete its file in the pull request before you merge, and close its issue. If you close the whole pull request, its stories are not suggested again unless you edit their issues. Do not add `approved` to an issue that is already in a pull request, or you get the story twice. To change the time or the instructions, or to pause it, open [the task on claude.ai](https://claude.ai/code/routines) with the account that made it.
+
+The task can only open websites on a list. When you add a site to `data/sources.json`, also add its address under **Allowed domains** in the task’s cloud environment. If a site is missing there, the task does not write the story, and says which address it needs.
+
+**One story right away, without waiting for the morning**
 
 1. Open the issue. Check the source and edit the fields. Collected items need a summary in your own words.
 2. Add the label `approved`.

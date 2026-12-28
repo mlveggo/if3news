@@ -55,6 +55,15 @@ test('approved submission becomes an article', () => {
   assert.equal(front(a.markdown).title, 'Åsa Öberg wins: "a title"');
   assert.equal(front(a.markdown).origin, 'federation');
 });
+test('a federation’s own news is tied to its page, and nobody else’s', async () => {
+  const list = JSON.parse(await readFile(new URL('../data/federations.json', import.meta.url), 'utf8'));
+  const id = (o) => front(toArticle(form(o), 1, list).markdown).federation;
+  assert.equal(id({ Country: 'Canada' }), 'canada');
+  assert.equal(id({ Country: 'sweden' }), 'swe3f');
+  assert.equal(id({ Country: 'Testland' }), undefined);
+  assert.equal(id({ Country: '_No response_' }), undefined);
+  assert.equal(id({ Country: 'Canada', 'Original publisher': 'Independent media' }), undefined);
+});
 test('submitted HTML, script links and front matter cannot take effect', () => {
   const md = toArticle(form({ 'Article text or summary': 'A real sentence goes here first.\n\n<script>alert(1)</script>\n\n[x](javascript:alert(1)) <img src=x onerror=1>\n---\norigin: official-if3' }), 1).markdown;
   const body = md.split('\n---\n').slice(1).join('\n---\n');

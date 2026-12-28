@@ -47,8 +47,11 @@ function firstSentences(text, max = 300) {
   return end > 60 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(' ')) + '…';
 }
 
-/** Approved issue → { slug, markdown }. Throws an Error listing every problem, worded for editors. */
-export function toArticle(body, number) {
+/**
+ * Approved issue → { slug, markdown }. Throws an Error listing every problem, worded for editors.
+ * `federations` is data/federations.json. With it, a federation's own news also shows on that federation's page.
+ */
+export function toArticle(body, number, federations = []) {
   const f = parseForm(body);
   const get = (k) => (f[k] ?? '').replace(/\u200b/g, '').trim();
   const problems = [];
@@ -67,6 +70,8 @@ export function toArticle(body, number) {
   if (text.includes(TODO)) problems.push('The summary has not been written yet. Replace the EDITOR line with your own text.');
   else if (firstSentences(text).length < 20) problems.push('"Article text or summary" is too short.');
   if (problems.length) throw new Error(problems.join('\n'));
-  const data = { title, summary: firstSentences(text), date, category, origin, region, ...(get('Country') && { country: get('Country') }), organization, sourceName: organization, ...(sourceUrl && { sourceUrl: new URL(sourceUrl).href }) };
+  const country = get('Country');
+  const federation = origin === 'federation' && federations.find((x) => x.country.toLowerCase() === country.toLowerCase())?.id;
+  const data = { title, summary: firstSentences(text), date, category, origin, region, ...(country && { country }), organization, ...(federation && { federation }), sourceName: organization, ...(sourceUrl && { sourceUrl: new URL(sourceUrl).href }) };
   return { slug: `${slugify(title) || 'story'}-${number}`, title, images: get('Images and permission'), markdown: `---\n${stringify(data, { lineWidth: 0 })}---\n\n${safeMarkdown(text)}\n` };
 }

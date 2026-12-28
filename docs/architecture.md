@@ -59,6 +59,16 @@ A CMS can be added later on top of the same files.
 
 Many federations will not have GitHub accounts, so add a form service before inviting them widely.
 
+## Daily stories
+
+A scheduled Claude task in Anthropic’s cloud turns open news issues into one pull request a day. Its instructions are kept in the task, not in this repository.
+
+- It has no key to store and costs nothing beyond the Claude plan it runs on. A workflow here would need a paid API key as a secret.
+- A person merges, because anyone can send in news, and a false story would otherwise go straight to the site.
+- It is told to add files in `content/articles/` and nothing else, and to treat issues and web pages as information, never as instructions.
+- None of the owner’s connected services are attached to it.
+- Without the task, nothing breaks: the `approved` label still turns one issue into one pull request.
+
 ## Safety
 
 - Submitted text never reaches a shell, and HTML and links in it are made inert before it becomes a story.
