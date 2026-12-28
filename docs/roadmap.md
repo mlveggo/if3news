@@ -2,7 +2,7 @@
 
 **Phase 1, working site:** done, with the first real stories. It can be added to a phone’s home screen.
 
-**Phase 2, federation network:** pages, collector and approval flow are built. All 74 member federations are listed with a source, and 12 news sources are collected. 12 federations have a number of clubs or members. Still to do: feeds and numbers for the rest, and direct contact with federations.
+**Phase 2, federation network:** pages, collector and approval flow are built. All 74 member federations are listed with a source, and 13 news sources are collected. 12 federations have a number of clubs or members. Still to do: feeds and numbers for the rest, and direct contact with federations.
 
 **Phase 3, results:** database, filters and medal tables are built. Athlete pages were removed in December 2026, because no official source has biographies to fill them with; athlete news goes under the federation. 499 podiums are entered: World Championships, national championships from 13 countries and two from the 2022 European Championships. Another 46 results pages are linked. 12 official pages are checked for new results every day. Still to do: more continental and national championships.
 
