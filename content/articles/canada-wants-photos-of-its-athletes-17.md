@@ -7,6 +7,7 @@ origin: federation
 region: north-america
 country: Canada
 organization: Canadian Functional Fitness Federation (CF3)
+federation: canada
 sourceName: Canadian Functional Fitness Federation (CF3)
 sourceUrl: https://cf3.thesport.fit/news/send-us-your-photos-athlete-features
 ---
