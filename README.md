@@ -77,6 +77,37 @@ The issue says how many lines, links or articles are new and where to look. It r
 
 **To add a page:** give it an `id`, `name` and `url`, and one way to recognise results: `lines` (text on the page), `links` (addresses) or `feed` (title and text of the articles in an RSS feed). Each is a regular expression. Then run `npm run check:results -- --save`, so that what is already there does not count as new.
 
+## Posts on Instagram
+
+Off until you turn it on. When it is on, each new story is posted as a yellow text card after the site is published, with the headline, summary, source and address from the story. **Merging a story then also means posting it.**
+
+- At most three a day. The rest follow the next day, around noon.
+- Only stories merged on or after your start date, with news from the last 60 days. A story that has waited a week is dropped.
+- Doping cases are never posted. The log of the run says which, so you can post them by hand.
+- To keep any other story off Instagram, add `instagram: false` to it before you merge.
+- Correcting a story on the site does not change the post. Edit or delete the post in Instagram.
+- The closed issue **Instagram log** is how the site remembers what it has posted. Do not delete it.
+
+**Set it up**
+
+1. Make an Instagram account, and set it to a professional account (creator or business). The profile must say that it is independent and not run by IF3.
+2. [Register as a Meta developer](https://developers.facebook.com/docs/development/register) and [create an app](https://developers.facebook.com/apps/creation/) with the use case **Manage messaging & content on Instagram**. No business portfolio is needed. The app’s name must not contain “Instagram” or “Facebook”.
+3. In the app, open the use case and choose **API setup with Instagram login**. The permissions `instagram_business_basic` and `instagram_business_content_publish` must be added.
+4. Under **Generate access tokens**, add the account and select **Generate token**. The app does not need Meta’s App Review, because it only posts to your own account.
+5. Here on GitHub, under **Settings > Secrets and variables > Actions > Secrets**, save it as `INSTAGRAM_TOKEN`. Anyone with this key can post as you, so paste it nowhere else.
+6. Run **Actions > Post to Instagram > Run workflow** with the box left empty. This is a dry run. It shows the pictures and texts, and the log says whether the key works.
+7. To turn it on, add the variable `INSTAGRAM_FROM` with a start date, for example `2027-01-15`. Delete the variable to turn it off.
+
+### Renew the Instagram key
+
+The key lasts 60 days. After about 45 days an issue called **Renew the Instagram key** reminds you.
+
+1. Open [your apps at Meta](https://developers.facebook.com/apps/), go to the same page as in step 4 above and select **Generate token** again.
+2. Save it over the old `INSTAGRAM_TOKEN` on GitHub.
+3. Close the issue. That starts the count again.
+
+If the key runs out, the run fails and GitHub sends an email. Make a new key in the same way.
+
 ## Work on the code
 
 Needs Node 22.23.4 or later.
@@ -90,6 +121,7 @@ npm run typecheck
 npm run build && npm run check:site
 npm run collect        # shows what would be collected, changes nothing
 npm run check:results  # shows which results pages have something new, changes nothing
+npm run instagram      # shows what would be posted to Instagram, posts nothing
 ```
 
 ```text
@@ -97,7 +129,7 @@ content/articles/   stories (Markdown)
 data/               federations, events, results, videos and podcasts, news sources
 demo/               invented sample content, never published
 public/images/      photos you have permission to use
-scripts/            collector, results check, approval, site checks
+scripts/            collector, results check, approval, Instagram, site checks
 src/                pages, components, styles
 tests/              automated tests
 .github/            workflows and submission forms
@@ -114,3 +146,4 @@ Optional repository variables, under **Settings > Secrets and variables > Action
 | `PUBLIC_CONTACT_EMAIL` | Editorial address shown on the site |
 | `PUBLIC_SUBMIT_ENDPOINT` | Form service address. Replaces the GitHub link with a private form |
 | `PUBLIC_GOATCOUNTER` | GoatCounter address for cookie-free statistics |
+| `INSTAGRAM_FROM` | Turns on [posts on Instagram](#posts-on-instagram). The first day whose stories are posted, for example `2027-01-15` |

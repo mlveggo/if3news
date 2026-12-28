@@ -1,0 +1,54 @@
+name: Post to Instagram
+
+on:
+  workflow_run: # after the site is published, so the pictures are public
+    workflows: [Build and deploy site]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '41 10 * * *' # daily, for stories over the daily limit and to check the age of the key
+  workflow_dispatch:
+    inputs:
+      post:
+        description: Post for real. Leave this off to only see what would be posted.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write # the log of what has been posted, and the reminder to renew the key
+
+concurrency: instagram
+
+jobs:
+  post:
+    # The site is also built for pull requests, and a copy of this repository can have a branch
+    # called main too. Only a push to our own main may start this. The code always comes from main.
+    if: >-
+      github.ref == 'refs/heads/main' && (
+        github.event_name == 'workflow_dispatch' || (
+          vars.INSTAGRAM_FROM != '' && (
+            github.event_name == 'schedule' ||
+            (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+          )
+        )
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # the history tells new stories from old ones
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/instagram.mjs ${{ (github.event_name != 'workflow_dispatch' || inputs.post) && '--post' || '' }}
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          BASE_PATH: ${{ vars.BASE_PATH }}
+          INSTAGRAM_FROM: ${{ vars.INSTAGRAM_FROM }}
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}

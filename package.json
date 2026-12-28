@@ -17,7 +17,8 @@
     "check:site": "node scripts/check-site.mjs",
     "check:results": "node scripts/check-results.mjs",
     "collect": "node scripts/collect.mjs",
-    "discover": "node scripts/discover.mjs"
+    "discover": "node scripts/discover.mjs",
+    "instagram": "node scripts/instagram.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",

@@ -70,6 +70,29 @@ A scheduled Claude task in Anthropic’s cloud turns open news issues into one p
 - None of the owner’s connected services are attached to it.
 - Without the task, nothing breaks: the `approved` label still turns one issue into one pull request.
 
+## Posts on Instagram
+
+`scripts/instagram.mjs` runs after each publish of `main` and once a day. It uses Meta’s official API, version 27, checked against Meta’s documentation on 28 December 2026.
+
+- **Pictures.** `src/pages/instagram/[slug].jpg.ts` draws a 1080 x 1350 JPEG for stories from the last 60 days, in the style of the share pictures. We have no rights to the federations’ photos. Instagram fetches the picture from the site, so a story waits until its picture is public.
+- **New or old.** The day a story was merged decides, read from the Git history, because the news itself can be weeks older. A renamed story is not new.
+- **Never twice.** A closed issue holds the log. A story is written there *before* it is published, so if anything breaks in between it is left for a person. The account’s own captions are a second check only: Meta’s reference says that this type of login does not get them.
+- **Doping.** Found by words in the story, so it errs on the side of not posting.
+- **The key** is given to one step of one workflow, which only a push to `main`, the timer or a person with write access can start. It is sent in a header, never in an address, and is taken out of error messages.
+
+| Login type at Meta | Verdict |
+| --- | --- |
+| Instagram Login | Chosen. Needs no Facebook Page, business portfolio or App Review for your own account |
+| Unified Login | What Meta recommends for new apps, and the only one that gets new features. Needs a business portfolio and a login page of our own. Move here if Meta closes the other |
+| Facebook Login | Needs a Facebook Page |
+
+The key lasts 60 days, and there are two ways to keep it alive:
+
+| Way | For | Against |
+| --- | --- | --- |
+| Reminder issue after 45 days (chosen) | No more keys. If it is missed, only the posts stop, and a new key is made in the same way | About five minutes of work, seven times a year |
+| Renew it by itself | No work for up to a year | GitHub’s own key cannot save secrets, so it needs a personal one that can overwrite every secret here, and that one also has to be renewed |
+
 ## Safety
 
 - Submitted text never reaches a shell, and HTML and links in it are made inert before it becomes a story.
@@ -78,6 +101,7 @@ A scheduled Claude task in Anthropic’s cloud turns open news issues into one p
 
 ## Known limits
 
+- Posting to Instagram has been tested only against a stand-in for Instagram, not the real service.
 - Search downloads one index file. Fine for a few thousand stories, then split it.
 - The results page holds every podium: 295 KB with 499 of them, 35 KB to download. Split it by year if it grows several times larger.
 - GitHub pauses scheduled workflows in public repositories after 60 days without activity.

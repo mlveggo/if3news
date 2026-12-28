@@ -1,8 +1,9 @@
 // Checks the built site: internal links resolve, articles carry the required
 // parts, and no script can hide in article text.
 import { existsSync } from 'node:fs';
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import sharp from 'sharp';
 
 const dist = process.argv[2] ?? 'dist', base = (process.env.BASE_PATH ?? '/if3news').replace(/\/$/, '');
 const files = (await readdir(dist, { recursive: true })).filter((f) => f.endsWith('.html'));
@@ -31,5 +32,11 @@ for (const [f, html] of pages) {
     if (/<(script|iframe|object|embed|form)\b|<[a-z][^>]*\son\w+=/i.test(prose)) bad('article text contains active HTML');
   }
 }
+// Instagram turns down any other format or shape, and files over 8 MB.
+const pictures = (await readdir(join(dist, 'instagram')).catch(() => [])).map((f) => join(dist, 'instagram', f));
+await Promise.all(pictures.map(async (f) => {
+  const { format, width, height } = await sharp(f).metadata();
+  if (format !== 'jpeg' || width !== 1080 || height !== 1350 || (await stat(f)).size > 8e6) problems.push(`${f}: is not a picture Instagram accepts`);
+}));
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
-console.log(`${files.length} pages checked, no problems.`);
+console.log(`${files.length} pages and ${pictures.length} Instagram pictures checked, no problems.`);
