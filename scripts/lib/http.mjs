@@ -1,6 +1,6 @@
 export const AGENT = 'IF3GlobalNewsBot';
 const UA = `${AGENT}/0.1 (+https://github.com/Mlveggo/if3news)`;
-const MAX = 3_000_000;
+const MAX = 6_000_000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Longest matching rule wins; Allow wins a tie (RFC 9309). */
@@ -37,7 +37,7 @@ async function get(url) {
   let size = 0;
   const parts = [];
   for await (const c of res.body ?? []) {
-    if ((size += c.length) > MAX) throw new Error('response is larger than 3 MB');
+    if ((size += c.length) > MAX) throw new Error('response is larger than 6 MB');
     parts.push(c);
   }
   return { status: res.status, url: res.url, text: Buffer.concat(parts).toString('utf8') };
