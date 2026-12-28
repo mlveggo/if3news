@@ -22,27 +22,50 @@ test('results pages: a new season is found, also when the same person wins again
   assert.equal(fresh(medals, y2026, season(2027, 'Guld - Ann, Club A', 'Silver - Cy, Club C') + y2026).length, 2);
   assert.equal(fresh(medals, y2026, `<p>News: tickets for sale</p>${y2026}<footer>New menu</footer>`).length, 0, 'other changes on the page do not count');
   assert.equal(fresh(medals, y2026, season(2026, 'Silver - Bo, Club B', 'Guld - Ann, Club A')).length, 0, 'the order does not matter');
+  assert.equal(fresh(medals, y2026, season(2027, 'Guld - Ann, Club A', 'Silver - Bo, Club B')).length, 2, 'the same winners, with the old season taken away');
+});
+test('results pages: a row of years is a menu, and a line with its own year needs no heading', () => {
+  const tabs = (...years) => `<ul>${years.map((y) => `<li>${y}</li>`).join('')}</ul><p>Guld - Ann<br>Guld - Ann</p>`;
+  assert.equal(fresh(medals, tabs(2025, 2026), tabs(2025, 2026, 2027)).length, 0);
+  const gap = '<h2>2020 - inställt</h2><h2>2019</h2><p>Guld - Ann</p>';
+  assert.equal(fresh(medals, gap, `<h2>2021</h2><p>Guld - Ann</p>${gap}`).length, 1);
+  assert.equal(fresh(medals, gap, gap.replace('2019', '2018')).length, 1, 'a cancelled year above does not hide the season');
+  const own = { ...medals, lines: '20\\d\\d: ' };
+  assert.equal(fresh(own, '<p>2025: Ann</p>', '<p>2026: Ann</p><p>2025: Ann</p>').length, 1);
 });
 test('results pages: links and feeds', () => {
   const links = { id: 'l', name: 'L', url: 'https://a.test/', links: '/worlds/.' };
-  assert.deepEqual(findings(links, at('<a href="/worlds">All</a><a href="/worlds/2027"></a><a href="/worlds/2027#men">Men</a><a href="/news">News</a>')).map((f) => f.url), ['https://a.test/worlds/2027']);
-  const feed = { id: 'f', name: 'F', url: 'https://a.test/', feed: 'funktionel fitness' };
-  assert.deepEqual(findings(feed, at('<rss><channel><item><title>DM i Funktionel Fitness</title><link>/1</link></item><item><title>Dans</title><link>/2</link></item></channel></rss>')).map((f) => f.url), ['https://a.test/1']);
+  const html = '<a href="/worlds">All</a><a href="/worlds/2027"></a><a href="/worlds/2027#men">Men</a><a href="/news">News</a>';
+  assert.equal(findings(links, at(html)).length, 1);
+  assert.equal(fresh(links, html, `${html}<a href="/worlds/2028">Next</a>`).length, 1);
+});
+test('results pages: Danish news is results only with functional fitness and medals', async () => {
+  const denmark = JSON.parse(await readFile(new URL('../data/results-pages.json', import.meta.url), 'utf8')).find((p) => p.id === 'denmark');
+  const ff = 'Funktionel Fitness på programmet. Mere om funktionel fitness.';
+  const found = (title, text) => findings(denmark, at(`<rss><channel><item><title>${title}</title><link>/1</link><pubDate>Sat, 27 Jun 2026 10:00:00 GMT</pubDate><content:encoded><![CDATA[<p>${text}</p>]]></content:encoded></item></channel></rss>`));
+  assert.equal(found('Holdet slog til i varmen', `${ff} Guld til A, sølv til B og bronze til C.`)[0].date, '2026-06-27', 'the headline does not name the sport');
+  assert.equal(found('Ann og Bo vinder guld i Funktionel Fitness', ff).length, 1);
+  assert.equal(found('Kursus i Funktionel Fitness', ff).length, 0);
+  assert.equal(found('Sidste års guldvinder er klar', `${ff} Ann vandt guld i 2025.`).length, 0);
+  assert.equal(found('Guld og sølv ved EM i TeamGym', 'Guld til damerne, sølv til herrerne.').length, 0);
 });
 test('results issue: says how many, remembers them, and never repeats names from a page', () => {
-  const found = findings(medals, at(season(2027, 'Guld - Ann Under Arton, Club A', 'Silver - Bo, Club B')));
-  const issue = resultsIssue(medals, found);
-  assert.equal(issue.title, '[Results] SWE3F: 2 new lines');
-  assert.doesNotMatch(issue.title + issue.body, /Ann|Arton|Club/);
-  assert.deepEqual(readSeen(issue.body), found.map((f) => f.id));
+  const lines = findings(medals, at(season(2027, 'Guld - Ann Under Arton, Club A', 'Silver - Bo, Club B')));
+  const links = { id: 'l', name: 'L', url: 'https://a.test/news', links: '/news/.' };
+  const feed = { id: 'f', name: 'F', url: 'https://a.test/feed', look: 'https://a.test/nyheder', feed: 'Ann' };
+  const check = (page, found, title) => {
+    const issue = resultsIssue(page, found);
+    assert.equal(issue.title, title);
+    assert.doesNotMatch(issue.title + issue.body, /Ann|Arton|Club/i);
+    assert.ok(issue.body.includes(page.look ?? page.url));
+    assert.deepEqual(readSeen(issue.body), found.map((f) => f.id));
+    return issue.body;
+  };
+  check(medals, lines, '[Results] SWE3F: 2 new lines');
+  check(links, findings(links, at('<a href="/news/ann-arton-wins">Ann Arton wins</a>')), '[Results] L: 1 new link');
+  const body = check(feed, findings(feed, at('<rss><channel><item><title>Ann Arton wins</title><link>/ann-arton</link><pubDate>Sat, 27 Jun 2026 10:00:00 GMT</pubDate></item></channel></rss>')), '[Results] F: 1 new article');
+  assert.match(body, /Published 2026-06-27\./);
   assert.deepEqual(readSeen('no marker'), []);
-});
-test('results issue: link titles cannot open HTML or notify anyone, and long lists are cut', () => {
-  const many = Array.from({ length: 12 }, (_, i) => ({ id: `${i}`.padStart(10, '0'), title: '<img src=x> @someone', url: `https://a.test/${i}` }));
-  const { body } = resultsIssue(medals, many);
-  assert.doesNotMatch(body, /<img|@someone/);
-  assert.match(body, /- and 2 more/);
-  assert.equal(readSeen(body).length, 12);
 });
 
 test('results check: one issue per page with news, never twice, and a broken page does not stop the rest', async () => {

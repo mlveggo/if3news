@@ -64,9 +64,9 @@ The collector obeys robots.txt, waits between requests and stores only headline,
 1. Open the issue and compare the page with `data/results.json`.
 2. Add what is missing, then close the issue. The same lines are not reported again.
 
-The issue says how many lines or links are new, but repeats no names, because some pages list athletes under 18.
+The issue says how many lines, links or articles are new and where to look. It repeats no headlines, links or names, because some pages list athletes under 18.
 
-**To add a page:** give it an `id`, `name` and `url`, and one way to recognise results: `lines` (text on the page), `links` (addresses) or `feed` (titles in an RSS feed). Each is a regular expression. Then run `npm run check:results -- --save`, so that what is already there does not count as new.
+**To add a page:** give it an `id`, `name` and `url`, and one way to recognise results: `lines` (text on the page), `links` (addresses) or `feed` (title and text of the articles in an RSS feed). Each is a regular expression. Then run `npm run check:results -- --save`, so that what is already there does not count as new.
 
 ## Work on the code
 

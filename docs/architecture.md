@@ -35,7 +35,7 @@ A CMS can be added later on top of the same files.
 - The medal tables count one level at a time: World Championships if any match, then continental, then national. National championships never count for a country, because that would only show whose results we have.
 - Medals are added together only for the same name and country. Names that look alike stay apart until a source settles it. `tests/results.test.mjs` lists those already looked at (`OPEN`) and fails on a new pair.
 - Results on services that do not allow copying are linked from `data/leaderboards.json`. IF3’s own ranking is linked, never copied.
-- A daily check (`scripts/check-results.mjs`) compares 12 official pages with what was there before. It looks only at the lines or links that announce results, so other changes on a page do not count. What it has seen is kept as short codes in `data/results-seen.json` and in the issues it opened, so nothing has to be saved between runs.
+- A daily check (`scripts/check-results.mjs`) compares 12 official pages with what was there before. It looks only at the lines or links that announce results, so other changes on a page do not count. The season is part of what it remembers, so the same champion next year is new. What it has seen is kept as short codes in `data/results-seen.json` and in the issues it opened, so nothing has to be saved between runs.
 - Federation pages show the results that have `federation` set. Only senior national championships do, or Sweden and Norway would each list about 100 podiums.
 
 ## Watch page
