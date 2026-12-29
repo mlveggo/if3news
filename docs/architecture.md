@@ -63,7 +63,7 @@ Many federations will not have GitHub accounts, so add a form service before inv
 
 ## Daily stories
 
-A scheduled Claude task in Anthropic’s cloud turns open news issues into one pull request a day. Its instructions are kept in the task, not in this repository.
+A scheduled Claude task in Anthropic’s cloud turns open news issues into one pull request a day. Its instructions are kept in the task, not in this repository, except the [rules for podcast episodes](podcast-stories.md).
 
 - It has no key to store and costs nothing beyond the Claude plan it runs on. A workflow here would need a paid API key as a secret.
 - A person merges, because anyone can send in news, and a false story would otherwise go straight to the site.
@@ -76,9 +76,11 @@ A scheduled Claude task in Anthropic’s cloud turns open news issues into one p
 `scripts/instagram.mjs` runs after each publish of `main` and once a day. It uses Meta’s official API, version 27, checked against Meta’s documentation on 29 December 2026.
 
 - **Pictures.** `src/pages/instagram/[slug].jpg.ts` draws a 1080 x 1350 JPEG for stories from the last 60 days and for older ones marked `instagram: true`, in the style of the share pictures. We have no rights to the federations’ photos. Instagram fetches the picture from the site, so a story waits until its picture is public.
-- **New or old.** The day a story was merged decides, read from the Git history, because the news itself can be weeks older. A renamed story is not new. Older stories are posted only if they are marked `instagram: true`, after the new ones, and the log never forgets those.
+- **New or old.** The day a story was merged decides, read from the Git history, because the news itself can be weeks older. A renamed story is not new. Its earlier names are read from the Git history too, and looked up in the log. Git only sees a rename if at least half of the text is the same. Older stories are posted only if they are marked `instagram: true`, after the new ones, and the log never forgets those or their earlier names.
+- **Start date.** Before `INSTAGRAM_FROM` a run only checks the key and says when posting starts. A dry run shows what would be posted on that day.
 - **Tags.** `src/lib/tags.ts` picks accounts and hashtags from the story’s text and fields. It only knows accounts that someone has checked, because a guess could notify a stranger. An @name in the story itself never becomes a tag. Athletes are left out if the story has a word from its list of sensitive words, or `tagAthletes: false`. The list errs on the side of too few tags, and a second list takes out phrases such as “dead heat” first. Instagram takes five hashtags at most since December 2025, although Meta’s API reference still says 30.
 - **Never twice.** A closed issue holds the log. A story is written there *before* it is published, so if anything breaks in between it is left for a person. The account’s own captions are a second check only: Meta’s reference says that only Facebook Login gets them.
+- **Refused stories.** If Instagram refuses one picture or caption, nothing was published. The story stays out of the log, does not count towards the daily limit, and the next one is tried. The run still ends as failed. A problem that would hit every story stops the run at once: the key, permissions, rate limits, a closed account or no usable answer. `scripts/lib/instagram-api.mjs` tells them apart by Meta’s error codes. So does an error while publishing, because the post may be out. A picture that is not ready after five minutes is skipped once, and the second one stops the run.
 - **The key** is given to one step of one workflow, which only a push to `main`, the timer or a person with write access can start. It is sent in a header, never in an address, and is taken out of error messages.
 
 | Login type at Meta | Verdict |

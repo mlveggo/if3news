@@ -27,6 +27,8 @@ To drop a story, delete its file in the pull request before you merge, and close
 
 The task can only open websites on a list. When you add a site to `data/sources.json`, also add its address under **Allowed domains** in the task’s cloud environment. If a site is missing there, the task does not write the story, and says which address it needs.
 
+Podcast episodes have [rules of their own](docs/podcast-stories.md), which the task reads from `main`. Changing that file changes what the task does. For a podcast, the address to allow is the one of its feed.
+
 **One story right away, without waiting for the morning**
 
 1. Open the issue. Check the source and edit the fields. Collected items need a summary in your own words.
@@ -86,10 +88,13 @@ The issue says how many lines, links or articles are new and where to look. It r
 
 Off until you turn it on. When it is on, each new story is posted as a yellow text card after the site is published, with the headline, summary, source and address from the story. **Merging a story then also means posting it.**
 
+- Nothing is posted before your start date, not even stories marked `instagram: true`.
 - At most three a day. The rest follow the next day, around noon.
 - Only stories merged on or after your start date, with news from the last 60 days. A story that has waited a week is dropped.
 - To post an older story too, add `instagram: true` to it. These are posted when there is room after the new ones, latest news first, however old they are.
 - To keep a story off Instagram, add `instagram: false` to it before you merge.
+- A story whose file you rename counts as an older one. It is posted only if it has `instagram: true`, and not if it was posted under its old name.
+- If Instagram refuses a story’s picture or text, the other stories are still posted. The run is marked as failed, so GitHub emails you, and says which story it was. Each run tries it again until you change the story or add `instagram: false` to it.
 - Athletes, federations, shows and IF3 are tagged when the story is about them, see [below](#who-is-tagged). They get a notification.
 - Correcting a story on the site does not change the post. Edit or delete the post in Instagram.
 - The closed issue **Instagram log** is how the site remembers what it has posted. Do not delete it.
@@ -148,7 +153,7 @@ scripts/            collector, results check, approval, Instagram, site checks
 src/                pages, components, styles
 tests/              automated tests
 .github/            workflows and submission forms
-docs/               architecture and roadmap
+docs/               architecture, roadmap and rules for podcast stories
 ```
 
 ## Settings

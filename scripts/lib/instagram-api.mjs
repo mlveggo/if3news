@@ -6,6 +6,11 @@ export const isOlderKind = (key) => key.startsWith('IG');
 export const address = (key) => `https://graph.${isOlderKind(key) ? 'instagram' : 'facebook'}.com/v27.0`;
 const pause = (seconds) => new Promise((r) => setTimeout(r, seconds * 1000 * Number(process.env.WAIT_SCALE ?? 1)));
 
+/** Instagram turned down one story, because of its picture or text. Any other error would hit the next story too. */
+export class Refused extends Error {}
+/** Error codes for the key and what it may do, for too many calls or posts, and for a closed account. From Meta's lists, December 2026. */
+const hitsEveryStory = (code) => !code || [3, 10, 102, 190, 4, 17, 32, 341, 368, 613, 9, 25].includes(code) || (code >= 200 && code < 300) || (code >= 80000 && code < 80100);
+
 /**
  * Meta's official API for one Instagram account.
  * The key is sent in a header, never in an address, and is taken out of every error message:
@@ -25,11 +30,12 @@ export function instagram(key) {
       throw new Error(`Instagram gave no usable answer (${clean(e.name)}${res ? `, HTTP ${res.status}` : ''})`);
     }
     if (res.ok && !data.error) return data;
-    const { code, error_subcode: sub, message, error_user_msg: more } = data.error ?? {};
-    throw new Error(code === 190
+    const { error_subcode: sub, message, error_user_msg: more } = data.error ?? {}, code = Number(data.error?.code);
+    throw new (hitsEveryStory(code) ? Error : Refused)(code === 190
       ? 'The Instagram key has expired or been withdrawn. Make a new one and save it as the secret INSTAGRAM_TOKEN. The README says how.'
-      : `Instagram said no: ${clean(more || message || `HTTP ${res.status}`)} (code ${Number(code) || '?'}${sub ? `/${Number(sub)}` : ''})`);
+      : `Instagram said no: ${clean(more || message || `HTTP ${res.status}`)} (code ${code || '?'}${sub ? `/${Number(sub)}` : ''})`);
   }
+  let slow = 0;
   const id = (x) => { if (!/^\d+$/.test(x?.id ?? '')) throw new Error('Instagram answered without an id'); return x.id; };
 
   return {
@@ -47,7 +53,7 @@ export function instagram(key) {
     },
     /** Captions of the newest posts. Meta's reference says that these keys may not get them, so expect an empty list. */
     captions: async (account) => ((await call(`/${account}/media?fields=caption&limit=50`)).data ?? []).map((m) => m.caption ?? ''),
-    /** Hands over picture and text. Nothing is public yet. Returns once Instagram has fetched the picture. */
+    /** Hands over picture and text. Nothing is public yet. Returns once Instagram has fetched the picture. Throws Refused if the fault is in this story. */
     async prepare(account, post) {
       const container = id(await call(`/${account}/media`, post));
       // Meta asks for at most one check a minute for five minutes. Pictures are usually ready at once.
@@ -55,9 +61,11 @@ export function instagram(key) {
         await pause(wait);
         const status = await this.status(container);
         if (status === 'FINISHED') return container;
-        if (status !== 'IN_PROGRESS') throw new Error(`Instagram could not use the picture (${clean(status)})`);
+        if (!status) throw new Error('Instagram answered without a status');
+        if (status !== 'IN_PROGRESS') throw new Refused(`Instagram could not use the picture (${clean(status)})`);
       }
-      throw new Error('Instagram was still working on the picture after five minutes');
+      // The second time it is Instagram that is slow, not the picture. The workflow has a time limit, so stop there.
+      throw new (++slow > 1 ? Error : Refused)('Instagram was still working on the picture after five minutes');
     },
     status: async (container) => (await call(`/${container}?fields=status_code`)).status_code,
     publish: async (account, container) => id(await call(`/${account}/media_publish`, { creation_id: container })),
