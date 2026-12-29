@@ -210,7 +210,7 @@ test('older stories an editor has chosen follow after the new ones, latest news 
   assert.deepEqual(w.titles(), ['Story fresh', 'Story y', 'Story z']);
   assert.match(first.out, /Waits for another day.*Story x/);
   assert.ok(!first.out.includes('ancient'));
-  // The log is shortened when it gets long, but it never forgets a chosen story.
+  // The log is shortened when it gets long, but it never forgets a story that could be posted again.
   w.captions = false;
   w.issues[0].body = w.issues[0].body.replaceAll(`- ${day(0)}`, `- ${day(1)}`).replace(/^- /m, () => Array.from({ length: 200 }, (_, i) => `- ${day(1)} [t](u): posted <!-- filler-${i} -->\n`).join('') + '- ');
   const later = { INSTAGRAM_FROM: day(0) }; // so many posts later, the new story is no longer new
@@ -218,7 +218,7 @@ test('older stories an editor has chosen follow after the new ones, latest news 
   await w.go(['--post'], later);
   assert.deepEqual(w.titles(), ['Story fresh', 'Story y', 'Story z', 'Story x']);
   const kept = Object.keys(readLog(w.issues[0].body));
-  assert.ok(['x', 'y', 'z'].every((slug) => kept.includes(slug)) && !kept.includes('fresh') && kept.length === 152, String(kept.length));
+  assert.ok(['x', 'y', 'z', 'fresh'].every((slug) => kept.includes(slug)) && kept.length === 153, String(kept.length));
 });
 
 test('a story already on the account is not posted again, even if the log is lost', async (t) => {
@@ -281,6 +281,80 @@ test('a renamed story is posted if an editor has chosen it, but never again afte
   assert.deepEqual(w.titles(), ['Story shown', 'Story fresh', 'Story old'], 'as an older story, so after the new one');
   assert.match(w.posts[0].caption, /\/news\/old-2\//);
   assert.ok('posted' in readLog(w.issues[0].body), 'the log does not forget the old name');
+});
+
+test('an editor can post one story by hand, at once and however old it is', async (t) => {
+  const w = await world(t);
+  await w.merge(40, { hand: {}, other: {} });
+  await w.merge(1, { a: {}, b: {}, c: {} });
+  const hand = (story, args) => w.go(args, { INSTAGRAM_STORY: story });
+  const dry = await hand('hand', []);
+  assert.equal(dry.code, 0, dry.out);
+  assert.match(dry.out, /\| Story hand/);
+  assert.ok(!/Story [abc]/.test(dry.out));
+  assert.equal(w.posts.length, 0);
+  const first = await hand('https://if3news.com/news/hand/?from=x#top');
+  assert.equal(first.code, 0, first.out);
+  assert.ok('hand' in w.logged, 'written down before it is published');
+  // It counts as one of the day's three, but does not have to wait for a free place itself.
+  await w.go();
+  assert.deepEqual(w.titles(), ['Story hand', 'Story a', 'Story b']);
+  assert.equal((await hand('other')).code, 0);
+  assert.deepEqual(w.titles(), ['Story hand', 'Story a', 'Story b', 'Story other']);
+});
+
+test('a story is posted again only if an editor asks for that, never by mistake or by the queue', async (t) => {
+  const w = await world(t);
+  w.captions = false; // only the log knows
+  await w.merge(1, { hand: {} });
+  await w.go();
+  const hand = (more) => w.go(['--post'], { INSTAGRAM_STORY: 'hand', ...more }), again = { INSTAGRAM_AGAIN: 'true' };
+  const twice = await hand();
+  assert.equal(twice.code, 1);
+  assert.match(twice.out, new RegExp(`::error::"Story hand" cannot be posted, because it is already in the issue "Instagram log", from ${day(0)}\\. .*"Post it again"`));
+  assert.equal(w.posts.length, 1);
+  // A repeat that is never confirmed gets its own line, so the older one stays when a person deletes the new one.
+  w.lost = 'yes';
+  assert.equal((await hand(again)).code, 1);
+  const lines = () => w.issues[0].body.split('\n').filter((l) => l.endsWith('<!-- hand -->'));
+  assert.deepEqual(lines().map((l) => /check by hand/.test(l)), [true, false]);
+  w.issues[0].body = w.issues[0].body.replace(`${lines()[0]}\n`, '');
+  w.lost = undefined;
+  await w.go();
+  assert.equal(w.posts.length, 2, 'the queue leaves it alone');
+  assert.equal((await hand(again)).code, 0);
+  assert.deepEqual(lines().map((l) => /\[posted\]/.test(l)), [true, true]);
+  // Both count towards the three of the day, so there is room for one more.
+  await w.merge(1, { a: {}, b: {} });
+  await w.go();
+  assert.deepEqual(w.titles(), ['Story hand', 'Story hand', 'Story hand', 'Story a']);
+});
+
+test('a story chosen by hand that cannot be posted ends the run as failed, and says why', async (t) => {
+  const w = await world(t);
+  await w.merge(1, { a: {}, shown: {}, draft: { draft: true }, off: { instagram: false }, old: { date: day(90) }, bare: {} });
+  w.pictures.delete('bare');
+  w.posts.push({ id: '1', caption: 'https://a.test/news/shown/' });
+  await Promise.all([
+    ['nothing-here', /no story with the address \/news\/nothing-here\//],
+    ['draft', /it is a draft/],
+    ['off', /instagram: false/],
+    ['old', /more than 60 days old.*Add "instagram: true"/],
+    ['bare', /picture is not on the site/],
+    ['shown', /already on the account.*"Post it again"/],
+    ['a', /is off/, { INSTAGRAM_FROM: '' }],
+    ['a', /starts on/, { INSTAGRAM_FROM: day(-2) }],
+    ['a', /INSTAGRAM_TOKEN is not set/, { INSTAGRAM_TOKEN: '' }],
+    ['', /only works together with a story/, { INSTAGRAM_AGAIN: 'true' }],
+    // Anything that is not a plain address must not fall back to the queue.
+    ...['a b', '$(id)', 'a\n::warning::b', '?a', 'https://if3news.com/news/', '../a'].map((x) => [x, /letters, digits and hyphens/]),
+  ].map(async ([story, why, more]) => {
+    const r = await w.go(['--post'], { INSTAGRAM_STORY: story, ...more });
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, new RegExp(`^::error::.*${why.source}`, 'm'));
+    assert.ok(!/^::warning/m.test(r.out));
+  }));
+  assert.deepEqual([w.posts.length, w.containers.length], [1, 0]);
 });
 
 test('before the start date nothing is posted, and a dry run shows what comes then', async (t) => {
@@ -435,6 +509,12 @@ test('the workflow cannot be started by a pull request, and the key reaches only
   assert.equal(on.workflow_run.workflows[0], parse(await readFile(new URL('../.github/workflows/site.yml', import.meta.url), 'utf8')).name);
   assert.match(jobs.post.if, /workflow_run\.event == 'push'/);
   assert.equal(text.split('secrets.').length, 2);
-  assert.ok(jobs.post.steps.at(-1).env.INSTAGRAM_TOKEN);
+  const last = jobs.post.steps.at(-1);
+  assert.ok(last.env.INSTAGRAM_TOKEN);
+  // Free text goes through the environment, never into a command.
+  assert.equal(last.env.INSTAGRAM_STORY, '${{ inputs.story }}');
+  assert.equal(last.env.INSTAGRAM_AGAIN, '${{ inputs.again }}');
+  assert.ok(jobs.post.steps.every((s) => !/inputs\.(story|again)/.test(s.run ?? '')));
+  assert.deepEqual([on.workflow_dispatch.inputs.post.default, on.workflow_dispatch.inputs.again.default], [false, false]);
   assert.ok(!jobs.post.steps.some((s) => s.with?.ref), 'the code always comes from main');
 });
