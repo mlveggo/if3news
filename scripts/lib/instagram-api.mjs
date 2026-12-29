@@ -1,13 +1,19 @@
-const api = process.env.INSTAGRAM_API_URL ?? 'https://graph.instagram.com/v27.0';
+/**
+ * Meta has two kinds of keys, and each works at its own address. Apps made since late 2026 only get
+ * "Unified Login". Keys from the older "Instagram Login" start with IG and last 60 days.
+ */
+export const isOlderKind = (key) => key.startsWith('IG');
+export const address = (key) => `https://graph.${isOlderKind(key) ? 'instagram' : 'facebook'}.com/v27.0`;
 const pause = (seconds) => new Promise((r) => setTimeout(r, seconds * 1000 * Number(process.env.WAIT_SCALE ?? 1)));
 
 /**
- * Meta's official API for one Instagram account ("Instagram API with Instagram Login").
+ * Meta's official API for one Instagram account.
  * The key is sent in a header, never in an address, and is taken out of every error message:
  * both Node and Meta can repeat a key they do not like.
  */
 export function instagram(key) {
   if (!/^[\x21-\x7e]+$/.test(key)) throw new Error('The secret INSTAGRAM_TOKEN has a space or line break in it, or a character that no key has. Save it again.');
+  const api = process.env.INSTAGRAM_API_URL ?? address(key);
   const clean = (s) => String(s).replaceAll(key, '***').replace(/\w{40,}/g, '***').replace(/\s+/g, ' ');
 
   async function call(path, body) {
@@ -29,11 +35,17 @@ export function instagram(key) {
   return {
     /** The account the key belongs to: { id, username }. */
     async account() {
-      const answer = await call('/me?fields=user_id,username');
-      const me = answer.data?.[0] ?? answer;
-      return { id: id({ id: String(me.user_id ?? '') }), username: String(me.username ?? '?') };
+      if (isOlderKind(key)) {
+        const answer = await call('/me?fields=user_id,username');
+        const me = answer.data?.[0] ?? answer;
+        return { id: id({ id: String(me.user_id ?? '') }), username: String(me.username ?? '?') };
+      }
+      const { data = [] } = await call('/me/assigned_instagram_accounts?fields=id,username');
+      // Never guess which account to post to. The log is public, so it does not name the others.
+      if (data.length !== 1) throw new Error(`The Instagram key must reach exactly one account, but it reaches ${data.length}. Make a new key and choose only the account of this site.`);
+      return { id: id(data[0]), username: String(data[0].username ?? '?') };
     },
-    /** Captions of the newest posts. Meta's reference says this setup may not get them, so expect an empty list. */
+    /** Captions of the newest posts. Meta's reference says that these keys may not get them, so expect an empty list. */
     captions: async (account) => ((await call(`/${account}/media?fields=caption&limit=50`)).data ?? []).map((m) => m.caption ?? ''),
     /** Hands over picture and text. Nothing is public yet. Returns once Instagram has fetched the picture. */
     async prepare(account, post) {

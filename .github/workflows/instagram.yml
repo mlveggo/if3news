@@ -6,7 +6,7 @@ on:
     types: [completed]
     branches: [main]
   schedule:
-    - cron: '41 10 * * *' # daily, for stories over the daily limit and to check the age of the key
+    - cron: '41 10 * * *' # daily, for stories over the daily limit and to check that the key still works
   workflow_dispatch:
     inputs:
       post:

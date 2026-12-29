@@ -8,10 +8,11 @@ import test from 'node:test';
 import { promisify } from 'node:util';
 import { parse } from 'yaml';
 import { altText, byHand, caption, isRecent } from '../src/lib/instagram.ts';
+import { address } from '../scripts/lib/instagram-api.mjs';
 import { readLog } from '../scripts/lib/instagram-log.mjs';
 
 const run = promisify(execFile);
-const KEY = 'IGAAsecret' + 'x1Y2'.repeat(30);
+const KEY = 'EAAsecret' + 'x1Y2'.repeat(30), OLDER_KEY = 'IGAAsecret' + 'x1Y2'.repeat(30);
 const BOT = { login: 'github-actions[bot]' };
 const day = (ago) => new Date(Date.now() - ago * 864e5).toISOString().slice(0, 10);
 const story = (o = {}) => ({ title: 'Testland names its team', summary: 'Ten athletes will travel to the championships.', date: day(3), country: 'Testland', sourceName: 'Test Federation', ...o });
@@ -42,7 +43,7 @@ test('doping cases, old news and stories marked by the editor are left for a per
 
 // A stand-in for Instagram, GitHub and the site, with a real Git history of stories.
 async function world(t) {
-  const w = { issues: [], posts: [], containers: [], calls: [], pictures: new Set(), captions: true, status: 'FINISHED' };
+  const w = { issues: [], posts: [], containers: [], calls: [], pictures: new Set(), captions: true, status: 'FINISHED', key: KEY, accounts: [{ id: '178', username: 'test_account' }] };
   const server = createServer(async (req, res) => {
     let raw = ''; for await (const c of req) raw += c;
     const body = raw ? JSON.parse(raw) : {}, [path, query = ''] = req.url.split('?');
@@ -57,9 +58,10 @@ async function world(t) {
     }
     // Everything else is Instagram.
     w.calls.push(`${req.method} ${req.url}`);
-    if (req.headers.authorization !== `Bearer ${KEY}`) return send({ error: { code: 190, message: `Malformed access token ${req.headers.authorization}` } }, 400);
+    if (req.headers.authorization !== `Bearer ${w.key}`) return send({ error: { code: 190, message: `Malformed access token ${req.headers.authorization}` } }, 400);
     if (w.refuse?.test(path)) return send({ error: { code: 4, error_subcode: 2207051, message: `Restricted ${KEY} and ${KEY.slice(0, 60)}` } }, 400);
-    if (path === '/ig/me') return send({ data: [{ user_id: '178', username: 'test_account' }] });
+    if (path === '/ig/me/assigned_instagram_accounts' && w.key === KEY) return send({ data: w.accounts });
+    if (path === '/ig/me' && w.key === OLDER_KEY) return send({ data: [{ user_id: '178', username: 'test_account' }] });
     if (path === '/ig/178/media' && req.method === 'GET') return send({ data: w.posts.map((p) => ({ id: p.id, ...(w.captions && { caption: p.caption }) })) });
     if (path === '/ig/178/media') { w.containers.push(body); return send({ id: String(w.containers.length) }); }
     if (path === '/ig/178/media_publish') {
@@ -91,11 +93,11 @@ async function world(t) {
   };
   w.git = git; w.dir = dir;
   w.go = async (args = ['--post'], more = {}) => {
-    const env = { ...process.env, NO_PROXY: '*', no_proxy: '*', ARTICLES_DIR: dir, SITE_URL: at, BASE_PATH: '/', WAIT_SCALE: '0', INSTAGRAM_API_URL: `${at}/ig`, INSTAGRAM_FROM: day(5), INSTAGRAM_TOKEN: KEY, GITHUB_ACTIONS: 'true', GITHUB_API_URL: at, GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 't', GITHUB_STEP_SUMMARY: '', ...more };
+    const env = { ...process.env, NO_PROXY: '*', no_proxy: '*', ARTICLES_DIR: dir, SITE_URL: at, BASE_PATH: '/', WAIT_SCALE: '0', INSTAGRAM_API_URL: `${at}/ig`, INSTAGRAM_FROM: day(5), INSTAGRAM_TOKEN: w.key, GITHUB_ACTIONS: 'true', GITHUB_API_URL: at, GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 't', GITHUB_STEP_SUMMARY: '', ...more };
     const r = await run('node', ['scripts/instagram.mjs', ...args], { env }).catch((e) => e);
     const out = r.stdout + r.stderr;
-    assert.ok(!out.includes(KEY.slice(0, 41)), 'the key is in the output');
-    assert.ok(!JSON.stringify(w.issues).includes(KEY.slice(0, 41)), 'the key is in an issue');
+    assert.ok(!out.includes(w.key.slice(0, 41)), 'the key is in the output');
+    assert.ok(!JSON.stringify(w.issues).includes(w.key.slice(0, 41)), 'the key is in an issue');
     return { out, code: r.code ?? 0 };
   };
   w.titles = () => w.posts.map((p) => p.caption.split('\n')[0]).reverse();
@@ -119,7 +121,7 @@ test('posts new stories once, oldest first, three a day', async (t) => {
   assert.ok('c' in w.logged, 'written down before it is published');
   assert.equal(w.issues[0].state, 'closed');
   assert.match(w.issues[0].body, /\[posted\]\(https:\/\/www\.instagram\.com\/p\/900\/\) <!-- a -->/);
-  assert.ok(!w.calls.some((c) => /token|IGAA/.test(c)), 'the key is never part of an address');
+  assert.ok(!w.calls.some((c) => /token|secret/.test(c)), 'the key is never part of an address');
 
   await w.go();
   assert.equal(w.posts.length, 3, 'the limit counts what was posted earlier the same day');
@@ -203,8 +205,27 @@ test('the key stays secret when something goes wrong', async (t) => {
   assert.deepEqual(readLog(w.issues[0].body), {}, 'nothing was published, so the story can be tried again');
 });
 
-test('one reminder in good time before the key expires, counted again once it is closed', async (t) => {
+test('each kind of key goes to its own address at Meta', () => {
+  assert.equal(address(KEY), 'https://graph.facebook.com/v27.0');
+  assert.equal(address(OLDER_KEY), 'https://graph.instagram.com/v27.0');
+});
+
+test('a key that reaches no account, or several, posts nothing', async (t) => {
   const w = await world(t);
+  await w.merge(1, { a: {} });
+  for (const accounts of [[], [...w.accounts, { id: '179', username: 'private_account' }]]) {
+    w.accounts = accounts;
+    const r = await w.go();
+    assert.equal(r.code, 1);
+    assert.match(r.out, new RegExp(`exactly one account, but it reaches ${accounts.length}`));
+    assert.ok(!r.out.includes('private_account'));
+  }
+  assert.equal(w.containers.length, 0);
+});
+
+test('a key that lasts 60 days gets one reminder in good time, counted again once it is closed', async (t) => {
+  const w = await world(t);
+  w.key = OLDER_KEY;
   await w.merge(1, { a: {} });
   await w.go();
   const reminders = () => w.issues.filter((i) => i.title === 'Renew the Instagram key');
@@ -219,6 +240,11 @@ test('one reminder in good time before the key expires, counted again once it is
   reminders()[0].closed_at = `${day(46)}T00:00:00Z`;
   await w.go();
   assert.equal(reminders().length, 2);
+  // The newer keys do not run out, so there is nothing to remind about.
+  w.key = KEY;
+  w.issues.length = 1;
+  await w.go();
+  assert.equal(reminders().length, 0);
 });
 
 test('the workflow cannot be started by a pull request, and the key reaches only the script', async () => {

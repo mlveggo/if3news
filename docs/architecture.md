@@ -72,26 +72,21 @@ A scheduled Claude task in Anthropic’s cloud turns open news issues into one p
 
 ## Posts on Instagram
 
-`scripts/instagram.mjs` runs after each publish of `main` and once a day. It uses Meta’s official API, version 27, checked against Meta’s documentation on 28 December 2026.
+`scripts/instagram.mjs` runs after each publish of `main` and once a day. It uses Meta’s official API, version 27, checked against Meta’s documentation on 29 December 2026.
 
 - **Pictures.** `src/pages/instagram/[slug].jpg.ts` draws a 1080 x 1350 JPEG for stories from the last 60 days, in the style of the share pictures. We have no rights to the federations’ photos. Instagram fetches the picture from the site, so a story waits until its picture is public.
 - **New or old.** The day a story was merged decides, read from the Git history, because the news itself can be weeks older. A renamed story is not new.
-- **Never twice.** A closed issue holds the log. A story is written there *before* it is published, so if anything breaks in between it is left for a person. The account’s own captions are a second check only: Meta’s reference says that this type of login does not get them.
+- **Never twice.** A closed issue holds the log. A story is written there *before* it is published, so if anything breaks in between it is left for a person. The account’s own captions are a second check only: Meta’s reference says that only Facebook Login gets them.
 - **Doping.** Found by words in the story, so it errs on the side of not posting.
 - **The key** is given to one step of one workflow, which only a push to `main`, the timer or a person with write access can start. It is sent in a header, never in an address, and is taken out of error messages.
 
 | Login type at Meta | Verdict |
 | --- | --- |
-| Instagram Login | Chosen. Needs no Facebook Page, business portfolio or App Review for your own account |
-| Unified Login | What Meta recommends for new apps, and the only one that gets new features. Needs a business portfolio and a login page of our own. Move here if Meta closes the other |
-| Facebook Login | Needs a Facebook Page |
+| Unified Login | Chosen, because new apps get nothing else. Needs a business portfolio, but no Facebook Page, and no App Review for your own account. The key is made on Meta’s own page, so we need no login page. By default it never expires |
+| Instagram Login | Works too, for older apps. The key starts with `IG` and lasts 60 days, so an issue reminds you after 45 |
+| Facebook Login | Not supported. Needs a Facebook Page |
 
-The key lasts 60 days, and there are two ways to keep it alive:
-
-| Way | For | Against |
-| --- | --- | --- |
-| Reminder issue after 45 days (chosen) | No more keys. If it is missed, only the posts stop, and a new key is made in the same way | About five minutes of work, seven times a year |
-| Renew it by itself | No work for up to a year | GitHub’s own key cannot save secrets, so it needs a personal one that can overwrite every secret here, and that one also has to be renewed |
+The script tells the two kinds of keys apart by how they start. That Meta’s page gives new apps a key of the first kind is what the documentation says, but it has not been tried.
 
 ## Safety
 

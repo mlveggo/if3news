@@ -91,22 +91,21 @@ Off until you turn it on. When it is on, each new story is posted as a yellow te
 **Set it up**
 
 1. Make an Instagram account, and set it to a professional account (creator or business). The profile must say that it is independent and not run by IF3.
-2. [Register as a Meta developer](https://developers.facebook.com/docs/development/register) and [create an app](https://developers.facebook.com/apps/creation/) with the use case **Manage messaging & content on Instagram**. No business portfolio is needed. The app’s name must not contain “Instagram” or “Facebook”.
-3. In the app, open the use case and choose **API setup with Instagram login**. The permissions `instagram_business_basic` and `instagram_business_content_publish` must be added.
-4. Under **Generate access tokens**, add the account and select **Generate token**. The app does not need Meta’s App Review, because it only posts to your own account.
+2. [Register as a Meta developer](https://developers.facebook.com/docs/development/register) and [create an app](https://developers.facebook.com/apps/creation/) with the use case **Manage messaging & content on Instagram**. Connect it to a business portfolio, which Meta requires. The app’s name must not contain “Instagram” or “Facebook”.
+3. In the app, open **Use cases > Manage messaging & content on Instagram > Customize > API setup with Unified login**. Under **Configure your app**, select **Create new configuration**. With **Edit permissions**, keep only `instagram_basic`, `instagram_content_publish` and `instagram_manage_messages`. The site never uses the last one, but Meta requires it. Check that the key never expires, and select **Use this configuration**.
+4. Under **Generate access tokens**, select **Add account** and add only the site’s account. Accept the invitation on Instagram’s website, under **Settings > Website permissions > Apps and websites > Tester Invites**. Then select **Generate token**. It is shown only once. The app does not need Meta’s App Review, because it only posts to your own account.
 5. Here on GitHub, under **Settings > Secrets and variables > Actions > Secrets**, save it as `INSTAGRAM_TOKEN`. Anyone with this key can post as you, so paste it nowhere else.
 6. Run **Actions > Post to Instagram > Run workflow** with the box left empty. This is a dry run. It shows the pictures and texts, and the log says whether the key works.
 7. To turn it on, add the variable `INSTAGRAM_FROM` with a start date, for example `2027-01-15`. Delete the variable to turn it off.
 
 ### Renew the Instagram key
 
-The key lasts 60 days. After about 45 days an issue called **Renew the Instagram key** reminds you.
+A key from **Unified login** normally never expires. If it stops working, the run fails and GitHub sends an email. Then make a new one:
 
 1. Open [your apps at Meta](https://developers.facebook.com/apps/), go to the same page as in step 4 above and select **Generate token** again.
 2. Save it over the old `INSTAGRAM_TOKEN` on GitHub.
-3. Close the issue. That starts the count again.
 
-If the key runs out, the run fails and GitHub sends an email. Make a new key in the same way.
+Older apps at Meta have **API setup with Instagram login** instead. Their keys work too, but last 60 days. After about 45 days an issue called **Renew the Instagram key** reminds you. Close it when you have saved the new key, which starts the count again.
 
 ## Work on the code
 

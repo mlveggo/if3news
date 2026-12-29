@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { altText, byHand, caption } from '../src/lib/instagram.ts';
-import { instagram } from './lib/instagram-api.mjs';
+import { instagram, isOlderKind } from './lib/instagram-api.mjs';
 import { openLog } from './lib/instagram-log.mjs';
 
 const PER_DAY = 3;
@@ -70,7 +70,8 @@ async function main() {
   const log = GITHUB_TOKEN ? await openLog() : undefined;
   if (post) {
     await log.start();
-    if (await log.remind(now)) console.log('::warning::The Instagram key is getting old. An issue says how to renew it.');
+    // The newer keys normally never expire. If one does, the daily run fails and says so.
+    if (isOlderKind(secret.trim()) && await log.remind(now)) console.log('::warning::The Instagram key is getting old. An issue says how to renew it.');
   } else if (!log) console.log('Without GITHUB_TOKEN the log is not read, so stories that are already posted can show up.');
 
   // Check the key even when there is nothing to post, so a problem shows up early.

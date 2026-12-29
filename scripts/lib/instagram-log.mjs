@@ -35,7 +35,7 @@ export async function openLog() {
       log.body = intro;
       await gh(`/issues/${log.number}`, { method: 'PATCH', body: JSON.stringify({ state: 'closed' }) });
     },
-    /** Opens an issue in good time before the key expires. Closing that issue means "I have saved a new key". */
+    /** Opens an issue in good time before a key that lasts 60 days expires. Closing that issue means "I have saved a new key". */
     async remind(now) {
       const earlier = mine.filter((i) => i.body?.startsWith(KEY));
       if (earlier.some((i) => i.state === 'open')) return;
