@@ -108,7 +108,7 @@ Off until you turn it on. When it is on, each new story is posted as a yellow te
 
 Tags are added by themselves. Federations are found through the Instagram address in `data/federations.json`, and everyone else through `data/instagram.json`. A name that is in neither is left untagged.
 
-To add someone, write `name` as in our stories, `handle` without @, `proof` and `checkedOn`. For athletes, also write in `person` what they are known for. `proof` is a page that shows it is the right account, such as the federation’s or the athlete’s own. An Instagram profile with the same name is not enough. Never add anyone under 18.
+To add someone, write `name` as in our stories, `handle` without @, `proof` and `checkedOn`. For athletes, also write in `person` what they are known for. `proof` is a page that shows it is the right account, such as the federation’s or the athlete’s own. An Instagram profile with the same name is not enough, but one that links to the show itself is. Never add anyone under 18.
 
 No athlete is tagged in stories about doping, bans, injuries or deaths. Check the tags in a dry run if you are unsure.
 
