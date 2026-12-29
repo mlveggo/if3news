@@ -51,7 +51,8 @@ media:
 ```
 
 - `date`: the day in `<pubDate>`, counted in UTC. It is the same as **Publication date** in the issue.
-- `region` and `country`: as in the issue. Leave out `country` if the issue has none.
+- `region`: the region in the issue, in lowercase and with a hyphen for a space. `North America` becomes `north-america`.
+- `country`: as in the issue. Leave it out if the issue has none.
 - `organization` and `sourceName`: the show’s `name` in `data/sources.json`, spelled exactly the same.
 - `sourceUrl`: the episode’s address from the issue.
 - `language`: the show’s `language` under `shows` in `data/media.json`. If the show is not there, use the first two letters of `<language>` in the feed. The show notes must be in that language too. Do not trust the feed alone: the one for Reps och rynkor says `en`, but the show is in Swedish.
