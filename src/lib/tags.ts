@@ -67,12 +67,15 @@ const ORDINARY = whole([
   String.raw`dead[- ](?:ball|bug|hang|heat|level|lift|stop|weight)s?|death by (?:burpee|clean|deadlift|pull-?up|snatch|squat|thruster)s?`,
   String.raw`(?:(?:decided|settled|won) (?:by|in|on)|(?:go|goes|went) (?:in)?to) (?:a )?sudden[- ]death(?! of)|sudden[- ]death (?:final|format|play-?off|round|tie-?break|workout)s?`,
   // Events are sanctioned when they are approved.
-  String.raw`[\p{L}\p{N}]+-sanctioned|sanction(?:s|ed)? (?:(?:functional|fitness|international|junior|local|masters|national|official|regional|team) ){0,3}${EVENT}|${EVENT} (?:is |are )?sanctioned by`,
+  String.raw`sanction(?:s|ed)? (?:(?:functional|fitness|international|junior|local|masters|national|official|regional|team) ){0,3}${EVENT}|${EVENT} (?:is |are )?sanctioned by`,
   String.raw`assault (?:air ?|pro ?)?(?:bike|fitness|rower|runner|treadmill)s?|suspension (?:straps?|train(?:er|ers|ing))|police (?:championship|force|game|officer|team)s?`,
   'by accident|stole the show|torn between',
 ].join('|'), 'giu');
 
-const isSensitive = (text: string) => [SENSITIVE, LATE].some((words) => words.test(text.replace(/\s+/g, ' ').replace(ORDINARY, ' ')));
+/** Markdown as a reader sees it, so that "passed **away**" is found too. */
+const unmarked = (text: string) => text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/<[^>]+>|[*_~`\\]/g, '');
+// The text as written is searched as well, because a link's address can say what the story is about.
+const isSensitive = (text: string) => [text, unmarked(text)].some((t) => { const rest = t.replace(/\s+/g, ' ').replace(ORDINARY, ' '); return SENSITIVE.test(rest) || LATE.test(rest); });
 const handleOf = (f: Federation) => f.social?.map((s) => s.url.match(/^https:\/\/(?:www\.)?instagram\.com\/([\w.]{1,30})\/?$/)?.[1]).find(Boolean);
 
 /** Athletes first, unless the story is sensitive or an editor has turned them off. Then whoever published it, the federations it is about, and IF3. */

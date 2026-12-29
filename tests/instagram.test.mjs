@@ -49,11 +49,11 @@ test('tags: athletes, the show, the federations and IF3, depending on the story'
 const tagsIn = (body, o = {}) => accountsFor(story({ federation: 'testland', title: 'News', summary: 'Something happened.', body, ...o }), federations, known);
 test('tags: no athlete is tagged in a story about a death, illness, injury, doping, sanction, abuse or crime', () => {
   for (const bad of [
-    'died in hospital', 'has passed away', 'passed\naway on Monday', 'was found dead last Friday', 'was killed in a car crash', 'is mourned by the federation', 'lost his life',
+    'died in hospital', 'has passed away', 'has passed **away** on Monday', 'has [passed](https://example.org/x) away', 'tested _positive_', 'passed\naway on Monday', 'was found dead last Friday', 'was killed in a car crash', 'is mourned by the federation', 'lost his life',
     'fell ill', 'has cancer', 'had a heart attack', 'suffered a mild stroke', 'collapsed after the final', 'was taken to a local hospital', 'had surgery',
     'was injured', 'is back after a reinjury', 'tore his left biceps', 'has a torn ACL', 'broke her wrist', 'has a broken collarbone', 'was badly hurt',
     'tested positive in a doping control', 'tested positive', 'returned a positive sample', 'failed a drug test', 'used a prohibited substance', 'joins an antidoping panel',
-    'was suspended', 'got a four-year ban', 'was sanctioned', 'was sanctioned by IF3', 'won the championship and was sanctioned', 'was disqualified', 'was DQ’d', 'was stripped of the title', 'was expelled', 'was fined', 'cheated',
+    'was suspended', 'got a four-year ban', 'was sanctioned', 'was sanctioned by IF3', 'was IF3-sanctioned', 'was doping-sanctioned', 'won the championship and was sanctioned', 'was disqualified', 'was DQ’d', 'was stripped of the title', 'was expelled', 'was fined', 'cheated',
     'was abused by a coach', 'reported harassment', 'was sexually assaulted', 'was accused of bullying',
     'was arrested', 'was charged with fraud', 'was convicted', 'went to the police', 'is in prison', 'is under investigation',
   ]) assert.deepEqual(tagsIn(`Al Berg ${bad}.`), ['testland.f3'], bad);
@@ -63,7 +63,7 @@ test('tags: no athlete is tagged in a story about a death, illness, injury, dopi
 });
 test('tags: an ordinary story keeps its athletes when such a word means something else', () => {
   for (const fine of [
-    'won in a dead heat', 'did 100 kg deadlifts and a dead hang', 'won by sudden death', 'won the sudden-death final', 'did death by burpees', 'met the deadline',
+    'won in a dead heat', 'won in a **dead heat**', 'did 100 kg deadlifts and a dead hang', 'won by sudden death', 'won the sudden-death final', 'did death by burpees', 'met the deadline',
     'won an IF3-sanctioned event', 'won a sanctioned national championship', 'won a competition sanctioned by IF3', 'sits on the board for Event Operations & Sanctioning',
     'won the Assault Bike test', 'used a suspension trainer', 'works as a police officer', 'found the sport by accident', 'stole the show',
     'won the Skill test with unbroken double unders', 'broke her own world record', 'got 10 penalty points', 'raised her stroke rate', 'had the audience in suspense', 'is in charge of the team', 'grew accustomed to it', 'beat Tore Néill and Sue Diesen', 'joined the late entries',
