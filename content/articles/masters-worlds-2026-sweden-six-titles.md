@@ -5,7 +5,7 @@ date: 2026-10-25
 category: world-championships
 origin: independent
 region: global
-organization: "IF3 Global News"
+organization: "IF3 News"
 sourceName: "IF3 final results, Aruba 2026"
 sourceUrl: "https://if3.thesport.fit/worlds/2026-if3-masters-worlds"
 instagram: true

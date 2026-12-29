@@ -9,7 +9,7 @@ import { PAGE_SIZE } from '../../lib/site';
 export const getStaticPaths = (async ({ paginate }) => paginate(await getArticles(), { pageSize: PAGE_SIZE })) satisfies GetStaticPaths;
 const { page } = Astro.props;
 ---
-<Base title={page.currentPage > 1 ? `Latest news, page ${page.currentPage}` : 'Latest news'} description="All stories from IF3 Global News, newest first.">
+<Base title={page.currentPage > 1 ? `Latest news, page ${page.currentPage}` : 'Latest news'} description="All stories from IF3 News, newest first.">
   <div class="wrap"><div class="page-head"><h1>Latest news</h1></div>
     <div style="padding-bottom:3rem">{page.data.length ? <div class="stories">{page.data.map((a) => <Story article={a} as="h2" />)}</div> : <Empty text="No stories yet." />}
       <LoadMore next={page.url.next} />

@@ -35,7 +35,7 @@ const here = (p: string) => (Astro.url.pathname.replace(/\/?$/, '/') === u(p) ? 
     <link rel="icon" type="image/svg+xml" href={u('/favicon.svg')} />
     <link rel="apple-touch-icon" href={u('/icons/apple-touch-icon.png')} />
     <link rel="manifest" href={u('/manifest.webmanifest')} />
-    <meta name="apple-mobile-web-app-title" content={SITE.shortName} />
+    <meta name="apple-mobile-web-app-title" content={SITE.name} />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href={u('/rss.xml')} />
     <link rel="sitemap" href={u('/sitemap-index.xml')} />
     <meta property="og:site_name" content={SITE.name} />
@@ -58,7 +58,7 @@ const here = (p: string) => (Astro.url.pathname.replace(/\/?$/, '/') === u(p) ? 
     <div class="strip"><p class="wrap">Independent news. Not run or endorsed by IF3.</p></div>
     <header class="mast">
       <div class="wrap mast-top">
-        <a class="brand" href={u('/')}><Mark /><b>IF3 Global News</b></a>
+        <a class="brand" href={u('/')}><Mark /><b>{SITE.name}</b></a>
         <div class="mast-actions"><a class="text" href={u('/submit/')}>Submit news</a><a href={u('/search/')} aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="10" cy="10" r="6.5" /><path d="m15 15 6.5 6.5" /></svg></a></div>
       </div>
     </header>
@@ -67,7 +67,7 @@ const here = (p: string) => (Astro.url.pathname.replace(/\/?$/, '/') === u(p) ? 
     <footer class="foot dark">
       <div class="wrap">
         <div>
-          <a class="brand" href={u('/')}><Mark /><b>IF3 Global News</b></a>
+          <a class="brand" href={u('/')}><Mark /><b>{SITE.name}</b></a>
           <p>An independent news project. It is not run, endorsed or approved by the International Functional Fitness Federation (IF3) or any national federation.</p>
         </div>
         <ul class="plain"><li><a href={u('/news/')}>All news</a></li>{CATEGORIES.map((c) => <li><a href={u(`/category/${c.id}/`)}>{c.name}</a></li>)}</ul>

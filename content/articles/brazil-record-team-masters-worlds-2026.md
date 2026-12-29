@@ -6,7 +6,7 @@ category: world-championships
 origin: independent
 region: south-america
 country: "Brazil"
-organization: "IF3 Global News"
+organization: "IF3 News"
 federation: brazil
 sourceName: "IF3 final results, Aruba 2026"
 sourceUrl: "https://if3.thesport.fit/worlds/2026-if3-masters-worlds"

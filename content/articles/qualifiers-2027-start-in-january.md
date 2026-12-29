@@ -5,7 +5,7 @@ date: 2026-12-27
 category: national-championships
 origin: independent
 region: europe
-organization: "IF3 Global News"
+organization: "IF3 News"
 sourceName: "Swiss Functional Fitness, Swe3F and NOR3F"
 sourceUrl: "https://www.swissfunctionalfitness.ch/events"
 instagram: true

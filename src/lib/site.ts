@@ -1,7 +1,5 @@
 export const SITE = {
-  name: 'IF3 Global News',
-  /** Shown under the icon on a phone's home screen, where long names are cut off. */
-  shortName: 'IF3 News',
+  name: 'IF3 News',
   tagline: 'One place for the global functional fitness community.',
   description:
     'Independent news on international functional fitness: championships, national federations, results, athletes and where to watch.',
@@ -43,12 +41,12 @@ export const categoryName = (id: string) => CATEGORIES.find((c) => c.id === id)?
 
 /** Who is speaking. Shown on every article so readers never mistake one for another. */
 export const ORIGINS = {
-  'official-if3': { name: 'Official IF3 announcement', note: 'This reports an announcement made by IF3. IF3 Global News is independent and is not run by IF3.' },
+  'official-if3': { name: 'Official IF3 announcement', note: 'This reports an announcement made by IF3. IF3 News is independent and is not run by IF3.' },
   federation: { name: 'National federation announcement', note: 'This reports an announcement made by a national federation.' },
   organizer: { name: 'Organizer announcement', note: 'This reports an announcement made by a competition organizer.' },
   independent: { name: 'Independent journalism', note: 'This is our own reporting. It is not an official announcement from any federation.' },
   aggregated: { name: 'News summary', note: 'This is our short summary of someone else’s reporting. Read the original for the full story.' },
-  notice: { name: 'From the editors', note: 'This is a note about IF3 Global News itself.' },
+  notice: { name: 'From the editors', note: 'This is a note about IF3 News itself.' },
 } as const;
 export type Origin = keyof typeof ORIGINS;
 

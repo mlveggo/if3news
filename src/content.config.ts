@@ -34,7 +34,7 @@ const articles = defineCollection({
       federation: reference('federations').optional(),
       sourceName: z.string().min(1),
       sourceUrl: httpUrl.optional(),
-      author: z.string().default('IF3 Global News'),
+      author: z.string().default('IF3 News'),
       image: z.object({ src: z.string().startsWith('/images/'), alt: z.string().min(5), credit: z.string().min(2), permission: z.string().min(5) }).optional(),
       youtube: z.string().regex(/^[\w-]{11}$/).optional(),
       /** For a story about a podcast episode or a video. sourceName is the show, and sourceUrl is where to play it. */

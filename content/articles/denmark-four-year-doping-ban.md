@@ -7,7 +7,7 @@ category: national-federations
 origin: independent
 region: europe
 country: "Denmark"
-organization: "IF3 Global News"
+organization: "IF3 News"
 sourceName: "DIF’s doping tribunal, case 17/2024 (in Danish)"
 sourceUrl: "https://www.dif.dk/media/vyxbkobh/dopingnaevnet-kendelse-17-2024-kopi.pdf"
 ---

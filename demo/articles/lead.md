@@ -5,8 +5,8 @@ date: 2026-12-26
 category: "world-championships"
 origin: "independent"
 region: "asia"
-organization: "IF3 Global News"
-sourceName: "IF3 Global News"
+organization: "IF3 News"
+sourceName: "IF3 News"
 country: "Soravan"
 lead: true
 youtube: "AAAAAAAAAAA"

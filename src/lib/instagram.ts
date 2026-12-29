@@ -16,11 +16,11 @@ export const label = (s: Pick<Story, 'country' | 'date'>) => `${s.country ?? 'In
 const quiet = (s: string) => s.replace(/@(?=\w)/g, '');
 
 export const caption = (s: Story, url: string, accounts: string[] = [], hashtags: string[] = []) =>
-  [quiet(`${s.title}\n\n${s.summary}\n\n${s.media ? `${describe(s.media)}\n` : ''}Source: ${s.sourceName}\nFull story: ${url}\n\nIF3 Global News is independent and not run by IF3.`), accounts.map((a) => `@${a}`).join(' '), hashtags.map((h) => `#${h}`).join(' ')].filter(Boolean).join('\n\n');
+  [quiet(`${s.title}\n\n${s.summary}\n\n${s.media ? `${describe(s.media)}\n` : ''}Source: ${s.sourceName}\nFull story: ${url}\n\nIF3 News is independent and not run by IF3.`), accounts.map((a) => `@${a}`).join(' '), hashtags.map((h) => `#${h}`).join(' ')].filter(Boolean).join('\n\n');
 
 /** Everything the picture says, for people who cannot see it. Instagram takes at most 1000 characters. */
 export const altText = (s: Story) =>
-  quiet(`Yellow card with text. ${label(s)}. ${s.media ? `${describe(s.media)}, from ${s.sourceName}. ` : ''}${s.title}${/[.?!…]$/.test(s.title) ? '' : '.'} ${s.summary} IF3 Global News. Independent. Not run by IF3.`).slice(0, 1000);
+  quiet(`Yellow card with text. ${label(s)}. ${s.media ? `${describe(s.media)}, from ${s.sourceName}. ` : ''}${s.title}${/[.?!…]$/.test(s.title) ? '' : '.'} ${s.summary} IF3 News. Independent. Not run by IF3.`).slice(0, 1000);
 
 /** Why a story is not posted and gets no picture, if that is so. */
 export function whyNot(s: Story) {

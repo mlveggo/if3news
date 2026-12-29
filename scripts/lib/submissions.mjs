@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { stringify } from 'yaml';
 
 export const CATEGORIES = { 'IF3 International': 'if3-international', 'National Federations': 'national-federations', 'World Championships': 'world-championships', 'European Championships': 'european-championships', 'National Championships': 'national-championships', 'Media & Streaming': 'media-streaming', 'Interviews & Features': 'interviews-features' };
-export const ORIGINS = { IF3: 'official-if3', 'National federation': 'federation', 'Competition organizer': 'organizer', 'Independent media': 'aggregated', 'IF3 Global News': 'independent' };
+export const ORIGINS = { IF3: 'official-if3', 'National federation': 'federation', 'Competition organizer': 'organizer', 'Independent media': 'aggregated', 'IF3 News': 'independent' };
 export const REGIONS = { Global: 'global', Europe: 'europe', Africa: 'africa', Asia: 'asia', 'North America': 'north-america', 'South America': 'south-america', Oceania: 'oceania' };
 
 /** Text left in collected items until an editor writes the story. Approval fails while it is there. */

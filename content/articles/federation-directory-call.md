@@ -5,8 +5,8 @@ date: 2026-12-27
 category: national-federations
 origin: notice
 region: global
-organization: IF3 Global News
-sourceName: IF3 Global News
+organization: IF3 News
+sourceName: IF3 News
 ---
 
 Our directory now covers 74 national federations. Each has its own page with links, competitions and championship results where we have them, and a source for its IF3 membership.
