@@ -10,6 +10,7 @@ organization: "HUNF3"
 federation: hungary
 sourceName: "HUNF3"
 sourceUrl: "https://hunf3.com/masters-vilagbajnoksag-2026-aruba-magyar-eredmenyek/"
+instagram: true
 ---
 
 Krisztián Tölgyesi won silver in the men’s 50–54 class at the Masters World Championships in Aruba. He scored 532 points, won the Skill test and was second in both Endurance and Mixed Modal, the Hungarian federation reports.

@@ -10,6 +10,7 @@ organization: "Nederlandse Fitnessbond"
 federation: netherlands
 sourceName: "Nederlandse Fitnessbond"
 sourceUrl: "https://fitnessbond.nl/nieuws/huldiging-kampioenen/"
+instagram: true
 ---
 
 The Dutch national champions in functional fitness and fitness racing will collect their honours at a gala. The Nederlandse Fitnessbond has teamed up with the Dutch Fitness Awards, held at the Tobacco Theater in Amsterdam on Saturday 23 January 2027.

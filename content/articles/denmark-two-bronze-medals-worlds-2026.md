@@ -10,6 +10,7 @@ organization: "GymDanmark"
 federation: denmark
 sourceName: "GymDanmark"
 sourceUrl: "https://gymdanmark.dk/2026/12/14/to-danske-bronzemedaljer-ved-vm-i-funktionel-fitness/"
+instagram: true
 ---
 
 Denmark came home from the World Championships in Glasgow with two bronze medals, GymDanmark reports.

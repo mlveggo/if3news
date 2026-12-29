@@ -35,6 +35,7 @@ test('only old news and stories marked by the editor are held back', () => {
   assert.equal(whyNot(story({ title: 'Four-year doping ban after pairs competition' })), undefined);
   assert.match(whyNot(story({ instagram: false })), /instagram: false/);
   assert.match(whyNot(story({ date: day(61) })), /60 days/);
+  assert.equal(whyNot(story({ date: day(300), instagram: true })), undefined);
   assert.ok(isRecent(day(59)) && !isRecent(day(61)));
 });
 
@@ -130,6 +131,26 @@ test('posts new stories once, oldest first, three a day', async (t) => {
   assert.deepEqual(w.titles(), ['Story a', 'Story b', 'Story c', 'Story d']);
 });
 
+test('older stories an editor has chosen follow after the new ones, latest news first, and only once', async (t) => {
+  const w = await world(t);
+  await w.merge(20, { x: { instagram: true, date: day(90) }, y: { instagram: true, date: day(25) }, z: { instagram: true, date: day(40) }, ancient: {} });
+  await w.merge(1, { fresh: {} });
+  const first = await w.go();
+  assert.equal(first.code, 0, first.out);
+  assert.deepEqual(w.titles(), ['Story fresh', 'Story y', 'Story z']);
+  assert.match(first.out, /Waits for another day.*Story x/);
+  assert.ok(!first.out.includes('ancient'));
+  // The log is shortened when it gets long, but it never forgets a chosen story.
+  w.captions = false;
+  w.issues[0].body = w.issues[0].body.replaceAll(`- ${day(0)}`, `- ${day(1)}`).replace(/^- /m, () => Array.from({ length: 200 }, (_, i) => `- ${day(1)} [t](u): posted <!-- filler-${i} -->\n`).join('') + '- ');
+  const later = { INSTAGRAM_FROM: day(0) }; // so many posts later, the new story is no longer new
+  await w.go(['--post'], later);
+  await w.go(['--post'], later);
+  assert.deepEqual(w.titles(), ['Story fresh', 'Story y', 'Story z', 'Story x']);
+  const kept = Object.keys(readLog(w.issues[0].body));
+  assert.ok(['x', 'y', 'z'].every((slug) => kept.includes(slug)) && !kept.includes('fresh') && kept.length === 152, String(kept.length));
+});
+
 test('a story already on the account is not posted again, even if the log is lost', async (t) => {
   const w = await world(t);
   await w.merge(1, { a: {} });
@@ -178,7 +199,11 @@ test('a dry run and a switched-off workflow post nothing and change nothing', as
   assert.match(dry.out, /The key works, for the account test_account/);
   assert.match(dry.out, /Picture: http.*\/instagram\/a\.jpg/);
   assert.match(dry.out, /\| Story a/);
-  assert.match((await w.go([], { INSTAGRAM_FROM: '', INSTAGRAM_TOKEN: '', GITHUB_TOKEN: '' })).out, /\| Story a/);
+  // Without a start date it shows what turning it on today would do, so only the older stories that are chosen.
+  await w.merge(3, { chosen: { instagram: true } });
+  const off = (await w.go([], { INSTAGRAM_FROM: '', INSTAGRAM_TOKEN: '', GITHUB_TOKEN: '' })).out;
+  assert.match(off, /\| Story chosen/);
+  assert.ok(!off.includes('Story a'));
   assert.match((await w.go(['--post'], { INSTAGRAM_FROM: '' })).out, /is off/);
   assert.match((await w.go(['--post'], { INSTAGRAM_TOKEN: '' })).out, /INSTAGRAM_TOKEN is not set/);
   assert.equal((await w.go(['--post'], { GITHUB_ACTIONS: '' })).code, 1);

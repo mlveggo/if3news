@@ -10,6 +10,7 @@ organization: "Functional Fitness Federation of Kazakhstan"
 federation: kazakhstan
 sourceName: "Functional Fitness Federation of Kazakhstan"
 sourceUrl: "https://www.functionalfitness.kz/en/news/alash-winter-cup-2027"
+instagram: true
 ---
 
 Kazakhstan starts the new year with an international tournament. The Alash Winter Cup will be held at the Kazakh National University of Sports in Astana on 23–24 January 2027.

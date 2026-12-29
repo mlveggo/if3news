@@ -8,6 +8,7 @@ region: global
 organization: "IF3 Global News"
 sourceName: "IF3 final results, Aruba 2026"
 sourceUrl: "https://if3.thesport.fit/worlds/2026-if3-masters-worlds"
+instagram: true
 ---
 
 Sweden was the big winner at the 2026 IF3 Masters World Championships in Aruba on 23–25 October. Swedes won six of the 16 individual classes and took gold and silver among men aged 45–49.

@@ -22,10 +22,11 @@ export async function openLog() {
   const save = (body) => gh(`/issues/${log.number}`, { method: 'PATCH', body: JSON.stringify({ body }) });
   return {
     posted: () => readLog(log?.body ?? ''),
-    /** Writes or replaces the line of one story. */
-    async write(post) {
+    /** Writes or replaces the line of one story. Old lines are dropped, except for the stories in `chosen`, which can be posted at any age. */
+    async write(post, chosen) {
       const lines = (log.body.match(/^- .*$/gm) ?? []).filter((l) => !l.trimEnd().endsWith(`<!-- ${post.slug} -->`));
-      log.body = `${intro}\n${[line(post), ...lines].slice(0, KEEP).join('\n')}\n`;
+      const kept = lines.filter((l, i) => i < KEEP - 1 || chosen.has(l.match(/<!-- (\S+) -->\s*$/)?.[1]));
+      log.body = `${intro}\n${[line(post), ...kept].join('\n')}\n`;
       await save(log.body);
     },
     /** Creates the log the first time, already closed so that it is not in the way. */

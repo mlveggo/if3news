@@ -10,6 +10,7 @@ organization: "Canadian Functional Fitness Federation (CF3)"
 federation: canada
 sourceName: "CF3"
 sourceUrl: "https://cf3.thesport.fit/news/2026-masters-worlds-results"
+instagram: true
 ---
 
 Canada went one-two in the women’s 35–39 class at the Masters World Championships in Aruba. Emilie Moreau won gold and Dara Mikituk took silver.

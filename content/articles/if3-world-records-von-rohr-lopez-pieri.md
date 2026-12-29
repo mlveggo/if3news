@@ -8,6 +8,7 @@ region: global
 organization: "International Functional Fitness Federation (IF3)"
 sourceName: "IF3"
 sourceUrl: "https://if3.thesport.fit/world-records"
+instagram: true
 ---
 
 IF3 keeps official world records in three benchmark tests this season: Fran, Heavy D.T. and Albion. This is what the senior record book looks like at the end of the year.

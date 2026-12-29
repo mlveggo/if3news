@@ -38,8 +38,8 @@ const articles = defineCollection({
       youtube: z.string().regex(/^[\w-]{11}$/).optional(),
       correction: z.string().optional(),
       lead: z.boolean().default(false),
-      /** false keeps the story off Instagram. */
-      instagram: z.boolean().default(true),
+      /** false keeps the story off Instagram. true posts it there however old it is. */
+      instagram: z.boolean().optional(),
       draft: z.boolean().default(false),
     })
     .refine((a) => a.sourceUrl || a.origin === 'independent' || a.origin === 'notice', {

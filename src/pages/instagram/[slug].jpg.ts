@@ -2,7 +2,7 @@
 import sharp from 'sharp';
 import { draw, el, page, plates } from '../../lib/card';
 import { getArticles } from '../../lib/data';
-import { isRecent, label } from '../../lib/instagram';
+import { label, whyNot } from '../../lib/instagram';
 import { SITE } from '../../lib/site';
 
 const WIDTH = 1080, HEIGHT = 1350, PADDING = 80, INNER = WIDTH - 2 * PADDING, TEXT_HEIGHT = 900;
@@ -11,7 +11,7 @@ type Props = { title: string; summary: string; label: string };
 
 export async function getStaticPaths() {
   return (await getArticles())
-    .filter((a) => isRecent(a.data.date))
+    .filter((a) => !whyNot(a.data))
     .map((a) => ({ params: { slug: a.id }, props: { title: a.data.title, summary: a.data.summary, label: label(a.data) } satisfies Props }));
 }
 

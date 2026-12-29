@@ -74,8 +74,8 @@ A scheduled Claude task in Anthropic’s cloud turns open news issues into one p
 
 `scripts/instagram.mjs` runs after each publish of `main` and once a day. It uses Meta’s official API, version 27, checked against Meta’s documentation on 29 December 2026.
 
-- **Pictures.** `src/pages/instagram/[slug].jpg.ts` draws a 1080 x 1350 JPEG for stories from the last 60 days, in the style of the share pictures. We have no rights to the federations’ photos. Instagram fetches the picture from the site, so a story waits until its picture is public.
-- **New or old.** The day a story was merged decides, read from the Git history, because the news itself can be weeks older. A renamed story is not new.
+- **Pictures.** `src/pages/instagram/[slug].jpg.ts` draws a 1080 x 1350 JPEG for stories from the last 60 days and for older ones marked `instagram: true`, in the style of the share pictures. We have no rights to the federations’ photos. Instagram fetches the picture from the site, so a story waits until its picture is public.
+- **New or old.** The day a story was merged decides, read from the Git history, because the news itself can be weeks older. A renamed story is not new. Older stories are posted only if they are marked `instagram: true`, after the new ones, and the log never forgets those.
 - **Never twice.** A closed issue holds the log. A story is written there *before* it is published, so if anything breaks in between it is left for a person. The account’s own captions are a second check only: Meta’s reference says that only Facebook Login gets them.
 - **The key** is given to one step of one workflow, which only a push to `main`, the timer or a person with write access can start. It is sent in a header, never in an address, and is taken out of error messages.
 

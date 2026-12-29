@@ -83,6 +83,7 @@ Off until you turn it on. When it is on, each new story is posted as a yellow te
 
 - At most three a day. The rest follow the next day, around noon.
 - Only stories merged on or after your start date, with news from the last 60 days. A story that has waited a week is dropped.
+- To post an older story too, add `instagram: true` to it. These are posted when there is room after the new ones, latest news first, however old they are.
 - To keep a story off Instagram, add `instagram: false` to it before you merge.
 - Correcting a story on the site does not change the post. Edit or delete the post in Instagram.
 - The closed issue **Instagram log** is how the site remembers what it has posted. Do not delete it.

@@ -12,7 +12,7 @@ import { instagram, isOlderKind } from './lib/instagram-api.mjs';
 import { openLog } from './lib/instagram-log.mjs';
 
 const PER_DAY = 3;
-/** A story that could not be posted within a week is old news. This also stops a flood after a long break. */
+/** A story that could not be posted within a week is old news, unless an editor has chosen it. This also stops a flood after a long break. */
 const WAIT_DAYS = 7;
 
 const { INSTAGRAM_FROM: from, INSTAGRAM_TOKEN: secret, GITHUB_TOKEN, GITHUB_STEP_SUMMARY } = process.env;
@@ -35,15 +35,16 @@ function added() {
   return dates;
 }
 
+/** New stories first, in the order they came. Then the older ones an editor has chosen with "instagram: true", latest news first. */
 async function stories(since) {
   const dates = added(), list = [];
   for (const file of (await readdir(dir)).filter((f) => f.endsWith('.md'))) {
-    if (!dates[file] || +new Date(dates[file]) < since) continue;
+    if (!dates[file]) continue;
     const [, front] = (await readFile(join(dir, file), 'utf8')).split(/^---$/m);
-    const slug = file.slice(0, -3), data = parse(front);
-    if (!data.draft) list.push({ ...data, slug, added: +new Date(dates[file]), url: new URL(`news/${slug}/`, site).href, picture: new URL(`instagram/${slug}.jpg`, site).href, why: whyNot(data) });
+    const slug = file.slice(0, -3), data = parse(front), merged = +new Date(dates[file]), isNew = merged >= since;
+    if (!data.draft && (isNew || data.instagram)) list.push({ ...data, slug, isNew, order: isNew ? merged : -new Date(data.date), url: new URL(`news/${slug}/`, site).href, picture: new URL(`instagram/${slug}.jpg`, site).href, why: whyNot(data) });
   }
-  return list.sort((a, b) => a.added - b.added || a.slug.localeCompare(b.slug));
+  return list.sort((a, b) => b.isNew - a.isNew || a.order - b.order || a.slug.localeCompare(b.slug));
 }
 
 /** Instagram fetches the picture itself, so it has to be public first. */
@@ -65,7 +66,7 @@ async function main() {
   if (post && process.env.GITHUB_ACTIONS !== 'true') throw new Error('Posting only works from the workflow "Post to Instagram".');
   if (post && !from) return console.log('Posting to Instagram is off: the variable INSTAGRAM_FROM is not set.');
   if (post && !secret) return console.log('::warning::Nothing was posted: the secret INSTAGRAM_TOKEN is not set.');
-  if (!post) console.log(`Dry run: nothing is posted.${from ? '' : ' INSTAGRAM_FROM is not set, so this shows the stories of the last week.'}`);
+  if (!post) console.log(`Dry run: nothing is posted.${from ? '' : ' INSTAGRAM_FROM is not set, so this shows what would happen if today were the start date.'}`);
 
   const log = GITHUB_TOKEN ? await openLog() : undefined;
   if (post) {
@@ -81,10 +82,12 @@ async function main() {
   const captions = account ? await ig.captions(account.id).catch(() => []) : [];
 
   const done = log?.posted() ?? {};
-  const fresh = (await stories(Math.max(from ? +new Date(from) : 0, now - WAIT_DAYS * 864e5))).filter((s) => !(s.slug in done) && !captions.some((c) => c.includes(`/news/${s.slug}/`)));
+  const all = await stories(Math.max(+new Date(from || today), now - WAIT_DAYS * 864e5));
+  const chosen = new Set(all.filter((s) => s.instagram).map((s) => s.slug));
+  const waiting = all.filter((s) => !(s.slug in done) && !captions.some((c) => c.includes(`/news/${s.slug}/`)));
   let left = PER_DAY - Object.values(done).filter((day) => day === today).length;
 
-  for (const s of fresh) {
+  for (const s of waiting) {
     if (s.why) { console.log(`::notice::Not posted: "${s.title}", because ${s.why}.`); continue; }
     if (left <= 0) { console.log(`Waits for another day, ${PER_DAY} a day is the limit: "${s.title}"`); continue; }
     const ready = await isPublic(s.picture), text = caption(s, s.url);
@@ -94,19 +97,19 @@ async function main() {
       const container = await ig.prepare(account.id, { image_url: s.picture, caption: text, alt_text: altText(s) });
       // Written down before it is published. If anything breaks after this, the story is left for a person, never posted again.
       const entry = { slug: s.slug, title: s.title, url: s.url, day: today };
-      await log.write(entry);
+      await log.write(entry, chosen);
       let id;
       try {
         id = await ig.publish(account.id, container);
       } catch (e) {
         if ((await ig.status(container).catch(() => '')) !== 'PUBLISHED') throw new Error(`"${s.title}" may not have been posted. Look at the account, and see the issue "Instagram log". ${e.message}`);
       }
-      await log.write({ ...entry, done: true, post: id && (await ig.address(id).catch(() => undefined)) });
+      await log.write({ ...entry, done: true, post: id && (await ig.address(id).catch(() => undefined)) }, chosen);
       console.log(`Posted: "${s.title}"`);
     }
     if (ready || !post) left--;
   }
-  if (!fresh.length) console.log('No new stories.');
+  if (!waiting.length) console.log('No stories to post.');
 }
 
 await main().catch((e) => {
