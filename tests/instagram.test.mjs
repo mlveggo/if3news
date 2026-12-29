@@ -9,7 +9,7 @@ import { promisify } from 'node:util';
 import { parse } from 'yaml';
 import { altText, caption, isRecent, whyNot } from '../src/lib/instagram.ts';
 import { accountsFor, hashtagsFor, parseAccounts } from '../src/lib/tags.ts';
-import { address } from '../scripts/lib/instagram-api.mjs';
+import { address, instagram, Refused } from '../scripts/lib/instagram-api.mjs';
 import { readLog } from '../scripts/lib/instagram-log.mjs';
 
 const run = promisify(execFile);
@@ -103,14 +103,19 @@ async function world(t) {
     if (path === '/ig/me/assigned_instagram_accounts' && w.key === KEY) return send({ data: w.accounts });
     if (path === '/ig/me' && w.key === OLDER_KEY) return send({ data: [{ user_id: '178', username: 'test_account' }] });
     if (path === '/ig/178/media' && req.method === 'GET') return send({ data: w.posts.map((p) => ({ id: p.id, ...(w.captions && { caption: p.caption }) })) });
-    if (path === '/ig/178/media') { w.containers.push(body); return send({ id: String(w.containers.length) }); }
+    if (path === '/ig/178/media') {
+      const slug = body.image_url.match(/([^/]+)\.jpg$/)[1];
+      if (w.refused?.[slug]?.code) return send({ error: w.refused[slug] }, 400);
+      w.containers.push({ ...body, slug });
+      return send({ id: String(w.containers.length) });
+    }
     if (path === '/ig/178/media_publish') {
       // The log must already hold the story when it is published.
       w.logged = readLog(w.issues[0].body); w.sent = path;
       w.posts.unshift({ id: String(900 + w.posts.length), ...w.containers[body.creation_id - 1] });
       return w.lost ? send({ error: { code: -1, message: 'server error' } }, 500) : send({ id: w.posts[0].id });
     }
-    if (query === 'fields=status_code') return send({ status_code: w.lost === 'published' && w.sent ? 'PUBLISHED' : w.status });
+    if (query === 'fields=status_code') return send({ status_code: w.lost === 'published' && w.sent ? 'PUBLISHED' : w.refused?.[w.containers[path.split('/')[2] - 1].slug] ?? w.status });
     if (query === 'fields=permalink') return send({ permalink: `https://www.instagram.com/p/${path.split('/')[2]}/` });
     send({ error: { message: 'unknown path' } }, 404);
   }).listen(0, '127.0.0.1');
@@ -232,6 +237,95 @@ test('renamed stories, missing pictures and other people’s issues change nothi
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /Waits because its picture is not on the site yet: "Story early"/);
   assert.deepEqual(w.titles(), ['Story a']);
+});
+
+test('a renamed story is posted if an editor has chosen it, but never again after its old name', async (t) => {
+  const w = await world(t);
+  await w.merge(20, { old: { instagram: true }, posted: { instagram: true }, shown: { instagram: true }, plain: {} });
+  const move = async (ago, names) => {
+    for (const [from, to] of Object.entries(names)) { await rename(join(w.dir, `${from}.md`), join(w.dir, `${to}.md`)); w.pictures.add(to); }
+    await w.merge(ago, {});
+  };
+  await move(3, { old: 'old-2', posted: 'posted-2', plain: 'plain-2' });
+  await move(2, { 'posted-2': 'posted-3', shown: 'shown-2' });
+  await w.merge(1, { fresh: {} });
+  // One was posted under its first name according to the log, and one according to the account.
+  const filler = Array.from({ length: 200 }, (_, i) => `- ${day(1)} [t](u): posted <!-- filler-${i} -->\n`).join('');
+  w.issues.push({ number: 1, user: BOT, state: 'closed', body: `<!-- instagram-log -->\n${filler}- ${day(9)} [t](u): posted <!-- posted -->\n` });
+  w.posts.push({ id: '1', caption: 'Story shown\nhttps://a.test/news/shown/' });
+  const r = await w.go();
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(w.titles(), ['Story shown', 'Story fresh', 'Story old'], 'as an older story, so after the new one');
+  assert.match(w.posts[0].caption, /\/news\/old-2\//);
+  assert.ok('posted' in readLog(w.issues[0].body), 'the log does not forget the old name');
+});
+
+test('before the start date nothing is posted, and a dry run shows what comes then', async (t) => {
+  const w = await world(t);
+  await w.merge(20, { chosen: { instagram: true } });
+  await w.merge(1, { early: {} });
+  const start = day(-2), soon = { INSTAGRAM_FROM: start };
+  const r = await w.go(['--post'], soon);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, new RegExp(`Nothing is posted yet: posting to Instagram starts on ${start}`));
+  assert.match(r.out, /The key works/, 'a problem with the key shows up before the first day');
+  assert.ok(w.calls.every((c) => c.startsWith('GET')));
+  assert.deepEqual([w.posts.length, w.containers.length, w.issues.length], [0, 0, 0]);
+  // What was posted today does not count against the first day.
+  w.issues.push({ number: 1, user: BOT, state: 'closed', body: `<!-- instagram-log -->\n${['p', 'q', 'r'].map((slug) => `- ${day(0)} [t](u): posted <!-- ${slug} -->\n`).join('')}` });
+  const dry = (await w.go([], soon)).out;
+  assert.match(dry, new RegExp(`Posting starts on ${start}, so this shows what would be posted then`));
+  assert.match(dry, /\| Story chosen/);
+  assert.ok(!dry.includes('Story early'), 'merged before the first day');
+  w.issues.length = 0;
+  await w.go(['--post'], { INSTAGRAM_FROM: day(0) });
+  assert.deepEqual(w.titles(), ['Story chosen']);
+});
+
+test('a story that Instagram refuses does not hold back the others', async (t) => {
+  const w = await world(t);
+  await w.merge(1, { a: {}, b: {}, c: {}, d: {}, e: {}, f: {}, g: {} });
+  // Refused at once, refused after a look at the picture, and never ready.
+  w.refused = { a: { code: 36004, error_subcode: 2207010, message: 'The caption was too long' }, b: 'ERROR', c: 'IN_PROGRESS' };
+  const r = await w.go();
+  assert.equal(r.code, 1, 'a failed run sends the editor an email');
+  assert.match(r.out, /::error::"Story a" was not posted\. Instagram said no: The caption was too long \(code 36004\/2207010\)/);
+  assert.match(r.out, /::error::"Story b" was not posted\. .*\(ERROR\)/);
+  assert.match(r.out, /::error::"Story c" was not posted\. .*five minutes/);
+  assert.deepEqual(w.titles(), ['Story d', 'Story e', 'Story f'], 'a refused story does not use up a place');
+  assert.deepEqual(Object.keys(readLog(w.issues[0].body)).sort(), ['d', 'e', 'f'], 'a refused story stays untried');
+  // Two pictures that never get ready mean that Instagram is slow, and the workflow has a time limit.
+  w.refused = { a: 'IN_PROGRESS', b: 'IN_PROGRESS' };
+  w.issues[0].body = w.issues[0].body.replaceAll(`- ${day(0)}`, `- ${day(1)}`);
+  assert.equal((await w.go()).code, 1);
+  assert.equal(w.posts.length, 3);
+  // Once the stories are mended they are posted.
+  w.refused = undefined;
+  assert.equal((await w.go()).code, 0);
+  assert.deepEqual(w.titles().slice(3), ['Story a', 'Story b', 'Story c']);
+});
+
+test('a problem that hits every story stops the run at the first one', async (t) => {
+  const w = await world(t);
+  await w.merge(1, { a: {}, b: {} });
+  const tries = () => w.calls.filter((c) => c === 'POST /ig/178/media').length;
+  w.refuse = /178\/media$/; // a rate limit
+  assert.equal((await w.go()).code, 1);
+  assert.equal(tries(), 1);
+  assert.deepEqual(readLog(w.issues[0].body), {});
+  // So does a post that may or may not have gone out, whatever the reason.
+  Object.assign(w, { refuse: undefined, lost: 'yes' });
+  assert.equal((await w.go()).code, 1);
+  assert.equal(tries(), 2);
+  assert.deepEqual(Object.keys(readLog(w.issues[0].body)), ['a']);
+});
+test('refusals: one picture or caption, or a problem with the key, the account or Instagram', async (t) => {
+  let answer;
+  t.mock.method(globalThis, 'fetch', async () => new Response(answer, { status: 400 }));
+  const thrown = (body) => { answer = typeof body === 'string' ? body : JSON.stringify(body); return instagram(KEY).prepare('178', {}).catch((e) => e); };
+  for (const code of [-2, -1, 100, 9004, 36000, 36001, 36003, 36004]) assert.ok(await thrown({ error: { code } }) instanceof Refused, String(code));
+  for (const code of [190, 102, 10, 200, 299, 4, 17, 32, 613, 80002, 9, 25, 368, undefined]) assert.ok(!(await thrown({ error: { code } }) instanceof Refused), String(code));
+  for (const body of ['<html>', {}]) assert.ok(!(await thrown(body) instanceof Refused), JSON.stringify(body));
 });
 
 test('a dry run and a switched-off workflow post nothing and change nothing', async (t) => {
