@@ -30,21 +30,56 @@ export function parseAccounts(raw: unknown): Account[] {
 }
 
 type Federation = { id: string; country: string; shortName?: string; social?: { url: string }[] };
-export type Tagged = { title: string; summary: string; body?: string; category?: string; country?: string; federation?: string; organization?: string; sourceName: string; media?: { kind: string } };
+export type Tagged = { title: string; summary: string; body?: string; category?: string; country?: string; federation?: string; organization?: string; sourceName: string; media?: { kind: string }; tagAthletes?: boolean };
 
 /** Instagram takes 20 accounts and, since December 2025, five hashtags. */
 const MAX_ACCOUNTS = 10, MAX_HASHTAGS = 5;
-/** In these stories no athlete is tagged. Organizations still are. */
-const SENSITIVE = /doping|suspen|\bban(?:s|ned)?\b|\bdie[sd]?\b|\bdeath|injur|accus|abuse/i;
 
-const has = (text: string, name: string) => new RegExp(`(?<![\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu').test(text);
+/** Matches whole words only, in any language's letters, so "ill" is not found in "skill" or "Néill". */
+const whole = (pattern: string, flags = 'iu') => new RegExp(`(?<![\\p{L}\\p{N}])(?:${pattern})(?![\\p{L}\\p{N}])`, flags);
+const has = (text: string, name: string) => whole(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(text);
+
+// In a story with any of these words no athlete is tagged. Organizations still are. One tag too few is better than
+// notifying someone about a death or a ban, so words with two meanings are here too, unless ORDINARY has them.
+const BODY = '(?:ankle|arm|back|bicep|collarbone|elbow|finger|foot|hamstring|hand|hip|knee|leg|neck|pec|rib|shoulder|toe|wrist)s?';
+const SENSITIVE = whole([
+  // Deaths
+  String.raw`dead|deadly|deaths?|die[sd]?|dying|deceased|pass(?:ed|es|ing) away|passing of(?! (?:an?|the) )|(?:sudden|tragic|untimely) passing|lost (?:his|her|their) li(?:fe|ves)|fatal\p{L}*|kill(?:s|ed|ing)?|suicid\p{L}*|drown(?:s|ed|ing)?|mourn\p{L}*|gri(?:ef|ev\p{L}*)|condolences?|funerals?|obituar\p{L}*|in memoriam|rest in peace`,
+  // Illness
+  String.raw`ill|illness(?:es)?|sick(?:ness)?|diseases?|cancer|tumou?rs?|leuka?emia|diagnos\p{L}*|heart (?:attack|condition|disease|failure|problem|surgery)s?|cardiac|(?:had|has|suffer(?:s|ed|ing)?) a (?:\p{L}+ )?stroke|collaps\p{L}*|seizures?|sepsis|rhabdo\p{L}*|unconscious|coma|critical condition|life[- ]threatening|intensive care|in hospital|(?:admitted|flown|rushed|sent|taken) to (?:an? |the )?(?:\p{L}+ )?hospital|hospitali[sz]\p{L}*|surger(?:y|ies)|depress(?:ed|ion)|eating disorders?|anorexi\p{L}*|bulimi\p{L}*|miscarr\p{L}*`,
+  // Injuries
+  String.raw`(?:re|un)?injur\p{L}*|fractur\p{L}*|ruptur\p{L}*|concuss\p{L}*|sprain\p{L}*|dislocat\p{L}*|hernia\p{L}*|torn|ACL|cruciate|menisc\p{L}*|(?:broke|broken|hurt|tore) (?:his|her|their|an?|the|both) (?:\p{L}+ )?${BODY}|broken ${BODY}|${BODY} (?:operation|pain|problem)s?|(?:badly|got|seriously|was|were) hurt|wounded|paraly[sz]ed|accidents?|(?:bike|bus|car|motorcycle|plane|road|traffic) crash(?:es)?`,
+  // Doping
+  String.raw`(?:anti)?dop(?:ing|ed)|drugs?|steroids?|testosterone|EPO|performance[- ]enhancing|(?:forbidden|illegal|prohibited) (?:substance|method)s?|adverse (?:analytical )?findings?|(?:back|returned a|test(?:s|ed|ing)?) positive|positive (?:\p{L}+ )?(?:test|sample)s?|B[- ]sample|whereabouts|ADRV`,
+  // Sanctions and disqualification
+  String.raw`ban(?:s|ned|ning)?|sanction(?:s|ed)?|suspend(?:s|ed|ing)?|suspensions?|disqualif\p{L}*|DQ(?:s|ed|['’]?d)?|ineligib\p{L}*|expel(?:s|led)?|expulsions?|barred|stripped of|annul\p{L}*|reprimand\p{L}*|fined|cheat(?:ed|ing|ers?)|match[- ]fixing|misconduct|disciplinary|tribunals?|breach(?:es|ed|ing)?|violat\p{L}*`,
+  // Abuse
+  String.raw`abus\p{L}*|harass\p{L}*|assault(?:s|ed|ing)?|rap(?:e[sd]?|ists?)|molest\p{L}*|grooming|sexual\p{L}*|bull(?:ied|ying)|violen(?:t|tly|ce)|racis[mt]s?|discriminat\p{L}*|victims?`,
+  // Crime and accusations
+  String.raw`accus(?:e[sd]?|ing|ations?)|alleg(?:e[sd]?|edly|ing|ations?)|investigat\p{L}*|scandals?|complaints? against|crim(?:es?|inal\p{L}*)|police|arrest(?:s|ed)?|detained|custody|charged with|(?:fac(?:e[sd]?|ing)|criminal) charges|prison\p{L}*|jail\p{L}*|convicted|sentenced|guilty|lawsuits?|sued|legal action|(?:in|to) court|murder\p{L}*|manslaughter|stabb(?:ed|ing)|gunshots?|shot dead|robbery|theft|stolen?|fraud\p{L}*|embezzl\p{L}*|brib(?:e[sd]?|ery|ing)|corrupt\p{L}*|traffick\p{L}*|smuggl\p{L}*|(?:drink|drunk)[- ]driving`,
+].join('|'));
+/** "The late Al Berg", but not "the late entries". */
+const LATE = whole(String.raw`[Tt]he late \p{Lu}\p{L}*`, 'u');
+
+// The same words in another sense. They are taken out before the search.
+const EVENT = '(?:competition|championship|contest|event|game|league|qualifier|season|series|throwdown|tournament)s?';
+const ORDINARY = whole([
+  String.raw`dead[- ](?:ball|bug|hang|heat|level|lift|stop|weight)s?|death by (?:burpee|clean|deadlift|pull-?up|snatch|squat|thruster)s?`,
+  String.raw`(?:(?:decided|settled|won) (?:by|in|on)|(?:go|goes|went) (?:in)?to) (?:a )?sudden[- ]death(?! of)|sudden[- ]death (?:final|format|play-?off|round|tie-?break|workout)s?`,
+  // Events are sanctioned when they are approved.
+  String.raw`[\p{L}\p{N}]+-sanctioned|sanction(?:s|ed)? (?:(?:functional|fitness|international|junior|local|masters|national|official|regional|team) ){0,3}${EVENT}|${EVENT} (?:is |are )?sanctioned by`,
+  String.raw`assault (?:air ?|pro ?)?(?:bike|fitness|rower|runner|treadmill)s?|suspension (?:straps?|train(?:er|ers|ing))|police (?:championship|force|game|officer|team)s?`,
+  'by accident|stole the show|torn between',
+].join('|'), 'giu');
+
+const isSensitive = (text: string) => [SENSITIVE, LATE].some((words) => words.test(text.replace(/\s+/g, ' ').replace(ORDINARY, ' ')));
 const handleOf = (f: Federation) => f.social?.map((s) => s.url.match(/^https:\/\/(?:www\.)?instagram\.com\/([\w.]{1,30})\/?$/)?.[1]).find(Boolean);
 
-/** Athletes first, then whoever published it, the federations it is about, and IF3. */
+/** Athletes first, unless the story is sensitive or an editor has turned them off. Then whoever published it, the federations it is about, and IF3. */
 export function accountsFor(s: Tagged, federations: Federation[], list: Account[]) {
   const ours = (text: string) => text.replaceAll('IF3 Global News', '');
   const headline = ours(`${s.title}. ${s.summary}`), by = ours(`${s.sourceName}. ${s.organization ?? ''}`), all = `${headline} ${ours(s.body ?? '')}`;
-  const people = SENSITIVE.test(all) ? [] : list.filter((a) => a.person && has(all, a.name)).sort((a, b) => all.indexOf(a.name) - all.indexOf(b.name));
+  const people = s.tagAthletes === false || isSensitive(all) ? [] : list.filter((a) => a.person && has(all, a.name)).sort((a, b) => all.indexOf(a.name) - all.indexOf(b.name));
   const others = list.filter((a) => !a.person && [a.name, ...a.also].some((n) => has(`${headline} ${by}`, n)));
   // Short names of up to three letters are left to the story's own federation, because several federations share them.
   const about = federations.filter((f) => f.id === s.federation || has(s.title, f.country) || ((f.shortName?.length ?? 0) > 3 && has(`${headline} ${by}`, f.shortName!)));
