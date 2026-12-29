@@ -22,18 +22,8 @@ export const caption = (s: Story, url: string) =>
 export const altText = (s: Story) =>
   quiet(`Yellow card with text. ${label(s)}. ${s.title}${/[.?!…]$/.test(s.title) ? '' : '.'} ${s.summary} IF3 Global News. Independent. Not run by IF3.`).slice(0, 1000);
 
-// Better to hold back one story too many than to post one doping case.
-const DOPING = new RegExp([
-  /\bdop(?:ing|ed)\b|antidoping|steroid|anabolic|\b(?:ADRV|WADA)\b|(?:banned|prohibited) substance/,
-  /\btest\w* positive\b|\bpositive (?:[ab][ -])?(?:drug|sample|test|result|finding)|\bdrugs?[ -]test/,
-  /\b(?:refus|evad|avoid|fail|miss|declin)\w*\b[^.]{0,40}\b(?:samples?|test(?:s|ed|ing)?)\b/,
-  /\b(?:giv\w+|gave|provid\w+|submit\w*) [^.]{0,20}\bsamples?\b/,
-  /\b(?:banned|suspended) for\b|\b(?:month|year)s?[ -]ban\b|provisional(?:ly)? (?:suspen|sanction|ban)/,
-].map((r) => r.source).join('|'), 'i');
-
-/** Why an editor should post this story by hand, or not at all. */
-export function byHand(s: Story, body: string) {
+/** Why a story is not posted, if it is not. */
+export function whyNot(s: Story) {
   if (s.instagram === false) return 'the story says "instagram: false"';
-  if (DOPING.test(`${s.title}\n${s.summary}\n${body}`)) return 'it mentions doping. Post it by hand if it should be on Instagram';
   if (!isRecent(s.date)) return `the news is more than ${PICTURE_DAYS} days old`;
 }

@@ -7,7 +7,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
-import { altText, byHand, caption } from '../src/lib/instagram.ts';
+import { altText, caption, whyNot } from '../src/lib/instagram.ts';
 import { instagram, isOlderKind } from './lib/instagram-api.mjs';
 import { openLog } from './lib/instagram-log.mjs';
 
@@ -39,9 +39,9 @@ async function stories(since) {
   const dates = added(), list = [];
   for (const file of (await readdir(dir)).filter((f) => f.endsWith('.md'))) {
     if (!dates[file] || +new Date(dates[file]) < since) continue;
-    const [, front, ...body] = (await readFile(join(dir, file), 'utf8')).split(/^---$/m);
+    const [, front] = (await readFile(join(dir, file), 'utf8')).split(/^---$/m);
     const slug = file.slice(0, -3), data = parse(front);
-    if (!data.draft) list.push({ ...data, slug, added: +new Date(dates[file]), url: new URL(`news/${slug}/`, site).href, picture: new URL(`instagram/${slug}.jpg`, site).href, why: byHand(data, body.join('---')) });
+    if (!data.draft) list.push({ ...data, slug, added: +new Date(dates[file]), url: new URL(`news/${slug}/`, site).href, picture: new URL(`instagram/${slug}.jpg`, site).href, why: whyNot(data) });
   }
   return list.sort((a, b) => a.added - b.added || a.slug.localeCompare(b.slug));
 }

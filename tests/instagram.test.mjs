@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
 import { parse } from 'yaml';
-import { altText, byHand, caption, isRecent } from '../src/lib/instagram.ts';
+import { altText, caption, isRecent, whyNot } from '../src/lib/instagram.ts';
 import { address } from '../scripts/lib/instagram-api.mjs';
 import { readLog } from '../scripts/lib/instagram-log.mjs';
 
@@ -31,20 +31,10 @@ test('alt text says what the picture says', () => {
   assert.match(altText(story({ title: 'What now?' })), /What now\? Ten/);
   assert.ok(altText(story({ summary: 'S'.repeat(2000) })).length <= 1000);
 });
-test('doping cases, old news and stories marked by the editor are left for a person', () => {
-  assert.match(byHand(story({ title: 'Four-year doping ban after Danish pairs competition' }), ''), /doping/);
-  assert.match(byHand(story({ summary: 'IF3 says the case is about evading, refusing or failing to give a sample.' }), 'It falls under the anti-doping rules.'), /doping/);
-  for (const text of [
-    'Lifter tested positive for clenbuterol', 'A test came back with a positive A sample', 'She failed a drug test', 'He refused the test',
-    'An athlete has been banned for refusing to provide a sample', 'He declined to give a blood sample', 'She evaded the officials and their tests',
-    'An athlete is provisionally suspended', 'A two-year ban for a lifter', 'He is suspended for 18 months', 'Found a prohibited substance',
-  ]) assert.match(byHand(story(), text) ?? '', /doping/, text);
-  for (const text of [
-    'The strength test is removed', 'Registration is provisional', 'Event Operations & Sanctioning', 'A positive start to the season', 'High-intensity work that tested speed',
-    'IF3 lifted its ban on events in Belarus', 'The IOC provisionally lifted the suspension', 'She missed the podium. The tests come on Sunday',
-  ]) assert.equal(byHand(story(), text), undefined, text);
-  assert.match(byHand(story({ instagram: false }), ''), /instagram: false/);
-  assert.match(byHand(story({ date: day(61) }), ''), /60 days/);
+test('only old news and stories marked by the editor are held back', () => {
+  assert.equal(whyNot(story({ title: 'Four-year doping ban after pairs competition' })), undefined);
+  assert.match(whyNot(story({ instagram: false })), /instagram: false/);
+  assert.match(whyNot(story({ date: day(61) })), /60 days/);
   assert.ok(isRecent(day(59)) && !isRecent(day(61)));
 });
 
@@ -114,12 +104,12 @@ async function world(t) {
 test('posts new stories once, oldest first, three a day', async (t) => {
   const w = await world(t);
   await w.merge(20, { ancient: {} });
-  await w.merge(2, { b: {}, a: {}, ban: { summary: 'An athlete is out after a doping test.' }, off: { instagram: false }, draft: { draft: true } });
+  await w.merge(2, { b: {}, a: {}, off: { instagram: false }, draft: { draft: true } });
   await w.merge(1, { c: {}, d: {} });
   const first = await w.go();
   assert.equal(first.code, 0, first.out);
   assert.deepEqual(w.titles(), ['Story a', 'Story b', 'Story c']);
-  assert.match(first.out, /Not posted: "Story ban", because it mentions doping/);
+  assert.match(first.out, /Not posted: "Story off", because the story says "instagram: false"/);
   assert.match(first.out, /Waits for another day.*Story d/);
   assert.ok(!/ancient|draft/.test(first.out));
   assert.match(w.containers[0].image_url, /\/instagram\/a\.jpg$/);
