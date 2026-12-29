@@ -105,6 +105,7 @@ async function world(t) {
     if (path === '/ig/178/media' && req.method === 'GET') return send({ data: w.posts.map((p) => ({ id: p.id, ...(w.captions && { caption: p.caption }) })) });
     if (path === '/ig/178/media') {
       const slug = body.image_url.match(/([^/]+)\.jpg$/)[1];
+      if (w.down) return send({ error: { code: -1, is_transient: true, message: 'Try again later' } }, 503);
       if (w.refused?.[slug]?.code) return send({ error: w.refused[slug] }, 400);
       w.containers.push({ ...body, slug });
       return send({ id: String(w.containers.length) });
@@ -324,7 +325,7 @@ test('a story chosen by hand that cannot be posted ends the run as failed, and s
     ['a', /INSTAGRAM_TOKEN is not set/, { INSTAGRAM_TOKEN: '' }],
     ['', /only works together with a story/, { INSTAGRAM_AGAIN: 'true' }],
     // Anything that is not a plain address must not fall back to the queue.
-    ...['a b', '$(id)', 'a\n::warning::b', '?a', 'https://if3news.com/news/', '../a'].map((x) => [x, /letters, digits and hyphens/]),
+    ...['a b', '$(id)', 'a\n::warning::b', '?a', 'https://if3news.com/news/', '../a', 'https://if3news.com/news/missing/news/a/', 'https://if3news.com/other/news/a/'].map((x) => [x, /letters, digits and hyphens/]),
   ].map(async ([story, why, more]) => {
     const r = await w.go(['--post'], { INSTAGRAM_STORY: story, ...more });
     assert.equal(r.code, 1, r.out);
@@ -332,6 +333,33 @@ test('a story chosen by hand that cannot be posted ends the run as failed, and s
     assert.ok(!/^::warning/m.test(r.out));
   }));
   assert.deepEqual([w.posts.length, w.containers.length], [1, 0]);
+});
+
+test('renames that share a name in one commit, and a story that comes back, are not posted again', async (t) => {
+  const w = await world(t);
+  w.captions = false; // only the log knows
+  const long = (x) => ({ summary: Array.from({ length: 60 }, (_, i) => `${x}${i}`).join(' ') });
+  await w.merge(20, { a: long('one'), b: { instagram: true, ...long('two') }, x: { instagram: true, ...long('three') }, q: { instagram: true, ...long('four') } });
+  w.pictures.delete('q');
+  await w.go();
+  assert.deepEqual(w.titles().sort(), ['Story b', 'Story x']);
+  // b becomes c and a becomes b in the same commit.
+  await rename(join(w.dir, 'b.md'), join(w.dir, 'c.md'));
+  await rename(join(w.dir, 'a.md'), join(w.dir, 'b.md'));
+  await rename(join(w.dir, 'x.md'), join(w.dir, 'y.md'));
+  // q was never posted. It moves, and another story takes over its name.
+  await rename(join(w.dir, 'q.md'), join(w.dir, 'q-2.md'));
+  await w.merge(3, { q: { title: 'Another story', ...long('five') } });
+  // y is removed by mistake and put back.
+  const y = await readFile(join(w.dir, 'y.md'));
+  await rm(join(w.dir, 'y.md'));
+  await w.merge(2, {});
+  await writeFile(join(w.dir, 'y.md'), y);
+  await w.merge(1, {});
+  for (const slug of ['c', 'y', 'q-2']) w.pictures.add(slug);
+  const r = await w.go();
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(w.titles().slice(2), ['Story q'], 'only the one that was never posted');
 });
 
 test('before the start date nothing is posted, and a dry run shows what comes then', async (t) => {
@@ -381,24 +409,34 @@ test('a story that Instagram refuses does not hold back the others', async (t) =
 
 test('a problem that hits every story stops the run at the first one', async (t) => {
   const w = await world(t);
-  await w.merge(1, { a: {}, b: {} });
+  await w.merge(1, { a: {}, b: {}, c: {}, d: {} });
   const tries = () => w.calls.filter((c) => c === 'POST /ig/178/media').length;
   w.refuse = /178\/media$/; // a rate limit
   assert.equal((await w.go()).code, 1);
   assert.equal(tries(), 1);
   assert.deepEqual(readLog(w.issues[0].body), {});
-  // So does a post that may or may not have gone out, whatever the reason.
-  Object.assign(w, { refuse: undefined, lost: 'yes' });
+  // An answer that Instagram is down can be about one picture, so the next story shows which it is.
+  Object.assign(w, { refuse: undefined, down: true });
   assert.equal((await w.go()).code, 1);
-  assert.equal(tries(), 2);
+  assert.equal(tries(), 3);
+  assert.deepEqual(readLog(w.issues[0].body), {});
+  // A post that may or may not have gone out stops the run at once, whatever the reason.
+  Object.assign(w, { down: false, lost: 'yes' });
+  assert.equal((await w.go()).code, 1);
+  assert.equal(tries(), 4);
   assert.deepEqual(Object.keys(readLog(w.issues[0].body)), ['a']);
 });
 test('refusals: one picture or caption, or a problem with the key, the account or Instagram', async (t) => {
   let answer;
   t.mock.method(globalThis, 'fetch', async () => new Response(answer, { status: 400 }));
-  const thrown = (body) => { answer = typeof body === 'string' ? body : JSON.stringify(body); return instagram(KEY).prepare('178', {}).catch((e) => e); };
+  const thrown = (body, ig = instagram(KEY)) => { answer = typeof body === 'string' ? body : JSON.stringify(body); return ig.prepare('178', {}).catch((e) => e); };
   for (const code of [-2, -1, 100, 9004, 36000, 36001, 36003, 36004]) assert.ok(await thrown({ error: { code } }) instanceof Refused, String(code));
   for (const code of [190, 102, 10, 200, 299, 4, 17, 32, 613, 80002, 9, 25, 368, undefined]) assert.ok(!(await thrown({ error: { code } }) instanceof Refused), String(code));
+  // Once it can be the picture, twice it is Instagram.
+  for (const error of [{ code: 1 }, { code: 2 }, { code: -1 }, { code: 100, is_transient: true }]) {
+    const ig = instagram(KEY);
+    assert.deepEqual([await thrown({ error }, ig) instanceof Refused, await thrown({ error }, ig) instanceof Refused], [true, false], JSON.stringify(error));
+  }
   for (const body of ['<html>', {}]) assert.ok(!(await thrown(body) instanceof Refused), JSON.stringify(body));
 });
 
