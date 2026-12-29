@@ -105,7 +105,7 @@ A key from **Unified login** normally never expires. If it stops working, the ru
 1. Open [your apps at Meta](https://developers.facebook.com/apps/), go to the same page as in step 4 above and select **Generate token** again.
 2. Save it over the old `INSTAGRAM_TOKEN` on GitHub.
 
-Older apps at Meta have **API setup with Instagram login** instead. Their keys work too, but last 60 days. After about 45 days an issue called **Renew the Instagram key** reminds you. Close it when you have saved the new key, which starts the count again.
+Older apps at Meta have **API setup with Instagram login** instead. Their keys work too, but last 60 days. An issue called **Renew the Instagram key** comes when you turn posting on, because the site cannot see how old the key is. Close it when the key is new. The next one comes 45 days later.
 
 ## Work on the code
 

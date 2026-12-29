@@ -71,7 +71,7 @@ async function main() {
   if (post) {
     await log.start();
     // The newer keys normally never expire. If one does, the daily run fails and says so.
-    if (isOlderKind(secret.trim()) && await log.remind(now)) console.log('::warning::The Instagram key is getting old. An issue says how to renew it.');
+    if (isOlderKind(secret.trim()) && await log.remind(now)) console.log('::warning::A new issue, "Renew the Instagram key", asks for a look at the age of the key.');
   } else if (!log) console.log('Without GITHUB_TOKEN the log is not read, so stories that are already posted can show up.');
 
   // Check the key even when there is nothing to post, so a problem shows up early.

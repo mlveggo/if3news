@@ -35,20 +35,22 @@ export async function openLog() {
       log.body = intro;
       await gh(`/issues/${log.number}`, { method: 'PATCH', body: JSON.stringify({ state: 'closed' }) });
     },
-    /** Opens an issue in good time before a key that lasts 60 days expires. Closing that issue means "I have saved a new key". */
+    /**
+     * Opens an issue in good time before a key that lasts 60 days expires. Closing that issue means
+     * "the key is new". Nobody has said so the first time, so then it asks at once.
+     */
     async remind(now) {
       const earlier = mine.filter((i) => i.body?.startsWith(KEY));
       if (earlier.some((i) => i.state === 'open')) return;
-      const since = Math.max(...[log.created_at ?? now, ...earlier.map((i) => i.closed_at)].map((d) => +new Date(d)));
-      const days = Math.floor((now - since) / 864e5);
-      if (days < REMIND_AFTER_DAYS) return;
+      const days = earlier.length ? Math.floor((now - Math.max(...earlier.map((i) => +new Date(i.closed_at)))) / 864e5) : undefined;
+      if (days !== undefined && days < REMIND_AFTER_DAYS) return;
       await openIssue({
         title: 'Renew the Instagram key',
         labels: [LABEL],
         body: `${KEY}
-The key that lets the site post to Instagram lasts ${KEY_DAYS} days, and it is about ${days} days old.
+The key that lets the site post to Instagram lasts ${KEY_DAYS} days, and ${days === undefined ? 'the site cannot see how old it is' : `it is about ${days} days old`}.
 
-1. Make a new key and save it over the old one. The README has [the steps](../blob/main/README.md#renew-the-instagram-key).
+1. Make a new key and save it over the old one. The README has [the steps](../blob/main/README.md#renew-the-instagram-key).${days === undefined ? ' Skip this if you made the key less than ten days ago.' : ''}
 2. **Then close this issue.** That starts the count again.
 
 If the key runs out, stories stay off Instagram until there is a new one. Nothing else breaks. Never paste the key here, this page is public.`,

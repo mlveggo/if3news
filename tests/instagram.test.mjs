@@ -34,8 +34,15 @@ test('alt text says what the picture says', () => {
 test('doping cases, old news and stories marked by the editor are left for a person', () => {
   assert.match(byHand(story({ title: 'Four-year doping ban after Danish pairs competition' }), ''), /doping/);
   assert.match(byHand(story({ summary: 'IF3 says the case is about evading, refusing or failing to give a sample.' }), 'It falls under the anti-doping rules.'), /doping/);
-  for (const text of ['Lifter tested positive test result', 'She failed a drug test', 'He refused the test', 'An athlete is provisionally suspended', 'Found a prohibited substance']) assert.match(byHand(story(), text) ?? '', /doping/, text);
-  for (const text of ['The strength test is removed', 'Registration is provisional', 'Event Operations & Sanctioning']) assert.equal(byHand(story(), text), undefined, text);
+  for (const text of [
+    'Lifter tested positive for clenbuterol', 'A test came back with a positive A sample', 'She failed a drug test', 'He refused the test',
+    'An athlete has been banned for refusing to provide a sample', 'He declined to give a blood sample', 'She evaded the officials and their tests',
+    'An athlete is provisionally suspended', 'A two-year ban for a lifter', 'He is suspended for 18 months', 'Found a prohibited substance',
+  ]) assert.match(byHand(story(), text) ?? '', /doping/, text);
+  for (const text of [
+    'The strength test is removed', 'Registration is provisional', 'Event Operations & Sanctioning', 'A positive start to the season', 'High-intensity work that tested speed',
+    'IF3 lifted its ban on events in Belarus', 'The IOC provisionally lifted the suspension', 'She missed the podium. The tests come on Sunday',
+  ]) assert.equal(byHand(story(), text), undefined, text);
   assert.match(byHand(story({ instagram: false }), ''), /instagram: false/);
   assert.match(byHand(story({ date: day(61) }), ''), /60 days/);
   assert.ok(isRecent(day(59)) && !isRecent(day(61)));
@@ -227,19 +234,19 @@ test('a key that lasts 60 days gets one reminder in good time, counted again onc
   const w = await world(t);
   w.key = OLDER_KEY;
   await w.merge(1, { a: {} });
-  await w.go();
   const reminders = () => w.issues.filter((i) => i.title === 'Renew the Instagram key');
-  assert.equal(reminders().length, 0);
-  w.issues[0].created_at = `${day(46)}T00:00:00Z`;
+  // Nobody has said how old the key is, so the first one comes at once.
   await w.go();
   await w.go();
   assert.equal(reminders().length, 1);
+  assert.match(reminders()[0].body, /cannot see how old/);
   Object.assign(reminders()[0], { state: 'closed', closed_at: `${day(1)}T00:00:00Z` });
   await w.go();
   assert.equal(reminders().length, 1);
   reminders()[0].closed_at = `${day(46)}T00:00:00Z`;
   await w.go();
   assert.equal(reminders().length, 2);
+  assert.match(reminders()[1].body, /about 46 days old/);
   // The newer keys do not run out, so there is nothing to remind about.
   w.key = KEY;
   w.issues.length = 1;

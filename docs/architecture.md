@@ -83,7 +83,7 @@ A scheduled Claude task in Anthropic’s cloud turns open news issues into one p
 | Login type at Meta | Verdict |
 | --- | --- |
 | Unified Login | Chosen, because new apps get nothing else. Needs a business portfolio, but no Facebook Page, and no App Review for your own account. The key is made on Meta’s own page, so we need no login page. By default it never expires |
-| Instagram Login | Works too, for older apps. The key starts with `IG` and lasts 60 days, so an issue reminds you after 45 |
+| Instagram Login | Works too, for older apps. The key starts with `IG` and lasts 60 days, so an issue asks you to renew it, at the start and then 45 days after you closed the last one |
 | Facebook Login | Not supported. Needs a Facebook Page |
 
 The script tells the two kinds of keys apart by how they start. That Meta’s page gives new apps a key of the first kind is what the documentation says, but it has not been tried.

@@ -22,7 +22,14 @@ export const caption = (s: Story, url: string) =>
 export const altText = (s: Story) =>
   quiet(`Yellow card with text. ${label(s)}. ${s.title}${/[.?!…]$/.test(s.title) ? '' : '.'} ${s.summary} IF3 Global News. Independent. Not run by IF3.`).slice(0, 1000);
 
-const DOPING = /\bdop(?:ing|ed)\b|anti-?doping|steroid|(?:banned|prohibited) substance|\b(?:ADRV|WADA)\b|\b(?:drug|positive|failed|missed|refused|evad\w+)[ -](?:a |the )?(?:drug |sample|test)|provisional(?:ly)? (?:suspen|sanction|ban)/i;
+// Better to hold back one story too many than to post one doping case.
+const DOPING = new RegExp([
+  /\bdop(?:ing|ed)\b|antidoping|steroid|anabolic|\b(?:ADRV|WADA)\b|(?:banned|prohibited) substance/,
+  /\btest\w* positive\b|\bpositive (?:[ab][ -])?(?:drug|sample|test|result|finding)|\bdrugs?[ -]test/,
+  /\b(?:refus|evad|avoid|fail|miss|declin)\w*\b[^.]{0,40}\b(?:samples?|test(?:s|ed|ing)?)\b/,
+  /\b(?:giv\w+|gave|provid\w+|submit\w*) [^.]{0,20}\bsamples?\b/,
+  /\b(?:banned|suspended) for\b|\b(?:month|year)s?[ -]ban\b|provisional(?:ly)? (?:suspen|sanction|ban)/,
+].map((r) => r.source).join('|'), 'i');
 
 /** Why an editor should post this story by hand, or not at all. */
 export function byHand(s: Story, body: string) {
