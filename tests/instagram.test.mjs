@@ -46,9 +46,32 @@ test('tags: athletes, the show, the federations and IF3, depending on the story'
   // Our own name is not IF3's, part of a name is not the name, and a short name can belong to someone else.
   assert.deepEqual(tags({ title: 'A meeting', sourceName: 'IF3 News', organization: 'IF3 News', summary: 'Al Bergström and Zoë Eklund met at F3 Somewhere.' }), []);
 });
-test('tags: no athlete is tagged in a story about doping, a ban, an injury or a death', () => {
-  for (const bad of ['tested positive in a doping control', 'was suspended', 'got a four-year ban', 'died in hospital', 'was injured'])
-    assert.deepEqual(accountsFor(story({ federation: 'testland', title: 'News', summary: 'Something happened.', body: `Al Berg ${bad}.` }), federations, known), ['testland.f3'], bad);
+const tagsIn = (body, o = {}) => accountsFor(story({ federation: 'testland', title: 'News', summary: 'Something happened.', body, ...o }), federations, known);
+test('tags: no athlete is tagged in a story about a death, illness, injury, doping, sanction, abuse or crime', () => {
+  for (const bad of [
+    'died in hospital', 'has passed away', 'has passed **away** on Monday', 'has [passed](https://example.org/x) away', 'tested _positive_', 'passed\naway on Monday', 'was found dead last Friday', 'was killed in a car crash', 'is mourned by the federation', 'lost his life',
+    'fell ill', 'has cancer', 'had a heart attack', 'suffered a mild stroke', 'collapsed after the final', 'was taken to a local hospital', 'had surgery',
+    'was injured', 'is back after a reinjury', 'tore his left biceps', 'has a torn ACL', 'broke her wrist', 'has a broken collarbone', 'was badly hurt',
+    'tested positive in a doping control', 'tested positive', 'returned a positive sample', 'failed a drug test', 'used a prohibited substance', 'joins an antidoping panel',
+    'was suspended', 'got a four-year ban', 'was sanctioned', 'was sanctioned by IF3', 'was IF3-sanctioned', 'was doping-sanctioned', 'won the championship and was sanctioned', 'was disqualified', 'was DQ’d', 'was stripped of the title', 'was expelled', 'was fined', 'cheated',
+    'was abused by a coach', 'reported harassment', 'was sexually assaulted', 'was accused of bullying',
+    'was arrested', 'was charged with fraud', 'was convicted', 'went to the police', 'is in prison', 'is under investigation',
+  ]) assert.deepEqual(tagsIn(`Al Berg ${bad}.`), ['testland.f3'], bad);
+  for (const text of ['The sudden death of Al Berg', 'We remember the passing of Al Berg.', 'A workout for the late Al Berg.', 'Al Berg won.\n\nZoë Ek was disqualified.'])
+    assert.deepEqual(tagsIn(text), ['testland.f3'], text);
+  assert.deepEqual(tagsIn('Al Berg won.', { title: 'Champion disqualified' }), ['testland.f3'], 'the headline counts too');
+});
+test('tags: an ordinary story keeps its athletes when such a word means something else', () => {
+  for (const fine of [
+    'won in a dead heat', 'won in a **dead heat**', 'did 100 kg deadlifts and a dead hang', 'won by sudden death', 'won the sudden-death final', 'did death by burpees', 'met the deadline',
+    'won an IF3-sanctioned event', 'won a sanctioned national championship', 'won a competition sanctioned by IF3', 'sits on the board for Event Operations & Sanctioning',
+    'won the Assault Bike test', 'used a suspension trainer', 'works as a police officer', 'found the sport by accident', 'stole the show',
+    'won the Skill test with unbroken double unders', 'broke her own world record', 'got 10 penalty points', 'raised her stroke rate', 'had the audience in suspense', 'is in charge of the team', 'grew accustomed to it', 'beat Tore Néill and Sue Diesen', 'joined the late entries',
+  ]) assert.deepEqual(tagsIn(`Al Berg ${fine}.`), ['al', 'testland.f3'], fine);
+});
+test('tags: tagAthletes: false in a story turns athletes off, and nobody else', () => {
+  assert.deepEqual(tagsIn('Al Berg talks about a hard year.'), ['al', 'testland.f3']);
+  assert.deepEqual(tagsIn('Al Berg talks about a hard year.', { tagAthletes: false }), ['testland.f3']);
 });
 test('tags: hashtags fit the story, five at most', () => {
   assert.deepEqual(hashtagsFor(story({ country: 'South Korea' })), ['functionalfitness', 'if3', 'southkorea', 'functionalfitnessnews']);

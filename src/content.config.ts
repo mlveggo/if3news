@@ -43,6 +43,8 @@ const articles = defineCollection({
       lead: z.boolean().default(false),
       /** false keeps the story off Instagram. true posts it there however old it is. */
       instagram: z.boolean().optional(),
+      /** false tags no athlete on Instagram, for a sensitive story that the word list in lib/tags.ts misses. */
+      tagAthletes: z.literal(false).optional(),
       draft: z.boolean().default(false),
     })
     .refine((a) => a.sourceUrl || a.origin === 'independent' || a.origin === 'notice', {

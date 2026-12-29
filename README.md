@@ -117,7 +117,9 @@ Tags are added by themselves. Federations are found through the Instagram addres
 
 To add someone, write `name` as in our stories, `handle` without @, `proof` and `checkedOn`. For athletes, also write in `person` what they are known for. `proof` is a page that shows it is the right account, such as the federation’s or the athlete’s own. An Instagram profile with the same name is not enough, but one that links to the show itself is. Never add anyone under 18.
 
-No athlete is tagged in stories about doping, bans, injuries or deaths. Check the tags in a dry run if you are unsure.
+No athlete is tagged in a story that mentions a death, illness, injury, doping, sanction, disqualification, abuse or crime. One such word anywhere in the story is enough, so now and then an ordinary story loses its athletes too. Federations, shows and IF3 are still tagged. The words are in `src/lib/tags.ts`.
+
+No word list catches everything. If a story is sensitive in another way, add `tagAthletes: false` to it before you merge. Check the tags in a dry run if you are unsure.
 
 ### Renew the Instagram key
 
