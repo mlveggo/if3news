@@ -93,6 +93,8 @@ Off until you turn it on. When it is on, each new story is posted as a yellow te
 - To keep a story off Instagram, add `instagram: false` to it before you merge.
 - A story whose file you rename counts as an older one. It is posted only if it has `instagram: true`, and not if it was posted under its old name.
 - If Instagram refuses a story’s picture or text, the other stories are still posted. The run is marked as failed, so GitHub emails you, and says which story it was. Each run tries it again until you change the story or add `instagram: false` to it.
+- To post one story by hand, run **Actions > Post to Instagram > Run workflow**, paste its address on the site and tick **Post for real**. It goes out at once, even if the day’s three are used up, and counts as one of them. News older than 60 days needs `instagram: true` first. Without the tick you only see the post.
+- To post a story that has been posted before, do the same and also tick **Post it again**. The site never repeats a story by itself.
 - Athletes, federations, shows and IF3 are tagged when the story is about them, see [below](#who-is-tagged). They get a notification.
 - Correcting a story on the site does not change the post. Edit or delete the post in Instagram.
 - The closed issue **Instagram log** is how the site remembers what it has posted. Do not delete it.

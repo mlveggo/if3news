@@ -9,8 +9,15 @@ on:
     - cron: '41 10 * * *' # daily, for stories over the daily limit and to check that the key still works
   workflow_dispatch:
     inputs:
+      story:
+        description: One story to post now, as its address on the site. Leave this empty for the usual queue.
+        type: string
       post:
         description: Post for real. Leave this off to only see what would be posted.
+        type: boolean
+        default: false
+      again:
+        description: Post it again, even if this one story has been posted before.
         type: boolean
         default: false
 
@@ -50,5 +57,7 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
           BASE_PATH: ${{ vars.BASE_PATH }}
           INSTAGRAM_FROM: ${{ vars.INSTAGRAM_FROM }}
+          INSTAGRAM_STORY: ${{ inputs.story }} # free text, so never in the command above
+          INSTAGRAM_AGAIN: ${{ inputs.again }}
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}

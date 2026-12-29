@@ -25,5 +25,5 @@ export const altText = (s: Story) =>
 /** Why a story is not posted and gets no picture, if that is so. */
 export function whyNot(s: Story) {
   if (s.instagram === false) return 'the story says "instagram: false"';
-  if (!s.instagram && !isRecent(s.date)) return `the news is more than ${PICTURE_DAYS} days old`;
+  if (!s.instagram && !isRecent(s.date)) return `the news is more than ${PICTURE_DAYS} days old, so the site has no picture for it. Add "instagram: true" to the story to change that`;
 }

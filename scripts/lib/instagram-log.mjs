@@ -5,16 +5,18 @@ import { gh, issuesWith, openIssue } from './github.mjs';
 const BOT = 'github-actions[bot]', LABEL = 'instagram', LOG = '<!-- instagram-log -->', KEY = '<!-- instagram-key -->';
 const KEEP = 150, REMIND_AFTER_DAYS = 45, KEY_DAYS = 60;
 const intro = `${LOG}
-Stories the site has posted to Instagram. The workflow reads this list so that it never posts a story twice, so please do not delete this issue.
+Stories the site has posted to Instagram. The workflow reads this list so that it never posts a story twice by itself, so please do not delete this issue.
 
-A line that says **check by hand** means Instagram never confirmed the post. Look at the account. If the post is not there, delete the line, and the story is tried again.
+A line that says **check by hand** means Instagram never confirmed the post. Look at the account. If the post is not there, delete the line, so that the story can be posted again.
 `;
 
 const plain = (s) => s.replace(/[\[\]<>@`]/g, '').replace(/\s+/g, ' ');
 const line = (p) => `- ${p.day} [${plain(p.title)}](${p.url}): ${p.post ? `[posted](${p.post})` : p.done ? 'posted' : '**check by hand**'} <!-- ${p.slug} -->`;
 
-/** { slug: day } for every story in the log. */
-export const readLog = (body) => Object.fromEntries([...body.matchAll(/^- (\d{4}-\d\d-\d\d) .*<!-- (\S+) -->\s*$/gm)].map((m) => [m[2], m[1]]));
+/** [slug, day] for every line in the log, newest first. */
+const entries = (body) => [...body.matchAll(/^- (\d{4}-\d\d-\d\d) .*<!-- (\S+) -->\s*$/gm)].map((m) => [m[2], m[1]]);
+/** { slug: day } for every story in the log, with the newest day. */
+export const readLog = (body) => Object.fromEntries(entries(body).reverse());
 
 export async function openLog() {
   const mine = (await issuesWith(LABEL)).filter((i) => i.user?.login === BOT);
@@ -22,10 +24,18 @@ export async function openLog() {
   const save = (body) => gh(`/issues/${log.number}`, { method: 'PATCH', body: JSON.stringify({ body }) });
   return {
     posted: () => readLog(log?.body ?? ''),
-    /** Writes or replaces the line of one story. Old lines are dropped, except for the stories in `chosen`, which can be posted at any age. */
-    async write(post, chosen) {
-      const lines = (log.body.match(/^- .*$/gm) ?? []).filter((l) => !l.trimEnd().endsWith(`<!-- ${post.slug} -->`));
-      const kept = lines.filter((l, i) => i < KEEP - 1 || chosen.has(l.match(/<!-- (\S+) -->\s*$/)?.[1]));
+    /** How many posts were made that day, by the queue and by hand. */
+    count: (day) => entries(log?.body ?? '').filter((e) => e[1] === day).length,
+    /**
+     * Adds a line for a post. Once the post is confirmed, that line is replaced. A story that is posted
+     * again gets a line of its own, so the older one still counts if a person deletes the new one.
+     * Old lines are dropped, except for the stories in `keep`, which could be posted again.
+     */
+    async write(post, keep) {
+      const lines = log.body.match(/^- .*$/gm) ?? [];
+      const waiting = post.done ? lines.indexOf(line({ ...post, done: false, post: undefined })) : -1;
+      if (waiting >= 0) lines.splice(waiting, 1);
+      const kept = lines.filter((l, i) => i < KEEP - 1 || keep.has(l.match(/<!-- (\S+) -->\s*$/)?.[1]));
       log.body = `${intro}\n${[line(post), ...kept].join('\n')}\n`;
       await save(log.body);
     },
