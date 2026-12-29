@@ -63,7 +63,7 @@ Many federations will not have GitHub accounts, so add a form service before inv
 
 ## Daily stories
 
-A scheduled Claude task in Anthropic’s cloud turns open news issues into one pull request a day. Its instructions are kept in the task, not in this repository.
+A scheduled Claude task in Anthropic’s cloud turns open news issues into one pull request a day. Its instructions are kept in the task, not in this repository, except the [rules for podcast episodes](podcast-stories.md).
 
 - It has no key to store and costs nothing beyond the Claude plan it runs on. A workflow here would need a paid API key as a secret.
 - A person merges, because anyone can send in news, and a false story would otherwise go straight to the site.

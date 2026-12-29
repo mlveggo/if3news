@@ -27,6 +27,8 @@ To drop a story, delete its file in the pull request before you merge, and close
 
 The task can only open websites on a list. When you add a site to `data/sources.json`, also add its address under **Allowed domains** in the task’s cloud environment. If a site is missing there, the task does not write the story, and says which address it needs.
 
+Podcast episodes have [rules of their own](docs/podcast-stories.md), which the task reads from `main`. Changing that file changes what the task does. For a podcast, the address to allow is the one of its feed.
+
 **One story right away, without waiting for the morning**
 
 1. Open the issue. Check the source and edit the fields. Collected items need a summary in your own words.
@@ -146,7 +148,7 @@ scripts/            collector, results check, approval, Instagram, site checks
 src/                pages, components, styles
 tests/              automated tests
 .github/            workflows and submission forms
-docs/               architecture and roadmap
+docs/               architecture, roadmap and rules for podcast stories
 ```
 
 ## Settings
