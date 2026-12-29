@@ -5,8 +5,8 @@ date: 2026-12-20
 category: "interviews-features"
 origin: "independent"
 region: "south-america"
-organization: "IF3 Global News"
-sourceName: "IF3 Global News"
+organization: "IF3 News"
+sourceName: "IF3 News"
 country: "Meridia"
 ---
 

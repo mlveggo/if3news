@@ -50,7 +50,7 @@ test('robots.txt rules', () => {
   assert.equal(robotsAllows(t, '/private/x'), false);
   assert.equal(robotsAllows(t, '/private/news/1'), true);
   assert.equal(robotsAllows(t, '/a.pdf'), false);
-  assert.equal(robotsAllows('User-agent: IF3GlobalNewsBot\nDisallow: /\n\nUser-agent: *\nAllow: /', '/'), false);
+  assert.equal(robotsAllows('User-agent: IF3NewsBot\nDisallow: /\n\nUser-agent: *\nAllow: /', '/'), false);
   assert.equal(robotsAllows('', '/'), true);
 });
 

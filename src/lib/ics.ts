@@ -14,7 +14,8 @@ function fold(line: string) {
 }
 
 export function toIcs(events: IcsEvent[], name: string, stamp: Date) {
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IF3 Global News//Calendar//EN', `X-WR-CALNAME:${esc(name)}`];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IF3 News//Calendar//EN', `X-WR-CALNAME:${esc(name)}`];
+  // The ids keep the old name of the site. New ones would show every event twice in calendars that already have them.
   for (const e of events) {
     const after = new Date(+(e.end ?? e.start) + 864e5); // DTEND is exclusive
     const status = { confirmed: 'CONFIRMED', cancelled: 'CANCELLED' }[e.status] ?? 'TENTATIVE';

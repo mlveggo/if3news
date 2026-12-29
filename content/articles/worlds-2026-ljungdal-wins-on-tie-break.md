@@ -5,7 +5,7 @@ date: 2026-12-13
 category: world-championships
 origin: independent
 region: global
-organization: "IF3 Global News"
+organization: "IF3 News"
 sourceName: "IF3 final results, Glasgow 2026"
 sourceUrl: "https://united-kingdom.thesport.fit/worlds/2026-if3-seniors-juniors-worlds"
 lead: true

@@ -42,7 +42,7 @@ const handleOf = (f: Federation) => f.social?.map((s) => s.url.match(/^https:\/\
 
 /** Athletes first, then whoever published it, the federations it is about, and IF3. */
 export function accountsFor(s: Tagged, federations: Federation[], list: Account[]) {
-  const ours = (text: string) => text.replaceAll('IF3 Global News', '');
+  const ours = (text: string) => text.replace(/IF3 News\b/g, '');
   const headline = ours(`${s.title}. ${s.summary}`), by = ours(`${s.sourceName}. ${s.organization ?? ''}`), all = `${headline} ${ours(s.body ?? '')}`;
   const people = SENSITIVE.test(all) ? [] : list.filter((a) => a.person && has(all, a.name)).sort((a, b) => all.indexOf(a.name) - all.indexOf(b.name));
   const others = list.filter((a) => !a.person && [a.name, ...a.also].some((n) => has(`${headline} ${by}`, n)));

@@ -44,7 +44,7 @@ test('tags: athletes, the show, the federations and IF3, depending on the story'
   assert.deepEqual(tags({ title: 'New episode', sourceName: 'A Show', organization: 'A Show' }), ['a_show']);
   assert.deepEqual(tags({ title: 'TST3F and Quietland agree' }), ['testland.f3']);
   // Our own name is not IF3's, part of a name is not the name, and a short name can belong to someone else.
-  assert.deepEqual(tags({ title: 'A meeting', sourceName: 'IF3 Global News', organization: 'IF3 Global News', summary: 'Al Bergström and Zoë Eklund met at F3 Somewhere.' }), []);
+  assert.deepEqual(tags({ title: 'A meeting', sourceName: 'IF3 News', organization: 'IF3 News', summary: 'Al Bergström and Zoë Eklund met at F3 Somewhere.' }), []);
 });
 test('tags: no athlete is tagged in a story about doping, a ban, an injury or a death', () => {
   for (const bad of ['tested positive in a doping control', 'was suspended', 'got a four-year ban', 'died in hospital', 'was injured'])

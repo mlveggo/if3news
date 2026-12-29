@@ -1,17 +1,17 @@
 ---
-title: "IF3 Global News opens for submissions"
+title: "IF3 News opens for submissions"
 summary: "A new independent site for international functional fitness is live. National federations, organizers and athletes can send news from today."
 date: 2026-12-27
 category: interviews-features
 origin: notice
 region: global
-organization: IF3 Global News
-sourceName: IF3 Global News
+organization: IF3 News
+sourceName: IF3 News
 ---
 
 News about international functional fitness is spread across the IF3 website, national federation sites, social media, results platforms and streaming services. Following the sport beyond your own country means checking all of them.
 
-IF3 Global News is being built to put that in one place: who won, what is coming up, who has been selected, what federations are deciding, and where to watch.
+IF3 News is being built to put that in one place: who won, what is coming up, who has been selected, what federations are deciding, and where to watch.
 
 ## Independent
 

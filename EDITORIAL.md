@@ -1,7 +1,7 @@
 # Editorial principles
 
 ## Identity
-IF3 Global News is an independent news project. It is not the official website, publication or communication channel of the International Functional Fitness Federation (IF3), and it does not speak on behalf of IF3 or any national federation.
+IF3 News is an independent news project. It is not the official website, publication or communication channel of the International Functional Fitness Federation (IF3), and it does not speak on behalf of IF3 or any national federation.
 
 ## Coverage
 We aim to cover:

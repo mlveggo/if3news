@@ -5,8 +5,8 @@ date: 2026-12-27
 category: interviews-features
 origin: notice
 region: global
-organization: IF3 Global News
-sourceName: IF3 Global News
+organization: IF3 News
+sourceName: IF3 News
 ---
 
 Each story names its original source and carries one of these labels.

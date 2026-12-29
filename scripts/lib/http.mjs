@@ -1,4 +1,4 @@
-export const AGENT = 'IF3GlobalNewsBot';
+export const AGENT = 'IF3NewsBot';
 const UA = `${AGENT}/0.1 (+https://github.com/Mlveggo/if3news)`;
 const MAX = 6_000_000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

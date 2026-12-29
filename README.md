@@ -1,4 +1,4 @@
-# IF3 Global News
+# IF3 News
 
 Independent news on international functional fitness. Not affiliated with or endorsed by IF3.
 

@@ -18,13 +18,13 @@ body:
     id: publisher
     attributes:
       label: Original publisher
-      description: Who first published this? Choose IF3 Global News only for our own reporting.
+      description: Who first published this? Choose IF3 News only for our own reporting.
       options:
         - IF3
         - National federation
         - Competition organizer
         - Independent media
-        - IF3 Global News
+        - IF3 News
     validations:
       required: true
   - type: input

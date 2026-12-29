@@ -6,7 +6,7 @@ category: world-championships
 origin: independent
 region: oceania
 country: "Australia"
-organization: "IF3 Global News"
+organization: "IF3 News"
 federation: australia
 sourceName: "IF3 final results, Brisbane 2025"
 sourceUrl: "https://if3.thesport.fit/worlds/2025-masters-world-championships"
