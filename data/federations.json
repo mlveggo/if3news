@@ -419,6 +419,10 @@
     "rss": "https://gymdanmark.dk/feed/",
     "social": [
       {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/gymdanmark/"
+      },
+      {
         "label": "Facebook",
         "url": "https://www.facebook.com/GymDanmark"
       }
@@ -1573,7 +1577,12 @@
       "checkedOn": "2026-12-27"
     },
     "website": "https://www.swissfunctionalfitness.ch/",
-    "social": [],
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/swissfunctionalfitness/"
+      }
+    ],
     "numbers": {
       "clubs": {
         "count": 40,

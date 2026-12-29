@@ -42,6 +42,7 @@ A CMS can be added later on top of the same files.
 
 - Nothing loads from YouTube until a visitor presses play. Podcasts open in Spotify or Apple Podcasts.
 - The filters are plain CSS, made by `src/lib/media.ts`, so they work without JavaScript.
+- New podcast episodes are collected like other news and become stories. The Watch page itself is edited by hand. YouTube’s robots.txt forbids its feeds, so videos are not collected. Its official API would allow it, but needs a key.
 - Each item says who made it (IF3, a federation, the organizer or broadcaster, or an independent maker), so a fan podcast is not mistaken for an official message.
 
 ## Club and member numbers
@@ -76,6 +77,7 @@ A scheduled Claude task in Anthropic’s cloud turns open news issues into one p
 
 - **Pictures.** `src/pages/instagram/[slug].jpg.ts` draws a 1080 x 1350 JPEG for stories from the last 60 days and for older ones marked `instagram: true`, in the style of the share pictures. We have no rights to the federations’ photos. Instagram fetches the picture from the site, so a story waits until its picture is public.
 - **New or old.** The day a story was merged decides, read from the Git history, because the news itself can be weeks older. A renamed story is not new. Older stories are posted only if they are marked `instagram: true`, after the new ones, and the log never forgets those.
+- **Tags.** `src/lib/tags.ts` picks accounts and hashtags from the story’s text and fields. It only knows accounts that someone has checked, because a guess could notify a stranger. An @name in the story itself never becomes a tag. Instagram takes five hashtags at most since December 2025, although Meta’s API reference still says 30.
 - **Never twice.** A closed issue holds the log. A story is written there *before* it is published, so if anything breaks in between it is left for a person. The account’s own captions are a second check only: Meta’s reference says that only Facebook Login gets them.
 - **The key** is given to one step of one workflow, which only a push to `main`, the timer or a person with write access can start. It is sent in a header, never in an address, and is taken out of error messages.
 

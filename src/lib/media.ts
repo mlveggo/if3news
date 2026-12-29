@@ -19,7 +19,7 @@ export const MAKERS = {
 const keys = <T extends object>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];
 const line = (max: number) => z.string().trim().min(3).max(max).regex(/^[^\n<>]*$/, 'plain text on one line only');
 const day = z.iso.date();
-const language = z.enum(keys(LANGUAGES));
+export const language = z.enum(keys(LANGUAGES));
 const link = z.string().regex(/^https:\/\/(open\.spotify\.com\/show\/\w{22}|www\.youtube\.com\/(@[\w.-]+|channel\/UC[\w-]{22}|playlist\?list=PL[\w-]+)|podcasts\.apple\.com\/[a-z]{2}\/podcast\/[\w%-]+\/id\d+)$/, 'must be a Spotify or Apple Podcasts show, or a YouTube channel or playlist');
 
 const item = z
@@ -54,6 +54,8 @@ const show = z
     relevant: z.int().positive(),
     total: z.int().positive(),
     countedOn: day,
+    /** Shown on the Instagram card of a story about the show. Only with a yes from the people who make it. */
+    cover: z.strictObject({ src: z.string().startsWith('/images/covers/'), permission: line(160), /** The yes also covers the pictures of single episodes. */ episodes: z.boolean().optional() }).optional(),
   })
   .refine((s) => s.relevant <= s.total, { message: 'has more relevant episodes than episodes' });
 
@@ -109,6 +111,10 @@ export function length(seconds: number) {
   const min = Math.max(1, Math.round(seconds / 60)), h = Math.floor(min / 60);
   return [h && `${h} h`, min % 60 && `${min % 60} min`].filter(Boolean).join(' ');
 }
+
+/** "Podcast in Swedish, 1 h 42 min" */
+export const describe = (m: { kind: 'podcast' | 'video'; language: keyof typeof LANGUAGES; seconds: number }) =>
+  `${m.kind === 'video' ? 'Video' : 'Podcast'}${m.language === 'zxx' || m.language === 'und' ? '' : ` in ${LANGUAGES[m.language]}`}, ${length(m.seconds)}`;
 
 /**
  * Filter rules in plain CSS, so the buttons work without JavaScript: a row

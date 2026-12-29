@@ -8,6 +8,7 @@ import test from 'node:test';
 import { promisify } from 'node:util';
 import { parse } from 'yaml';
 import { altText, caption, isRecent, whyNot } from '../src/lib/instagram.ts';
+import { accountsFor, hashtagsFor, parseAccounts } from '../src/lib/tags.ts';
 import { address } from '../scripts/lib/instagram-api.mjs';
 import { readLog } from '../scripts/lib/instagram-log.mjs';
 
@@ -17,12 +18,53 @@ const BOT = { login: 'github-actions[bot]' };
 const day = (ago) => new Date(Date.now() - ago * 864e5).toISOString().slice(0, 10);
 const story = (o = {}) => ({ title: 'Testland names its team', summary: 'Ten athletes will travel to the championships.', date: day(3), country: 'Testland', sourceName: 'Test Federation', ...o });
 
-test('caption: headline, summary, source, address and independence, within Instagram’s limits', () => {
-  const text = caption(story({ title: 'T'.repeat(140), summary: 'S'.repeat(320) }), 'https://a.test/news/x/');
-  for (const part of ['T'.repeat(140), 'S'.repeat(320), 'Source: Test Federation', 'https://a.test/news/x/', 'not run by IF3']) assert.ok(text.includes(part), part);
-  assert.ok(text.length <= 2200 && text.match(/#\w/g).length <= 30);
+test('caption: headline, summary, source, address, independence and tags, within Instagram’s limits', () => {
+  const s = story({ title: 'T'.repeat(140), summary: 'S'.repeat(320), media: { kind: 'podcast', language: 'sv', seconds: 6132 } });
+  const text = caption(s, 'https://a.test/news/x/', Array.from({ length: 10 }, (_, i) => `${'a'.repeat(29)}${i}`), hashtagsFor(s));
+  for (const part of ['T'.repeat(140), 'S'.repeat(320), 'Podcast in Swedish, 1 h 42 min', 'Source: Test Federation', 'https://a.test/news/x/', 'not run by IF3', `@${'a'.repeat(29)}0 @`, '#podcast']) assert.ok(text.includes(part), part);
+  assert.ok(text.length <= 2200 && text.match(/#\w/g).length <= 5);
+  assert.match(altText(s), /Podcast in Swedish, 1 h 42 min, from Test Federation\./);
 });
-test('nobody is notified: @names lose their sign', () => {
+
+const federations = [
+  { id: 'testland', country: 'Testland', shortName: 'TST3F', social: [{ url: 'https://www.facebook.com/x' }, { url: 'https://www.instagram.com/testland.f3/' }] },
+  { id: 'elsewhere', country: 'Elsewhere', shortName: 'F3', social: [{ url: 'https://www.instagram.com/elsewhere' }] },
+  { id: 'quiet', country: 'Quietland', social: [] },
+];
+const known = parseAccounts([
+  { name: 'IF3', also: ['Worlds'], handle: 'if3_test', proof: 'https://a.test/', checkedOn: '2026-12-29' },
+  { name: 'A Show', handle: 'a_show', proof: 'https://a.test/', checkedOn: '2026-12-29' },
+  { name: 'Zoë Ek', handle: 'zoe', person: 'champion', proof: 'https://a.test/', checkedOn: '2026-12-29' },
+  { name: 'Al Berg', handle: 'al', person: 'champion', proof: 'https://a.test/', checkedOn: '2026-12-29' },
+]);
+test('tags: athletes, the show, the federations and IF3, depending on the story', () => {
+  const tags = (o) => accountsFor(story({ country: undefined, ...o }), federations, known);
+  assert.deepEqual(tags({ title: 'Testland wins at Worlds', summary: 'Al Berg beat Zoë Ek on a tie-break.' }), ['al', 'zoe', 'testland.f3', 'if3_test']);
+  assert.deepEqual(tags({ federation: 'testland', title: 'New rules', body: 'Zoë Ek helped.' }), ['zoe', 'testland.f3']);
+  assert.deepEqual(tags({ title: 'New episode', sourceName: 'A Show', organization: 'A Show' }), ['a_show']);
+  assert.deepEqual(tags({ title: 'TST3F and Quietland agree' }), ['testland.f3']);
+  // Our own name is not IF3's, part of a name is not the name, and a short name can belong to someone else.
+  assert.deepEqual(tags({ title: 'A meeting', sourceName: 'IF3 Global News', organization: 'IF3 Global News', summary: 'Al Bergström and Zoë Eklund met at F3 Somewhere.' }), []);
+});
+test('tags: no athlete is tagged in a story about doping, a ban, an injury or a death', () => {
+  for (const bad of ['tested positive in a doping control', 'was suspended', 'got a four-year ban', 'died in hospital', 'was injured'])
+    assert.deepEqual(accountsFor(story({ federation: 'testland', title: 'News', summary: 'Something happened.', body: `Al Berg ${bad}.` }), federations, known), ['testland.f3'], bad);
+});
+test('tags: hashtags fit the story, five at most', () => {
+  assert.deepEqual(hashtagsFor(story({ country: 'South Korea' })), ['functionalfitness', 'if3', 'southkorea', 'functionalfitnessnews']);
+  assert.ok(!hashtagsFor(story({ summary: 'Classes from beginners to masters.' })).includes('mastersathlete'), 'mentioned in passing');
+  assert.deepEqual(hashtagsFor(story({ title: 'Masters Worlds', category: 'world-championships' })), ['functionalfitness', 'if3', 'worldchampionships', 'mastersathlete', 'testland']);
+});
+test('tags: the accounts in data/instagram.json are valid, and nobody is listed twice', async () => {
+  assert.ok(parseAccounts(JSON.parse(await readFile(new URL('../data/instagram.json', import.meta.url), 'utf8'))).length);
+  const one = { name: 'A', handle: 'a', proof: 'https://a.test/', checkedOn: '2026-12-29' };
+  assert.throws(() => parseAccounts([one]));
+  const two = { ...one, name: 'Aa', handle: 'aa' };
+  assert.throws(() => parseAccounts([two, { ...two, name: 'Bb' }]), /listed twice/);
+  assert.throws(() => parseAccounts([{ ...two, handle: '@aa' }]), /without @/);
+});
+
+test('nobody else is notified: @names in the story lose their sign', () => {
   const s = story({ title: 'Thanks @if3official', summary: 'Written by @someone, me@a.test.', sourceName: '@fed' });
   assert.ok(!/@\w/.test(caption(s, 'https://a.test/') + altText(s)));
 });

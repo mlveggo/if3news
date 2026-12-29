@@ -46,7 +46,8 @@ If something is missing, a comment says what, and the label is removed so you ca
 | `results.json` | Every podium needs a `source`. No age groups under 18. Spell a name the same way every time, or its medals are not added together. Set `federation` only on senior national championships, to show them on the federation’s page |
 | `leaderboards.json` | Links to results we cannot copy. `on` says where they are, `foundOn` is the page that lists them. Add `only` if the page has just women, men or teams |
 | `media.json` | The Watch page. Each video or episode needs a YouTube, Spotify or Apple Podcasts link and one line in our own words. A person’s role needs an official page as `proof` |
-| `sources.json` | Websites to collect news from, see [below](#automatic-news-collection) |
+| `instagram.json` | Who to tag in posts on Instagram, see [below](#who-is-tagged) |
+| `sources.json` | Websites and podcasts to collect news from, see [below](#automatic-news-collection) |
 | `results-pages.json` | Official pages to check for new results, see [below](#daily-check-for-new-results) |
 
 A source is `{ "name": "...", "url": "https://...", "checkedOn": "2027-01-15" }`. Field lists are in `src/content.config.ts`, for `media.json` in `src/lib/media.ts` and for `leaderboards.json` in `src/lib/results.ts`. Complete examples are in `demo/`, except for `leaderboards.json`.
@@ -63,6 +64,10 @@ A source is `{ "name": "...", "url": "https://...", "checkedOn": "2027-01-15" }`
 1. Run **Actions > Check a news source** with a website address. It reports feeds, social links and news links.
 2. Add the site to `data/sources.json` with `"enabled": true`. Use `"type": "rss"` with a feed address, or `"type": "page"` with a `linkPattern` (a regular expression matching the site's news links). If those are short links that lead on to another address, add `"resolveLinks": true`.
 3. **Collect news** runs every six hours and opens one issue per new item.
+
+**Podcasts:** use `"type": "podcast"` with the address of the show’s feed. Only episodes whose title or show notes mention our sport are collected, such as IF3, a federation or a championship. YouTube does not allow its feeds to be read by robots, so new videos have to be added by hand.
+
+A story about an episode or a video has `media` with `kind` (`podcast` or `video`), `language` and `seconds`. `sourceName` is the show, spelled as in `media.json`, and `sourceUrl` is where to play it. Its Instagram card says what it is. The show’s cover is added if `shows` in `media.json` has a `cover` for it, which needs a yes from the people who make the show. If the yes also covers pictures of single episodes, set `"episodes": true` in `cover`. The card then uses the episode’s own picture when the feed has one.
 
 The collector obeys robots.txt, waits between requests and stores only headline, link and date. It never publishes. Read a site's terms before enabling it.
 
@@ -85,6 +90,7 @@ Off until you turn it on. When it is on, each new story is posted as a yellow te
 - Only stories merged on or after your start date, with news from the last 60 days. A story that has waited a week is dropped.
 - To post an older story too, add `instagram: true` to it. These are posted when there is room after the new ones, latest news first, however old they are.
 - To keep a story off Instagram, add `instagram: false` to it before you merge.
+- Athletes, federations, shows and IF3 are tagged when the story is about them, see [below](#who-is-tagged). They get a notification.
 - Correcting a story on the site does not change the post. Edit or delete the post in Instagram.
 - The closed issue **Instagram log** is how the site remembers what it has posted. Do not delete it.
 
@@ -97,6 +103,14 @@ Off until you turn it on. When it is on, each new story is posted as a yellow te
 5. Here on GitHub, under **Settings > Secrets and variables > Actions > Secrets**, save it as `INSTAGRAM_TOKEN`. Anyone with this key can post as you, so paste it nowhere else.
 6. Run **Actions > Post to Instagram > Run workflow** with the box left empty. This is a dry run. It shows the pictures and texts, and the log says whether the key works.
 7. To turn it on, add the variable `INSTAGRAM_FROM` with a start date, for example `2027-01-15`. Delete the variable to turn it off.
+
+### Who is tagged
+
+Tags are added by themselves. Federations are found through the Instagram address in `data/federations.json`, and everyone else through `data/instagram.json`. A name that is in neither is left untagged.
+
+To add someone, write `name` as in our stories, `handle` without @, `proof` and `checkedOn`. For athletes, also write in `person` what they are known for. `proof` is a page that shows it is the right account, such as the federation’s or the athlete’s own. An Instagram profile with the same name is not enough. Never add anyone under 18.
+
+No athlete is tagged in stories about doping, bans, injuries or deaths. Check the tags in a dry run if you are unsure.
 
 ### Renew the Instagram key
 

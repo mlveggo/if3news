@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { altText, caption, whyNot } from '../src/lib/instagram.ts';
+import { accountsFor, hashtagsFor, parseAccounts } from '../src/lib/tags.ts';
 import { instagram, isOlderKind } from './lib/instagram-api.mjs';
 import { openLog } from './lib/instagram-log.mjs';
 
@@ -40,12 +41,14 @@ async function stories(since) {
   const dates = added(), list = [];
   for (const file of (await readdir(dir)).filter((f) => f.endsWith('.md'))) {
     if (!dates[file]) continue;
-    const [, front] = (await readFile(join(dir, file), 'utf8')).split(/^---$/m);
+    const [, front, ...body] = (await readFile(join(dir, file), 'utf8')).split(/^---$/m);
     const slug = file.slice(0, -3), data = parse(front), merged = +new Date(dates[file]), isNew = merged >= since;
-    if (!data.draft && (isNew || data.instagram)) list.push({ ...data, slug, isNew, order: isNew ? merged : -new Date(data.date), url: new URL(`news/${slug}/`, site).href, picture: new URL(`instagram/${slug}.jpg`, site).href, why: whyNot(data) });
+    if (!data.draft && (isNew || data.instagram)) list.push({ ...data, body: body.join(''), slug, isNew, order: isNew ? merged : -new Date(data.date), url: new URL(`news/${slug}/`, site).href, picture: new URL(`instagram/${slug}.jpg`, site).href, why: whyNot(data) });
   }
   return list.sort((a, b) => b.isNew - a.isNew || a.order - b.order || a.slug.localeCompare(b.slug));
 }
+
+const json = async (name) => JSON.parse(await readFile(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
 
 /** Instagram fetches the picture itself, so it has to be public first. */
 async function isPublic(url) {
@@ -84,13 +87,14 @@ async function main() {
   const done = log?.posted() ?? {};
   const all = await stories(Math.max(+new Date(from || today), now - WAIT_DAYS * 864e5));
   const chosen = new Set(all.filter((s) => s.instagram).map((s) => s.slug));
+  const federations = await json('federations'), accounts = parseAccounts(await json('instagram'));
   const waiting = all.filter((s) => !(s.slug in done) && !captions.some((c) => c.includes(`/news/${s.slug}/`)));
   let left = PER_DAY - Object.values(done).filter((day) => day === today).length;
 
   for (const s of waiting) {
     if (s.why) { console.log(`::notice::Not posted: "${s.title}", because ${s.why}.`); continue; }
     if (left <= 0) { console.log(`Waits for another day, ${PER_DAY} a day is the limit: "${s.title}"`); continue; }
-    const ready = await isPublic(s.picture), text = caption(s, s.url);
+    const ready = await isPublic(s.picture), text = caption(s, s.url, accountsFor(s, federations, accounts), hashtagsFor(s));
     if (!ready) console.log(`${post ? 'Waits' : 'Would wait'} because its picture is not on the site yet: "${s.title}"`);
     if (!post) show(s, text);
     if (post && ready) {

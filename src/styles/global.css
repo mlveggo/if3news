@@ -157,6 +157,7 @@ p { margin: 0; }
 .share button { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
 .video { aspect-ratio: 16/9; width: 100%; background: var(--ink); border: 0; display: grid; place-items: center; margin-bottom: 2rem; color: #fff; }
 iframe.video { display: block; }
+.play { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-bottom: 2rem; }
 
 /* Forms, filters, tables */
 label { font-weight: 650; display: grid; gap: .35rem; }

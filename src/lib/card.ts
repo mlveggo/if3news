@@ -7,6 +7,8 @@ const fonts = await Promise.all(['latin', 'latin-ext'].map(async (set) => ({ nam
 
 export const el = (style: object, children?: unknown) => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } });
 
+export const img = (src: string, width: number, height: number) => ({ type: 'img', props: { src, width, height } });
+
 /** The coloured weight plates of the site's logo. */
 export const plates = (width: number, height: number, gap: number, borderRadius: number) =>
   el({ gap }, ['#1b5fc1', '#1d7d4a', '#c4202f', '#f2b90c', '#f6f8f9', '#6b3f98'].map((background) => el({ background, width, height, borderRadius })));
