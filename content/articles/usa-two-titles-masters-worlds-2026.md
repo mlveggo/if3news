@@ -10,6 +10,7 @@ organization: "IF3 Global News"
 federation: united-states
 sourceName: "IF3 final results, Aruba 2026"
 sourceUrl: "https://if3.thesport.fit/worlds/2026-if3-masters-worlds"
+instagram: true
 ---
 
 Experience paid off for the United States at the Masters World Championships in Aruba. All six American medals came in classes for athletes aged 50 and over.

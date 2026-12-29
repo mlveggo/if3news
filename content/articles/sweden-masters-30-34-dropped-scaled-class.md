@@ -10,6 +10,7 @@ organization: "Swe3F"
 federation: swe3f
 sourceName: "Swe3F"
 sourceUrl: "https://swe3f.se/tavling/sm-copy/"
+instagram: true
 ---
 
 Sweden’s masters championships will no longer have a class for men and women aged 30–34. Swe3F says the age group is already strongly represented at senior level and does not fit its idea of masters sport.

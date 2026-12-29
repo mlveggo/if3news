@@ -10,6 +10,7 @@ organization: "Canadian Functional Fitness Federation (CF3)"
 federation: canada
 sourceName: "CF3"
 sourceUrl: "https://cf3.thesport.fit/news/2026-seniors-juniors-worlds-results"
+instagram: true
 ---
 
 Canada was twice as close as you can get to a world title in Glasgow. Two of its juniors finished level on points with the winner, and both had to settle for silver on the tie-break.

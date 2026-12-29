@@ -8,6 +8,7 @@ region: global
 organization: "IF3 Global News"
 sourceName: "IF3 event page, Junior and Masters Worlds 2027"
 sourceUrl: "https://if3.thesport.fit/f/south-korea/event/2027-if3-masters-worlds"
+instagram: true
 ---
 
 IF3’s event pages list two hosts for the 2027 World Championships.

@@ -28,21 +28,30 @@ export function cleanUrl(href, base) {
 
 const isoDay = (v) => { const d = new Date(plain(v)); return isNaN(d) ? undefined : d.toISOString().slice(0, 10); };
 
+/** Some podcast feeds link only to the sound file. On Buzzsprout, the episode's page has the same address without ".mp3". */
+const pageOf = (i) => plain(i.link?.[0]) || (/^https?:/.test(plain(i.guid)) ? plain(i.guid) : plain(i.enclosure?.['@url']).replace(/\.mp3$/, ''));
+
 /** RSS 2.0, RSS 1.0 and Atom → [{ title, url, date }] */
-/** `withText` adds the text of each article, for pages where the headline alone does not say enough. */
+/** `withText` adds the text of each article, for pages where the headline alone does not say enough, and the picture of a podcast episode. */
 export function parseFeed(xml, base, withText = false) {
   const doc = parser.parse(xml);
   const items = doc.rss?.channel?.item ?? doc['rdf:RDF']?.item;
   const entries = doc.feed?.entry;
   if (!doc.rss && !doc['rdf:RDF'] && !doc.feed) throw new Error('not an RSS or Atom feed');
   const out = items
-    ? items.map((i) => ({ title: plain(i.title), url: cleanUrl(plain(i.link?.[0]) || i.guid, base), date: isoDay(i.pubDate ?? i['dc:date']), ...(withText && { text: `${plain(i.description)} ${plain(i['content:encoded'])}` }) }))
+    ? items.map((i) => ({ title: plain(i.title), url: cleanUrl(pageOf(i), base), date: isoDay(i.pubDate ?? i['dc:date']), ...(withText && { text: `${plain(i.description)} ${plain(i['content:encoded'])}`, image: i['itunes:image']?.['@href'] }) }))
     : (entries ?? []).map((e) => {
         const l = (e.link ?? []).find((x) => !x['@rel'] || x['@rel'] === 'alternate') ?? e.link?.[0];
         return { title: plain(e.title), url: cleanUrl(l?.['@href'], base), date: isoDay(e.published ?? e.updated), ...(withText && { text: `${plain(e.summary)} ${plain(e.content)}` }) };
       });
   return out.filter((i) => i.title && i.url);
 }
+
+// Podcasts about training talk about our sport now and then. These words show when: IF3, the federations, their
+// championships and series, and the national teams. VM, EM, SM, NM and WM are championships in Swedish, Norwegian and German.
+const SPORT = /\bif3\b|fun[ck]tion(?:al|ell)\w*[ -]fitness|\b(?:swe3f|nor3f|dbvff|hunf3|usaff|cf3|bf3)\b|club ?series|landslag|nationalmannschaft|bundestrainer|national team|(?:world|european|pan-american|asian) championship/i;
+const CHAMPIONSHIP = /\b(?:VM|EM|SM|NM|WM)\b/;
+export const isOurSport = (text) => SPORT.test(text) || CHAMPIONSHIP.test(text);
 
 const attr = (tag, name) => tag.match(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i'))?.slice(1).find((x) => x !== undefined);
 

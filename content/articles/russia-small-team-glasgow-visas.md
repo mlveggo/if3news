@@ -11,6 +11,7 @@ organization: "Russian Functional Fitness Federation"
 federation: russia
 sourceName: "Russian Functional Fitness Federation"
 sourceUrl: "https://vseffm.ru/federation/news2/item/1018-chempionat-i-pervenstvo-mira-po-funktsionalnomu-mnogoboryu-sbornaya-rossii"
+instagram: true
 ---
 
 Russian athletes competed under their own flag again at the World Championships in Glasgow, but there were not many of them. The federation named five who made the trip. In July it had [said that 15 would go](https://vseffm.ru/federation/news2/item/1001-funktsionalnoe-mnogobore-s-flagom-i-gimnom).

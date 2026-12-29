@@ -8,7 +8,7 @@ import test from 'node:test';
 import { promisify } from 'node:util';
 import vm from 'node:vm';
 import { parse } from 'yaml';
-import { extractLinks, findFeeds, parseFeed } from '../scripts/lib/feeds.mjs';
+import { extractLinks, findFeeds, isOurSport, parseFeed } from '../scripts/lib/feeds.mjs';
 import { robotsAllows } from '../scripts/lib/http.mjs';
 import { CATEGORIES, collectedIssue, ORIGINS, parseForm, readMarker, REGIONS, slugify, toArticle, TODO } from '../scripts/lib/submissions.mjs';
 import { toIcs } from '../src/lib/ics.ts';
@@ -29,6 +29,14 @@ test('RSS: CDATA, entities, relative links, tracking parameters', () => {
 test('Atom: picks the alternate link', () => {
   const x = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title type="html">Hello world</title><link rel="self" href="https://a.test/self"/><link rel="alternate" href="https://a.test/post"/><updated>2026-05-01T00:00:00Z</updated></entry></feed>';
   assert.deepEqual(parseFeed(x), [{ title: 'Hello world', url: 'https://a.test/post', date: '2026-05-01' }]);
+});
+test('podcast feed without a link to the page: the sound file’s address without its ending', () => {
+  const x = '<rss><channel><item><title>Ep 1</title><guid isPermaLink="false">Pod-1</guid><enclosure url="https://a.test/episodes/1-first.mp3"/></item></channel></rss>';
+  assert.equal(parseFeed(x, 'https://feed.test/')[0].url, 'https://a.test/episodes/1-first');
+});
+test('podcasts: only episodes about our sport', () => {
+  for (const yes of ['IF3 Worlds recap', 'VM i Aruba - del 1', 'Allt om funktionell fitness', 'Funktionale Fitness erklärt', 'Club Series 2026', 'Ett samtal med Swe3F']) assert.ok(isOurSport(yes), yes);
+  for (const no of ['Vi pratar Hyrox', 'The CrossFit Games season', 'Mer om em dash', 'Send us a DM', 'Functional training tips']) assert.ok(!isOurSport(no), no);
 });
 test('an HTML page is not accepted as a feed', () => assert.throws(() => parseFeed('<html><body>no</body></html>')));
 test('news page links are filtered, deduplicated and http only', () => {

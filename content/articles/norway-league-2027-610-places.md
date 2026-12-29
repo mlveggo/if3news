@@ -10,6 +10,7 @@ organization: "NOR3F"
 federation: norway
 sourceName: "NOR3F"
 sourceUrl: "https://nor3f.no/nor3f-ligaen-2027/"
+instagram: true
 ---
 
 The NOR3F League is Norway’s biggest functional fitness competition and the way in to all its national championships. In 2027 it has room to send 610 athletes further, which the federation calls a record.

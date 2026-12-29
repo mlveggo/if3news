@@ -1,11 +1,7 @@
-import { readFile } from 'node:fs/promises';
-import satori from 'satori';
 import sharp from 'sharp';
+import { draw, el, page, plates } from '../../lib/card';
 import { getArticles } from '../../lib/data';
 import { ORIGINS, SITE } from '../../lib/site';
-
-const dir = 'node_modules/@fontsource/archivo/files';
-const fonts = await Promise.all(['latin', 'latin-ext'].map(async (set) => ({ name: set === 'latin' ? 'Archivo' : 'Archivo Ext', data: await readFile(`${dir}/archivo-${set}-800-normal.woff`), weight: 800 as const })));
 
 export async function getStaticPaths() {
   return [
@@ -14,15 +10,12 @@ export async function getStaticPaths() {
   ];
 }
 
-const el = (style: object, children?: unknown) => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } });
-
 export async function GET({ props }: { props: { title: string; label: string } }) {
-  const plates = ['#1b5fc1', '#1d7d4a', '#c4202f', '#f2b90c', '#f6f8f9', '#6b3f98'];
-  const card = el({ boxSizing: 'border-box', width: 1200, height: 630, background: '#ffd60a', color: '#0d0d0e', padding: 64, flexDirection: 'column', justifyContent: 'space-between', fontFamily: 'Archivo, Archivo Ext' }, [
+  const card = page(1200, 630, 64, [
     el({ fontSize: 34, }, props.label),
     el({ fontSize: props.title.length > 80 ? 60 : 76, lineHeight: 1.05, letterSpacing: -2 }, props.title),
-    el({ justifyContent: 'space-between', alignItems: 'center' }, [el({ fontSize: 38 }, SITE.name), el({ gap: 6 }, plates.map((background) => el({ background, width: 26, height: 84, borderRadius: 5 })))]),
+    el({ justifyContent: 'space-between', alignItems: 'center' }, [el({ fontSize: 38 }, SITE.name), plates(26, 84, 6, 5)]),
   ]);
-  const svg = await satori(card as never, { width: 1200, height: 630, fonts });
+  const svg = await draw(card, 1200, 630);
   return new Response(new Uint8Array(await sharp(Buffer.from(svg)).png({ palette: true }).toBuffer()), { headers: { 'Content-Type': 'image/png' } });
 }

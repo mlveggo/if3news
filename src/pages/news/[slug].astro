@@ -3,6 +3,7 @@ import { getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Origin from '../../components/Origin.astro';
 import { getArticles } from '../../lib/data';
+import { describe } from '../../lib/media';
 import { categoryName, isoDate, longDate, ORIGINS, regionName, SITE, u } from '../../lib/site';
 export async function getStaticPaths() {
   return (await getArticles()).map((article) => ({ params: { slug: article.id }, props: { article } }));
@@ -37,6 +38,7 @@ const jsonLd = {
     {a.correction && <p class="empty"><b>Correction:</b> {a.correction}</p>}
     {a.image && <figure><img src={u(a.image.src)} alt={a.image.alt} /><figcaption>Photo: {a.image.credit}</figcaption></figure>}
     {a.youtube && <div class="video" data-youtube={a.youtube}><a class="button light" href={`https://www.youtube.com/watch?v=${a.youtube}`}>Play video (loads YouTube)</a></div>}
+    {a.media && !a.youtube && <p class="play"><a class="button" href={a.sourceUrl}>{a.media.kind === 'video' ? 'Watch the video' : 'Listen to the episode'}</a><span>{describe(a.media)}</span></p>}
     <div class="prose"><Content /></div>
     <aside class="source-box" aria-label="About this story">
       <dl class="facts">

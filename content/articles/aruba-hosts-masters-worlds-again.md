@@ -10,6 +10,7 @@ organization: "Aruba Native"
 federation: aruba
 sourceName: "Aruba Native (in Papiamento)"
 sourceUrl: "https://arubanative.com/minister-gerlien-croes-aruba-a-celebra-excelencia-deportivo-durante-if3-masters-world-championships-aruba-2026/"
+instagram: true
 ---
 
 Aruba has hosted the Masters World Championships for the second time, after 2022. The competition ran for three days, 23–25 October, at Centro Deportivo Betico Croes, the old gold mill ruins at Bushiribana and other places on the island.

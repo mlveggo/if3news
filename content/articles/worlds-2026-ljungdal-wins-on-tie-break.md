@@ -9,6 +9,7 @@ organization: "IF3 Global News"
 sourceName: "IF3 final results, Glasgow 2026"
 sourceUrl: "https://united-kingdom.thesport.fit/worlds/2026-if3-seniors-juniors-worlds"
 lead: true
+instagram: true
 ---
 
 The men’s world title in Glasgow could hardly have been closer. Sweden’s Victor Ljungdal and Hungary’s Kornél Hajós both ended the 2026 IF3 World Championships on 524 points. Ljungdal took gold because the first tie-break is an athlete’s best placing in a single test, and he had won the Bodyweight test. Hajós’s best was third.

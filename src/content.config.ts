@@ -1,6 +1,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { language } from './lib/media';
 import { CATEGORIES, ORIGINS, REGIONS } from './lib/site';
 import { isYearOrDay } from './lib/numbers';
 
@@ -36,13 +37,18 @@ const articles = defineCollection({
       author: z.string().default('IF3 Global News'),
       image: z.object({ src: z.string().startsWith('/images/'), alt: z.string().min(5), credit: z.string().min(2), permission: z.string().min(5) }).optional(),
       youtube: z.string().regex(/^[\w-]{11}$/).optional(),
+      /** For a story about a podcast episode or a video. sourceName is the show, and sourceUrl is where to play it. */
+      media: z.object({ kind: z.enum(['podcast', 'video']), language, seconds: z.number().int().positive().max(24 * 3600) }).strict().optional(),
       correction: z.string().optional(),
       lead: z.boolean().default(false),
+      /** false keeps the story off Instagram. true posts it there however old it is. */
+      instagram: z.boolean().optional(),
       draft: z.boolean().default(false),
     })
     .refine((a) => a.sourceUrl || a.origin === 'independent' || a.origin === 'notice', {
       message: 'sourceUrl is required unless the article is our own reporting (independent) or an editors’ notice',
-    }),
+    })
+    .refine((a) => !a.media || a.sourceUrl, { message: 'a story with media needs a sourceUrl where it can be played' }),
 });
 
 /** One published number, as its source gives it. Never an estimate: leave the number out instead. */

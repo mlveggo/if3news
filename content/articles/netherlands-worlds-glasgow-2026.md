@@ -10,6 +10,7 @@ organization: "Nederlandse Fitnessbond"
 federation: netherlands
 sourceName: "Nederlandse Fitnessbond"
 sourceUrl: "https://fitnessbond.nl/nieuws/met-12-nederlandse-atleten-naar-het-wk-functional-fitness-in-glasgow/"
+instagram: true
 ---
 
 Twelve Dutch athletes in seven classes took part in the World Championships in Glasgow, led by national coach Michel Bakker. One of the juniors won bronze, in the 17–18 age group.

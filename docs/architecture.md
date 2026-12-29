@@ -42,6 +42,7 @@ A CMS can be added later on top of the same files.
 
 - Nothing loads from YouTube until a visitor presses play. Podcasts open in Spotify or Apple Podcasts.
 - The filters are plain CSS, made by `src/lib/media.ts`, so they work without JavaScript.
+- New podcast episodes are collected like other news and become stories. The Watch page itself is edited by hand. YouTube’s robots.txt forbids its feeds, so videos are not collected. Its official API would allow it, but needs a key.
 - Each item says who made it (IF3, a federation, the organizer or broadcaster, or an independent maker), so a fan podcast is not mistaken for an official message.
 
 ## Club and member numbers
@@ -70,6 +71,24 @@ A scheduled Claude task in Anthropic’s cloud turns open news issues into one p
 - None of the owner’s connected services are attached to it.
 - Without the task, nothing breaks: the `approved` label still turns one issue into one pull request.
 
+## Posts on Instagram
+
+`scripts/instagram.mjs` runs after each publish of `main` and once a day. It uses Meta’s official API, version 27, checked against Meta’s documentation on 29 December 2026.
+
+- **Pictures.** `src/pages/instagram/[slug].jpg.ts` draws a 1080 x 1350 JPEG for stories from the last 60 days and for older ones marked `instagram: true`, in the style of the share pictures. We have no rights to the federations’ photos. Instagram fetches the picture from the site, so a story waits until its picture is public.
+- **New or old.** The day a story was merged decides, read from the Git history, because the news itself can be weeks older. A renamed story is not new. Older stories are posted only if they are marked `instagram: true`, after the new ones, and the log never forgets those.
+- **Tags.** `src/lib/tags.ts` picks accounts and hashtags from the story’s text and fields. It only knows accounts that someone has checked, because a guess could notify a stranger. An @name in the story itself never becomes a tag. Instagram takes five hashtags at most since December 2025, although Meta’s API reference still says 30.
+- **Never twice.** A closed issue holds the log. A story is written there *before* it is published, so if anything breaks in between it is left for a person. The account’s own captions are a second check only: Meta’s reference says that only Facebook Login gets them.
+- **The key** is given to one step of one workflow, which only a push to `main`, the timer or a person with write access can start. It is sent in a header, never in an address, and is taken out of error messages.
+
+| Login type at Meta | Verdict |
+| --- | --- |
+| Unified Login | Chosen, because new apps get nothing else. Needs a business portfolio, but no Facebook Page, and no App Review for your own account. The key is made on Meta’s own page, so we need no login page. By default it never expires |
+| Instagram Login | Works too, for older apps. The key starts with `IG` and lasts 60 days, so an issue asks you to renew it, at the start and then 45 days after you closed the last one |
+| Facebook Login | Not supported. Needs a Facebook Page |
+
+The script tells the two kinds of keys apart by how they start. That Meta’s page gives new apps a key of the first kind is what the documentation says, but it has not been tried.
+
 ## Safety
 
 - Submitted text never reaches a shell, and HTML and links in it are made inert before it becomes a story.
@@ -78,6 +97,7 @@ A scheduled Claude task in Anthropic’s cloud turns open news issues into one p
 
 ## Known limits
 
+- Posting to Instagram has been tested only against a stand-in for Instagram, not the real service.
 - Search downloads one index file. Fine for a few thousand stories, then split it.
 - The results page holds every podium: 295 KB with 499 of them, 35 KB to download. Split it by year if it grows several times larger.
 - GitHub pauses scheduled workflows in public repositories after 60 days without activity.

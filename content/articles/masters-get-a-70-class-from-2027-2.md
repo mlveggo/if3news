@@ -8,6 +8,7 @@ region: global
 organization: International Functional Fitness Federation (IF3)
 sourceName: International Functional Fitness Federation (IF3)
 sourceUrl: https://functionalfitness.sport/if3-hold-10th-general-assembly-votes-to-add-70-division/
+instagram: true
 ---
 
 IF3 is adding a 70+ class for masters, starting with the 2027 season. Nobody voted against it at the General Assembly in Scotland on 11 December.

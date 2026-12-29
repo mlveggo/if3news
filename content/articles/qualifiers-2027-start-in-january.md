@@ -8,6 +8,7 @@ region: europe
 organization: "IF3 Global News"
 sourceName: "Swiss Functional Fitness, Swe3F and NOR3F"
 sourceUrl: "https://www.swissfunctionalfitness.ch/events"
+instagram: true
 ---
 
 The holidays are barely over before the first national qualifiers of 2027 begin. If you want to compete at a national championship next year, these are the first dates to know in Europe.

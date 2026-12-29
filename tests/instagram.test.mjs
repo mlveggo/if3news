@@ -1,0 +1,323 @@
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { promisify } from 'node:util';
+import { parse } from 'yaml';
+import { altText, caption, isRecent, whyNot } from '../src/lib/instagram.ts';
+import { accountsFor, hashtagsFor, parseAccounts } from '../src/lib/tags.ts';
+import { address } from '../scripts/lib/instagram-api.mjs';
+import { readLog } from '../scripts/lib/instagram-log.mjs';
+
+const run = promisify(execFile);
+const KEY = 'EAAsecret' + 'x1Y2'.repeat(30), OLDER_KEY = 'IGAAsecret' + 'x1Y2'.repeat(30);
+const BOT = { login: 'github-actions[bot]' };
+const day = (ago) => new Date(Date.now() - ago * 864e5).toISOString().slice(0, 10);
+const story = (o = {}) => ({ title: 'Testland names its team', summary: 'Ten athletes will travel to the championships.', date: day(3), country: 'Testland', sourceName: 'Test Federation', ...o });
+
+test('caption: headline, summary, source, address, independence and tags, within Instagram’s limits', () => {
+  const s = story({ title: 'T'.repeat(140), summary: 'S'.repeat(320), media: { kind: 'podcast', language: 'sv', seconds: 6132 } });
+  const text = caption(s, 'https://a.test/news/x/', Array.from({ length: 10 }, (_, i) => `${'a'.repeat(29)}${i}`), hashtagsFor(s));
+  for (const part of ['T'.repeat(140), 'S'.repeat(320), 'Podcast in Swedish, 1 h 42 min', 'Source: Test Federation', 'https://a.test/news/x/', 'not run by IF3', `@${'a'.repeat(29)}0 @`, '#podcast']) assert.ok(text.includes(part), part);
+  assert.ok(text.length <= 2200 && text.match(/#\w/g).length <= 5);
+  assert.match(altText(s), /Podcast in Swedish, 1 h 42 min, from Test Federation\./);
+});
+
+const federations = [
+  { id: 'testland', country: 'Testland', shortName: 'TST3F', social: [{ url: 'https://www.facebook.com/x' }, { url: 'https://www.instagram.com/testland.f3/' }] },
+  { id: 'elsewhere', country: 'Elsewhere', shortName: 'F3', social: [{ url: 'https://www.instagram.com/elsewhere' }] },
+  { id: 'quiet', country: 'Quietland', social: [] },
+];
+const known = parseAccounts([
+  { name: 'IF3', also: ['Worlds'], handle: 'if3_test', proof: 'https://a.test/', checkedOn: '2026-12-29' },
+  { name: 'A Show', handle: 'a_show', proof: 'https://a.test/', checkedOn: '2026-12-29' },
+  { name: 'Zoë Ek', handle: 'zoe', person: 'champion', proof: 'https://a.test/', checkedOn: '2026-12-29' },
+  { name: 'Al Berg', handle: 'al', person: 'champion', proof: 'https://a.test/', checkedOn: '2026-12-29' },
+]);
+test('tags: athletes, the show, the federations and IF3, depending on the story', () => {
+  const tags = (o) => accountsFor(story({ country: undefined, ...o }), federations, known);
+  assert.deepEqual(tags({ title: 'Testland wins at Worlds', summary: 'Al Berg beat Zoë Ek on a tie-break.' }), ['al', 'zoe', 'testland.f3', 'if3_test']);
+  assert.deepEqual(tags({ federation: 'testland', title: 'New rules', body: 'Zoë Ek helped.' }), ['zoe', 'testland.f3']);
+  assert.deepEqual(tags({ title: 'New episode', sourceName: 'A Show', organization: 'A Show' }), ['a_show']);
+  assert.deepEqual(tags({ title: 'TST3F and Quietland agree' }), ['testland.f3']);
+  // Our own name is not IF3's, part of a name is not the name, and a short name can belong to someone else.
+  assert.deepEqual(tags({ title: 'A meeting', sourceName: 'IF3 Global News', organization: 'IF3 Global News', summary: 'Al Bergström and Zoë Eklund met at F3 Somewhere.' }), []);
+});
+test('tags: no athlete is tagged in a story about doping, a ban, an injury or a death', () => {
+  for (const bad of ['tested positive in a doping control', 'was suspended', 'got a four-year ban', 'died in hospital', 'was injured'])
+    assert.deepEqual(accountsFor(story({ federation: 'testland', title: 'News', summary: 'Something happened.', body: `Al Berg ${bad}.` }), federations, known), ['testland.f3'], bad);
+});
+test('tags: hashtags fit the story, five at most', () => {
+  assert.deepEqual(hashtagsFor(story({ country: 'South Korea' })), ['functionalfitness', 'if3', 'southkorea', 'functionalfitnessnews']);
+  assert.ok(!hashtagsFor(story({ summary: 'Classes from beginners to masters.' })).includes('mastersathlete'), 'mentioned in passing');
+  assert.deepEqual(hashtagsFor(story({ title: 'Masters Worlds', category: 'world-championships' })), ['functionalfitness', 'if3', 'worldchampionships', 'mastersathlete', 'testland']);
+});
+test('tags: the accounts in data/instagram.json are valid, and nobody is listed twice', async () => {
+  assert.ok(parseAccounts(JSON.parse(await readFile(new URL('../data/instagram.json', import.meta.url), 'utf8'))).length);
+  const one = { name: 'A', handle: 'a', proof: 'https://a.test/', checkedOn: '2026-12-29' };
+  assert.throws(() => parseAccounts([one]));
+  const two = { ...one, name: 'Aa', handle: 'aa' };
+  assert.throws(() => parseAccounts([two, { ...two, name: 'Bb' }]), /listed twice/);
+  assert.throws(() => parseAccounts([{ ...two, handle: '@aa' }]), /without @/);
+});
+
+test('nobody else is notified: @names in the story lose their sign', () => {
+  const s = story({ title: 'Thanks @if3official', summary: 'Written by @someone, me@a.test.', sourceName: '@fed' });
+  assert.ok(!/@\w/.test(caption(s, 'https://a.test/') + altText(s)));
+});
+test('alt text says what the picture says', () => {
+  assert.match(altText(story({ date: '2026-11-18' })), /Testland · 18 November 2026\. Testland names its team\. Ten athletes/);
+  assert.match(altText(story({ title: 'What now?' })), /What now\? Ten/);
+  assert.ok(altText(story({ summary: 'S'.repeat(2000) })).length <= 1000);
+});
+test('only old news and stories marked by the editor are held back', () => {
+  assert.equal(whyNot(story({ title: 'Four-year doping ban after pairs competition' })), undefined);
+  assert.match(whyNot(story({ instagram: false })), /instagram: false/);
+  assert.match(whyNot(story({ date: day(61) })), /60 days/);
+  assert.equal(whyNot(story({ date: day(300), instagram: true })), undefined);
+  assert.ok(isRecent(day(59)) && !isRecent(day(61)));
+});
+
+// A stand-in for Instagram, GitHub and the site, with a real Git history of stories.
+async function world(t) {
+  const w = { issues: [], posts: [], containers: [], calls: [], pictures: new Set(), captions: true, status: 'FINISHED', key: KEY, accounts: [{ id: '178', username: 'test_account' }] };
+  const server = createServer(async (req, res) => {
+    let raw = ''; for await (const c of req) raw += c;
+    const body = raw ? JSON.parse(raw) : {}, [path, query = ''] = req.url.split('?');
+    const send = (x, code = 200) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(x)); };
+    if (path.startsWith('/instagram/')) { res.writeHead(w.pictures.has(path.slice(11, -4)) ? 200 : 404, { 'content-type': 'image/jpeg' }); return res.end('jpg'); }
+    if (path.startsWith('/repos/o/r/issues')) {
+      const n = Number(path.split('/')[5]);
+      if (req.method === 'GET') return send(w.issues);
+      if (req.method === 'PATCH') return send(Object.assign(w.issues[n - 1], body));
+      w.issues.push({ number: w.issues.length + 1, user: BOT, state: 'open', created_at: new Date().toISOString(), closed_at: null, ...body });
+      return send(w.issues.at(-1), 201);
+    }
+    // Everything else is Instagram.
+    w.calls.push(`${req.method} ${req.url}`);
+    if (req.headers.authorization !== `Bearer ${w.key}`) return send({ error: { code: 190, message: `Malformed access token ${req.headers.authorization}` } }, 400);
+    if (w.refuse?.test(path)) return send({ error: { code: 4, error_subcode: 2207051, message: `Restricted ${KEY} and ${KEY.slice(0, 60)}` } }, 400);
+    if (path === '/ig/me/assigned_instagram_accounts' && w.key === KEY) return send({ data: w.accounts });
+    if (path === '/ig/me' && w.key === OLDER_KEY) return send({ data: [{ user_id: '178', username: 'test_account' }] });
+    if (path === '/ig/178/media' && req.method === 'GET') return send({ data: w.posts.map((p) => ({ id: p.id, ...(w.captions && { caption: p.caption }) })) });
+    if (path === '/ig/178/media') { w.containers.push(body); return send({ id: String(w.containers.length) }); }
+    if (path === '/ig/178/media_publish') {
+      // The log must already hold the story when it is published.
+      w.logged = readLog(w.issues[0].body); w.sent = path;
+      w.posts.unshift({ id: String(900 + w.posts.length), ...w.containers[body.creation_id - 1] });
+      return w.lost ? send({ error: { code: -1, message: 'server error' } }, 500) : send({ id: w.posts[0].id });
+    }
+    if (query === 'fields=status_code') return send({ status_code: w.lost === 'published' && w.sent ? 'PUBLISHED' : w.status });
+    if (query === 'fields=permalink') return send({ permalink: `https://www.instagram.com/p/${path.split('/')[2]}/` });
+    send({ error: { message: 'unknown path' } }, 404);
+  }).listen(0, '127.0.0.1');
+  await new Promise((r) => server.once('listening', r));
+  const at = `http://127.0.0.1:${server.address().port}`, dir = await mkdtemp(join(tmpdir(), 'ig-'));
+  t.after(async () => { server.close(); await rm(dir, { recursive: true, force: true }); });
+  const git = (args, ago = 0) => {
+    const when = new Date(Date.now() - ago * 864e5).toISOString();
+    return run('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@a.test', '-c', 'commit.gpgsign=false', ...args], { env: { ...process.env, GIT_AUTHOR_DATE: when, GIT_COMMITTER_DATE: when } });
+  };
+  await git(['init', '-q']);
+  /** Merges stories `ago` days ago. Their own date is older, as in real life. */
+  w.merge = async (ago, list) => {
+    for (const [slug, o] of Object.entries(list)) {
+      const s = story({ title: `Story ${slug}`, ...o });
+      await writeFile(join(dir, `${slug}.md`), `---\n${Object.entries(s).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join('\n')}\n---\n\nText of ${slug}.\n`);
+      w.pictures.add(slug);
+    }
+    await git(['add', '-A']); await git(['commit', '-qm', 'stories'], ago);
+  };
+  w.git = git; w.dir = dir;
+  w.go = async (args = ['--post'], more = {}) => {
+    const env = { ...process.env, NO_PROXY: '*', no_proxy: '*', ARTICLES_DIR: dir, SITE_URL: at, BASE_PATH: '/', WAIT_SCALE: '0', INSTAGRAM_API_URL: `${at}/ig`, INSTAGRAM_FROM: day(5), INSTAGRAM_TOKEN: w.key, GITHUB_ACTIONS: 'true', GITHUB_API_URL: at, GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 't', GITHUB_STEP_SUMMARY: '', ...more };
+    const r = await run('node', ['scripts/instagram.mjs', ...args], { env }).catch((e) => e);
+    const out = r.stdout + r.stderr;
+    assert.ok(!out.includes(w.key.slice(0, 41)), 'the key is in the output');
+    assert.ok(!JSON.stringify(w.issues).includes(w.key.slice(0, 41)), 'the key is in an issue');
+    return { out, code: r.code ?? 0 };
+  };
+  w.titles = () => w.posts.map((p) => p.caption.split('\n')[0]).reverse();
+  return w;
+}
+
+test('posts new stories once, oldest first, three a day', async (t) => {
+  const w = await world(t);
+  await w.merge(20, { ancient: {} });
+  await w.merge(2, { b: {}, a: {}, off: { instagram: false }, draft: { draft: true } });
+  await w.merge(1, { c: {}, d: {} });
+  const first = await w.go();
+  assert.equal(first.code, 0, first.out);
+  assert.deepEqual(w.titles(), ['Story a', 'Story b', 'Story c']);
+  assert.match(first.out, /Not posted: "Story off", because the story says "instagram: false"/);
+  assert.match(first.out, /Waits for another day.*Story d/);
+  assert.ok(!/ancient|draft/.test(first.out));
+  assert.match(w.containers[0].image_url, /\/instagram\/a\.jpg$/);
+  assert.match(w.containers[0].caption, /\/news\/a\//);
+  assert.match(w.containers[0].alt_text, /Story a/);
+  assert.ok('c' in w.logged, 'written down before it is published');
+  assert.equal(w.issues[0].state, 'closed');
+  assert.match(w.issues[0].body, /\[posted\]\(https:\/\/www\.instagram\.com\/p\/900\/\) <!-- a -->/);
+  assert.ok(!w.calls.some((c) => /token|secret/.test(c)), 'the key is never part of an address');
+
+  await w.go();
+  assert.equal(w.posts.length, 3, 'the limit counts what was posted earlier the same day');
+  // The next day the last one follows, even when Instagram does not show captions.
+  w.captions = false;
+  w.issues[0].body = w.issues[0].body.replaceAll(`- ${day(0)}`, `- ${day(1)}`);
+  await w.go();
+  await w.go();
+  assert.deepEqual(w.titles(), ['Story a', 'Story b', 'Story c', 'Story d']);
+});
+
+test('older stories an editor has chosen follow after the new ones, latest news first, and only once', async (t) => {
+  const w = await world(t);
+  await w.merge(20, { x: { instagram: true, date: day(90) }, y: { instagram: true, date: day(25) }, z: { instagram: true, date: day(40) }, ancient: {} });
+  await w.merge(1, { fresh: {} });
+  const first = await w.go();
+  assert.equal(first.code, 0, first.out);
+  assert.deepEqual(w.titles(), ['Story fresh', 'Story y', 'Story z']);
+  assert.match(first.out, /Waits for another day.*Story x/);
+  assert.ok(!first.out.includes('ancient'));
+  // The log is shortened when it gets long, but it never forgets a chosen story.
+  w.captions = false;
+  w.issues[0].body = w.issues[0].body.replaceAll(`- ${day(0)}`, `- ${day(1)}`).replace(/^- /m, () => Array.from({ length: 200 }, (_, i) => `- ${day(1)} [t](u): posted <!-- filler-${i} -->\n`).join('') + '- ');
+  const later = { INSTAGRAM_FROM: day(0) }; // so many posts later, the new story is no longer new
+  await w.go(['--post'], later);
+  await w.go(['--post'], later);
+  assert.deepEqual(w.titles(), ['Story fresh', 'Story y', 'Story z', 'Story x']);
+  const kept = Object.keys(readLog(w.issues[0].body));
+  assert.ok(['x', 'y', 'z'].every((slug) => kept.includes(slug)) && !kept.includes('fresh') && kept.length === 152, String(kept.length));
+});
+
+test('a story already on the account is not posted again, even if the log is lost', async (t) => {
+  const w = await world(t);
+  await w.merge(1, { a: {} });
+  await w.go();
+  w.issues.length = 0;
+  await w.go();
+  assert.equal(w.posts.length, 1);
+});
+
+test('an unconfirmed post is left for a person, not tried again', async (t) => {
+  const w = await world(t);
+  await w.merge(1, { a: {} });
+  Object.assign(w, { lost: 'yes', captions: false });
+  const r = await w.go();
+  assert.equal(r.code, 1);
+  assert.match(r.out, /may not have been posted/);
+  assert.match(w.issues[0].body, /check by hand/);
+  await w.go();
+  assert.equal(w.posts.length, 1);
+  // If Instagram says it did go out, that is good enough.
+  await w.merge(1, { b: {} });
+  Object.assign(w, { lost: 'published', sent: undefined });
+  assert.equal((await w.go()).code, 0);
+  assert.match(w.issues[0].body, /Story b\]\(\S+\): posted <!-- b -->/);
+});
+
+test('renamed stories, missing pictures and other people’s issues change nothing', async (t) => {
+  const w = await world(t);
+  await w.merge(20, { old: {} });
+  await rename(join(w.dir, 'old.md'), join(w.dir, 'new-name.md'));
+  await w.merge(1, { early: {}, a: {} });
+  w.pictures.add('new-name');
+  w.pictures.delete('early');
+  // Anyone can open an issue that looks like the log.
+  w.issues.push({ number: 1, user: { login: 'stranger' }, state: 'open', body: `<!-- instagram-log -->\n- ${day(0)} [x](x): posted <!-- a -->\n` });
+  const r = await w.go();
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /Waits because its picture is not on the site yet: "Story early"/);
+  assert.deepEqual(w.titles(), ['Story a']);
+});
+
+test('a dry run and a switched-off workflow post nothing and change nothing', async (t) => {
+  const w = await world(t);
+  await w.merge(1, { a: {} });
+  const dry = await w.go([]);
+  assert.match(dry.out, /The key works, for the account test_account/);
+  assert.match(dry.out, /Picture: http.*\/instagram\/a\.jpg/);
+  assert.match(dry.out, /\| Story a/);
+  // Without a start date it shows what turning it on today would do, so only the older stories that are chosen.
+  await w.merge(3, { chosen: { instagram: true } });
+  const off = (await w.go([], { INSTAGRAM_FROM: '', INSTAGRAM_TOKEN: '', GITHUB_TOKEN: '' })).out;
+  assert.match(off, /\| Story chosen/);
+  assert.ok(!off.includes('Story a'));
+  assert.match((await w.go(['--post'], { INSTAGRAM_FROM: '' })).out, /is off/);
+  assert.match((await w.go(['--post'], { INSTAGRAM_TOKEN: '' })).out, /INSTAGRAM_TOKEN is not set/);
+  assert.equal((await w.go(['--post'], { GITHUB_ACTIONS: '' })).code, 1);
+  assert.equal((await w.go(['--post'], { INSTAGRAM_FROM: 'today' })).code, 1);
+  assert.ok(w.calls.every((c) => c.startsWith('GET')));
+  assert.deepEqual([w.posts.length, w.containers.length, w.issues.length], [0, 0, 0]);
+});
+
+test('the key stays secret when something goes wrong', async (t) => {
+  const w = await world(t);
+  await w.merge(1, { a: {} });
+  w.refuse = /178\/media$/;
+  const refused = await w.go();
+  assert.match(refused.out, /::error::Instagram said no: Restricted \*\*\* and \*\*\* \(code 4\/2207051\)/);
+  assert.match((await w.go(['--post'], { INSTAGRAM_TOKEN: `${KEY}Z` })).out, /key has expired or been withdrawn/);
+  assert.match((await w.go(['--post'], { INSTAGRAM_TOKEN: `${KEY}\n${KEY}` })).out, /space or line break/);
+  assert.match((await w.go(['--post'], { INSTAGRAM_API_URL: 'http://127.0.0.1:1' })).out, /no usable answer/);
+  Object.assign(w, { refuse: undefined, status: 'ERROR' });
+  assert.match((await w.go()).out, /could not use the picture \(ERROR\)/);
+  assert.equal(w.posts.length, 0);
+  assert.deepEqual(readLog(w.issues[0].body), {}, 'nothing was published, so the story can be tried again');
+});
+
+test('each kind of key goes to its own address at Meta', () => {
+  assert.equal(address(KEY), 'https://graph.facebook.com/v27.0');
+  assert.equal(address(OLDER_KEY), 'https://graph.instagram.com/v27.0');
+});
+
+test('a key that reaches no account, or several, posts nothing', async (t) => {
+  const w = await world(t);
+  await w.merge(1, { a: {} });
+  for (const accounts of [[], [...w.accounts, { id: '179', username: 'private_account' }]]) {
+    w.accounts = accounts;
+    const r = await w.go();
+    assert.equal(r.code, 1);
+    assert.match(r.out, new RegExp(`exactly one account, but it reaches ${accounts.length}`));
+    assert.ok(!r.out.includes('private_account'));
+  }
+  assert.equal(w.containers.length, 0);
+});
+
+test('a key that lasts 60 days gets one reminder in good time, counted again once it is closed', async (t) => {
+  const w = await world(t);
+  w.key = OLDER_KEY;
+  await w.merge(1, { a: {} });
+  const reminders = () => w.issues.filter((i) => i.title === 'Renew the Instagram key');
+  // Nobody has said how old the key is, so the first one comes at once.
+  await w.go();
+  await w.go();
+  assert.equal(reminders().length, 1);
+  assert.match(reminders()[0].body, /cannot see how old/);
+  Object.assign(reminders()[0], { state: 'closed', closed_at: `${day(1)}T00:00:00Z` });
+  await w.go();
+  assert.equal(reminders().length, 1);
+  reminders()[0].closed_at = `${day(46)}T00:00:00Z`;
+  await w.go();
+  assert.equal(reminders().length, 2);
+  assert.match(reminders()[1].body, /about 46 days old/);
+  // The newer keys do not run out, so there is nothing to remind about.
+  w.key = KEY;
+  w.issues.length = 1;
+  await w.go();
+  assert.equal(reminders().length, 0);
+});
+
+test('the workflow cannot be started by a pull request, and the key reaches only the script', async () => {
+  const text = await readFile(new URL('../.github/workflows/instagram.yml', import.meta.url), 'utf8');
+  const { on, jobs } = parse(text);
+  assert.deepEqual(Object.keys(on).sort(), ['schedule', 'workflow_dispatch', 'workflow_run']);
+  assert.equal(on.workflow_run.workflows[0], parse(await readFile(new URL('../.github/workflows/site.yml', import.meta.url), 'utf8')).name);
+  assert.match(jobs.post.if, /workflow_run\.event == 'push'/);
+  assert.equal(text.split('secrets.').length, 2);
+  assert.ok(jobs.post.steps.at(-1).env.INSTAGRAM_TOKEN);
+  assert.ok(!jobs.post.steps.some((s) => s.with?.ref), 'the code always comes from main');
+});
