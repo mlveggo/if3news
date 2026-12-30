@@ -45,6 +45,12 @@ test('strict sources: only what is mainly about our sport', () => {
   assert.ok(!isMainlyOurSport('Who is back on Games Mountain?', '1:34:53 A leak 1:39:00 iF3 Masters World Championships 1:46:01 More'), 'a passing mention');
   assert.ok(isMainlyOurSport('Competitors want answers', 'The iF3 has replied. iF3 says it will look into it. The iF3 rules are clear.'), 'several mentions');
 });
+test('strict sources: an excerpt repeated in the full text is counted once', () => {
+  const two = 'The iF3 has replied. More from iF3 next week.';
+  const [full, short] = parseFeed(`<rss><channel><item><title>A</title><link>https://a.test/1</link><description>${two}</description><content:encoded><![CDATA[<p>${two}</p>]]></content:encoded></item><item><title>B</title><link>https://a.test/2</link><description>${two}</description></item></channel></rss>`, undefined, true);
+  const [atom] = parseFeed(`<feed><entry><title>C</title><link href="https://a.test/3"/><summary>${two}</summary><content>${two}</content></entry></feed>`, undefined, true);
+  for (const i of [full, short, atom]) assert.ok(i.body === two && !isMainlyOurSport(i.title, i.body), i.title);
+});
 test('an HTML page is not accepted as a feed', () => assert.throws(() => parseFeed('<html><body>no</body></html>')));
 test('news page links are filtered, deduplicated and http only', () => {
   const html = '<a href="/nyheter/sm-2027">SM 2027 – datum klara</a><a class=x href="/nyheter/sm-2027">SM 2027 – datum klara</a><a href="/om">Om vårt förbund här</a><a href="javascript:nyheter()">Click here to continue</a>';
@@ -109,7 +115,7 @@ test('collector: queues new items once, skips old ones, survives a broken source
   const server = createServer(async (req, res) => {
     if (req.url === '/robots.txt') return res.end('User-agent: *\nDisallow: /secret');
     if (req.url === '/feed') return res.end(rss(new Date().toUTCString()));
-    if (req.url === '/mixed') return res.end(rss(new Date().toUTCString()).replace('<item>', `<item><title>iF3 names a new host</title><link>/news/if3</link><pubDate>${new Date().toUTCString()}</pubDate></item><item>`));
+    if (req.url === '/mixed') return res.end(rss(new Date().toUTCString()).replace('<item>', `<item><title>iF3 names a new host</title><link>/news/if3</link><pubDate>${new Date().toUTCString()}</pubDate></item><item><title>A week in CrossFit</title><link>/news/week</link><description>iF3 and iF3</description><content:encoded>iF3 and iF3</content:encoded></item><item>`));
     if (req.url === '/page') return res.end('<a href="/s/gone">A link that is broken</a><a href="/s/one">Already published story</a><a href="/s/two">Brand new story here</a>');
     if (/^\/s\/(one|two)$/.test(req.url)) { res.writeHead(308, { location: req.url.replace('/s/', '/news/') }); return res.end(); }
     if (req.url.startsWith('/news/')) return res.end('story');

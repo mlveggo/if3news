@@ -32,17 +32,17 @@ const isoDay = (v) => { const d = new Date(plain(v)); return isNaN(d) ? undefine
 const pageOf = (i) => plain(i.link?.[0]) || (/^https?:/.test(plain(i.guid)) ? plain(i.guid) : plain(i.enclosure?.['@url']).replace(/\.mp3$/, ''));
 
 /** RSS 2.0, RSS 1.0 and Atom → [{ title, url, date }] */
-/** `withText` adds the text of each article, for pages where the headline alone does not say enough, and the picture of a podcast episode. */
+/** `withText` adds `text` (excerpt and full text), and `body` (the full text, or the excerpt if there is no more) of each article, for pages where the headline alone does not say enough, and the picture of a podcast episode. */
 export function parseFeed(xml, base, withText = false) {
   const doc = parser.parse(xml);
   const items = doc.rss?.channel?.item ?? doc['rdf:RDF']?.item;
   const entries = doc.feed?.entry;
   if (!doc.rss && !doc['rdf:RDF'] && !doc.feed) throw new Error('not an RSS or Atom feed');
   const out = items
-    ? items.map((i) => ({ title: plain(i.title), url: cleanUrl(pageOf(i), base), date: isoDay(i.pubDate ?? i['dc:date']), ...(withText && { text: `${plain(i.description)} ${plain(i['content:encoded'])}`, image: i['itunes:image']?.['@href'] }) }))
+    ? items.map((i) => ({ title: plain(i.title), url: cleanUrl(pageOf(i), base), date: isoDay(i.pubDate ?? i['dc:date']), ...(withText && { text: `${plain(i.description)} ${plain(i['content:encoded'])}`, body: plain(i['content:encoded']) || plain(i.description), image: i['itunes:image']?.['@href'] }) }))
     : (entries ?? []).map((e) => {
         const l = (e.link ?? []).find((x) => !x['@rel'] || x['@rel'] === 'alternate') ?? e.link?.[0];
-        return { title: plain(e.title), url: cleanUrl(l?.['@href'], base), date: isoDay(e.published ?? e.updated), ...(withText && { text: `${plain(e.summary)} ${plain(e.content)}` }) };
+        return { title: plain(e.title), url: cleanUrl(l?.['@href'], base), date: isoDay(e.published ?? e.updated), ...(withText && { text: `${plain(e.summary)} ${plain(e.content)}`, body: plain(e.content) || plain(e.summary) }) };
       });
   return out.filter((i) => i.title && i.url);
 }

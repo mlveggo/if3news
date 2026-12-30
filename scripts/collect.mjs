@@ -33,7 +33,7 @@ for (const s of sources) {
     const gap = Number(process.env.FETCH_GAP ?? 3000);
     const page = await politeGet(s.url, { gap });
     const all = s.type === 'page' ? extractLinks(page.text, page.url, s.linkPattern) : parseFeed(page.text, page.url, s.type === 'podcast' || s.strict);
-    const items = s.strict ? all.filter((i) => isMainlyOurSport(i.title, i.text)) : s.type === 'podcast' ? all.filter((i) => isOurSport(`${i.title} ${i.text}`)) : all;
+    const items = s.strict ? all.filter((i) => isMainlyOurSport(i.title, i.body)) : s.type === 'podcast' ? all.filter((i) => isOurSport(`${i.title} ${i.text}`)) : all;
     if (!all.length) console.log(`::warning::${s.name}: the page loaded but no items were found. Its layout may have changed.`);
     const oldest = new Date(Date.now() - MAX_AGE_DAYS * 864e5).toISOString().slice(0, 10);
     const fresh = [];

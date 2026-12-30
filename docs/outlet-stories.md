@@ -38,8 +38,18 @@ If IF3 or a federation has published the same news, use their page as `sourceUrl
 
 ## Front matter
 
-- `origin`: `aggregated`. If an official page is the `sourceUrl`, use the value that fits that page.
-- `sourceName` and `organization`: the source’s `name` in `data/sources.json`, spelled the same.
+Built on the outlet’s article:
+
+- `origin`: `aggregated`.
+- `sourceName` and `organization`: the outlet’s `name` in `data/sources.json`, spelled the same.
+
+Built on an official page, with that page as `sourceUrl`:
+
+- `origin`: `official-if3` or `federation`, whichever published the page.
+- `sourceName` and `organization`: the publisher of that page, written as in our other stories from them. For IF3 that is `IF3` and `International Functional Fitness Federation (IF3)`. Never the outlet: credit it in the text, with a link.
+
+In both cases:
+
 - `category`, `region` and `country`: what the story is about. The ones in the issue are only a default for the whole site.
 
 In the pull request, say that the story is built on an independent outlet, and whether you found an official source or an answer from those criticised.
