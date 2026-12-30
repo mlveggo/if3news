@@ -18,18 +18,26 @@ Also turn on **Settings > Actions > General > Allow GitHub Actions to create and
 
 ## Daily editing
 
-**Every morning** at 09:30 Swedish time, a scheduled Claude task reads the open news issues, both collected news and what people send in. It checks each one against its source, writes the stories in English and opens one pull request with all of them.
+**Three times a day**, a scheduled Claude task reads new news issues. It checks each one against its source, writes the stories in English and opens one pull request with all of them. If there is nothing new, you get no pull request.
+
+| Run | In winter | In summer | Reads |
+| --- | --- | --- | --- |
+| Morning | 08:30 | 09:30 | All open news issues, both collected news and what people send in |
+| Afternoon | 14:30 | 15:30 | Only what the collector found in the last six hours |
+| Evening | 20:30 | 21:30 | Only what the collector found in the last six hours |
+
+The times are Swedish. They follow the collector, which does not change its clock in summer. A run that you start by hand reads all open news issues, unless you start it close to the afternoon or evening run.
 
 1. Read the pull request. It says what to look at, what it left out and why.
 2. Merge it to publish. The issues it covers are closed at the same time.
 
-To drop a story, delete its file in the pull request before you merge, and close its issue. If you close the whole pull request, its stories are not suggested again unless you edit their issues. Do not add `approved` to an issue that is already in a pull request, or you get the story twice. To change the time or the instructions, or to pause it, open [the task on claude.ai](https://claude.ai/code/routines) with the account that made it.
+To drop a story, delete its file in the pull request before you merge, and close its issue. If you close the whole pull request, its stories are not suggested again unless you edit their issues. Do not add `approved` to an issue that is already in a pull request, or you get the story twice. To change the times or the instructions, or to pause it, open [the task on claude.ai](https://claude.ai/code/routines) with the account that made it.
 
 The task can only open websites on a list. When you add a site to `data/sources.json`, also add its address under **Allowed domains** in the task’s cloud environment. If a site is missing there, the task does not write the story, and says which address it needs.
 
 Podcast episodes have [rules of their own](docs/podcast-stories.md), which the task reads from `main`. Changing that file changes what the task does. For a podcast, the address to allow is the one of its feed.
 
-**One story right away, without waiting for the morning**
+**One story right away, without waiting for the next run**
 
 1. Open the issue. Check the source and edit the fields. Collected items need a summary in your own words.
 2. Add the label `approved`.
@@ -74,6 +82,32 @@ A story about an episode or a video has `media` with `kind` (`podcast` or `video
 The collector obeys robots.txt, waits between requests and stores only headline, link and date. It never publishes. Read a site's terms before enabling it.
 
 **When a site cannot be read:** web hosts sometimes turn GitHub’s computers away for a few hours. The run then shows a warning, and the next run tries again. If it lasts about a day, the run fails and GitHub sends an email. If no site at all can be read, the run fails at once. The daily check for new results works the same way.
+
+## News from Instagram posts
+
+Many federations have news on Instagram that never reaches their websites. The site must not read Instagram by itself, so you find the posts and the daily task writes the stories.
+
+**Once:** follow the federations from the site’s Instagram account. The addresses are on each federation’s page on the site, and in `data/federations.json`.
+
+**Once or twice a week:**
+
+1. In Instagram, tap the logo at the top and choose **Following**. It shows the last 30 days from the accounts you follow, newest first.
+2. When you find news, open the post. Check that it is on the account we list for that federation, and take a screenshot that shows the account, the date and the text. Keep it to yourself, because everything on GitHub is public.
+3. Fill in the form [News from an Instagram post](https://github.com/mlveggo/if3news/issues/new?template=instagram-post.yml): the link, the country, the date and the sentences that carry the news, in their own language. Leave out names of anyone under 18.
+
+The story comes in the next morning’s pull request, by [these rules](docs/instagram-stories.md). Changing that file changes what the task does. Open the post once more before you merge.
+
+- The task writes only from posts that you send in yourself, with the account that owns this repository, because it cannot open Instagram. If someone else sends in a post, open it, fill in the form yourself and close theirs.
+- To write the story yourself instead, use the form **Submit news** with your own text in English, and add the label `approved`. The site then names the source as “on Instagram” by itself.
+- Stories that disappear after a day cannot be used, and neither can the post’s pictures.
+
+**If a post changes after we have published**
+
+- **Edited:** correct our story, and say what was wrong in `correction`.
+- **Removed:** look for the same news in another official place, and link to that. If there is none, write in the story that the post has been removed.
+- **Removed because it was wrong, or because it was about a person who wants it gone:** take our story down.
+
+Our own post on Instagram does not change by itself. Edit or delete it there.
 
 ## Daily check for new results
 
@@ -157,7 +191,7 @@ scripts/            collector, results check, approval, Instagram, site checks
 src/                pages, components, styles
 tests/              automated tests
 .github/            workflows and submission forms
-docs/               architecture, roadmap and rules for podcast stories
+docs/               architecture, roadmap and rules for stories from podcasts and Instagram
 ```
 
 ## Settings

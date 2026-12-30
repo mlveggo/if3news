@@ -17,6 +17,7 @@ National federation news is a core part of the coverage, not a secondary feed.
 - Distinguish confirmed facts from provisional plans, rumours and editorial analysis.
 - Do not publish a venue, date, result, affiliation or membership status without a verifiable source.
 - Correct errors transparently and retain a correction note.
+- News that exists only in a social media post is published only when an editor has opened the post on the organization’s own account and kept a copy of it. The story says where it comes from. If the post is changed, we correct the story. If it is removed, we say so or take the story down.
 
 ## Open submissions
 Submissions are welcome from federations, athletes, organisers and readers. Submission does not guarantee publication. The editorial team verifies claims, checks permissions for images and may edit for clarity, length and style.

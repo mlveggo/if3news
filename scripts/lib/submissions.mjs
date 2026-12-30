@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { stringify } from 'yaml';
+import { onInstagram, sourceAddress } from '../../src/lib/post-link.ts';
 
 export const CATEGORIES = { 'IF3 International': 'if3-international', 'National Federations': 'national-federations', 'World Championships': 'world-championships', 'European Championships': 'european-championships', 'National Championships': 'national-championships', 'Media & Streaming': 'media-streaming', 'Interviews & Features': 'interviews-features' };
 export const ORIGINS = { IF3: 'official-if3', 'National federation': 'federation', 'Competition organizer': 'organizer', 'Independent media': 'aggregated', 'IF3 News': 'independent' };
@@ -53,6 +54,7 @@ function firstSentences(text, max = 300) {
  */
 export function toArticle(body, number, federations = []) {
   const f = parseForm(body);
+  if ('Link to the post' in f) throw new Error('This is what an Instagram post says, not a finished story. Leave it open without the label, and the daily task writes it. To write it yourself, use the form "Submit news".');
   const get = (k) => (f[k] ?? '').replace(/\u200b/g, '').trim();
   const problems = [];
   const pick = (map, key) => map[get(key)] ?? void problems.push(`"${key}" must be one of: ${Object.keys(map).join(', ')}.`);
@@ -66,12 +68,14 @@ export function toArticle(body, number, federations = []) {
   const sourceUrl = get('Original source URL');
   const okUrl = URL.canParse(sourceUrl) && /^https?:$/.test(new URL(sourceUrl).protocol);
   if (!okUrl && !(origin === 'independent' && !sourceUrl)) problems.push('"Original source URL" must be a full web address starting with https://.');
+  const source = okUrl && sourceAddress(new URL(sourceUrl).href);
+  if (okUrl && !source) problems.push('"Original source URL" must go to one Instagram post, such as https://www.instagram.com/p/..., not to an account, a Story or a "share" link.');
   const text = get('Article text or summary');
   if (text.includes(TODO)) problems.push('The summary has not been written yet. Replace the EDITOR line with your own text.');
   else if (firstSentences(text).length < 20) problems.push('"Article text or summary" is too short.');
   if (problems.length) throw new Error(problems.join('\n'));
   const country = get('Country');
   const federation = origin === 'federation' && federations.find((x) => x.country.toLowerCase() === country.toLowerCase())?.id;
-  const data = { title, summary: firstSentences(text), date, category, origin, region, ...(country && { country }), organization, ...(federation && { federation }), sourceName: organization, ...(sourceUrl && { sourceUrl: new URL(sourceUrl).href }) };
+  const data = { title, summary: firstSentences(text), date, category, origin, region, ...(country && { country }), organization, ...(federation && { federation }), sourceName: source && onInstagram(source) ? `${organization} on Instagram` : organization, ...(source && { sourceUrl: source }) };
   return { slug: `${slugify(title) || 'story'}-${number}`, title, images: get('Images and permission'), markdown: `---\n${stringify(data, { lineWidth: 0 })}---\n\n${safeMarkdown(text)}\n` };
 }
