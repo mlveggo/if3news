@@ -7,6 +7,12 @@ import { readFile, writeFile } from 'node:fs/promises';
 // Less than a day: the results check runs once a day, not on the minute, and its second miss must count.
 const PATIENCE = 20 * 36e5;
 
+/** A mistake in our own list of sites. Waiting does not mend that, so it is a failure at once. */
+export function mistake(url, pattern = '', flags) {
+  if (!/^https?:\/\//.test(url) || !URL.canParse(url)) return 'url is not a web address';
+  try { new RegExp(pattern, flags); } catch (e) { return e.message; }
+}
+
 export async function unreadable(file = process.env.UNREADABLE_FILE, now = Date.now()) {
   const before = file ? await readFile(file, 'utf8').then(JSON.parse).catch(() => null) : null;
   const still = {};

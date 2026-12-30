@@ -7,7 +7,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { issuesWith, openIssue } from './lib/github.mjs';
 import { politeGet } from './lib/http.mjs';
 import { findings, readSeen, resultsIssue } from './lib/results-pages.mjs';
-import { unreadable } from './lib/unreadable.mjs';
+import { mistake, unreadable } from './lib/unreadable.mjs';
 
 const open = process.argv.includes('--open'), save = process.argv.includes('--save');
 const pagesFile = process.env.RESULTS_PAGES_FILE ?? new URL('../data/results-pages.json', import.meta.url);
@@ -21,7 +21,17 @@ if (open) for (const i of await issuesWith('data')) for (const id of readSeen(i.
 
 const sites = await unreadable();
 let failed = false;
+const fail = (p, e) => {
+  failed = true;
+  console.log(`::error::${p.name}: ${String(e.message).replace(/\s+/g, ' ')}`);
+};
 for (const p of pages) {
+  const ways = ['lines', 'links', 'feed'].filter((k) => p[k]);
+  const problem = ways.length === 1 ? mistake(p.url, p[ways[0]], 'iu') : 'a page needs exactly one of lines, links and feed';
+  if (problem) {
+    fail(p, new Error(problem));
+    continue;
+  }
   let found, fresh;
   try {
     // A site can be down for a moment, so try twice.
@@ -39,8 +49,7 @@ for (const p of pages) {
     saved[p.id] = found.map((f) => f.id).join(' ');
     console.log(`${p.name}: ${found.length} found, ${fresh.length} new`);
   } catch (e) {
-    failed = true;
-    console.log(`::error::${p.name}: ${String(e.message).replace(/\s+/g, ' ')}`);
+    fail(p, e);
   }
 }
 if (save) await writeFile(seenFile, `{\n${pages.filter((p) => p.id in saved).map((p) => `  ${JSON.stringify(p.id)}: ${JSON.stringify(saved[p.id])}`).join(',\n')}\n}\n`);

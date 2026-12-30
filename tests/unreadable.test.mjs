@@ -89,8 +89,8 @@ test('both collecting jobs: a short block is a warning, a long one or trouble at
   const at = `http://127.0.0.1:${server.address().port}`, dir = await folder(), memory = join(dir, 'memory.json');
   const list = (path, more) => JSON.stringify(['a', 'b'].map((id) => ({ id, name: `Site ${id}`, enabled: true, url: `${at}/${path}-${id}`, ...more })));
   const file = (name) => join(dir, name);
-  await writeFile(file('sources.json'), list('feed', { type: 'rss', origin: 'National federation', category: 'National Federations', region: 'Europe', country: 'Testland' }));
-  await writeFile(file('pages.json'), list('page', { lines: '^guld\\b' }));
+  const lists = { collect: ['sources.json', list('feed', { type: 'rss', origin: 'National federation', category: 'National Federations', region: 'Europe', country: 'Testland' })], 'check-results': ['pages.json', list('page', { lines: '^guld\\b' })] };
+  for (const [name, text] of Object.values(lists)) await writeFile(file(name), text);
   await writeFile(file('seen.json'), '{}');
   const env = { ...process.env, NO_PROXY: '*', no_proxy: '*', UNREADABLE_FILE: memory, SOURCES_FILE: file('sources.json'), RESULTS_PAGES_FILE: file('pages.json'), RESULTS_SEEN_FILE: file('seen.json'), FETCH_GAP: '0', GITHUB_API_URL: at, GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 't' };
   try {
@@ -119,6 +119,19 @@ test('both collecting jobs: a short block is a warning, a long one or trouble at
       assert.equal(trouble.code, 1, 'an issue that cannot be opened is never waited out');
       assert.match(trouble.out, /::error::Site a: GitHub API/);
       assert.deepEqual(trouble.memory, {});
+      // A mistake in our own list is never waited out either, and the site is not asked.
+      github = 201;
+      const [name, text] = lists[script], [a, b] = JSON.parse(text);
+      for (const [change, why] of [[{ url: 'example' }, /url is not a web address/], [{ url: undefined }, /url is not a web address/], ...(script === 'collect'
+        ? [[{ type: 'page' }, /need a linkPattern/], [{ type: 'page', linkPattern: '(' }, /Invalid regular expression/], [{ type: 'atom' }, /type must be/], [{ region: 'Mars' }, /not a known value/]]
+        : [[{ lines: undefined }, /exactly one of/], [{ links: '/x' }, /exactly one of/], [{ lines: '(' }, /Invalid regular expression/], [{ lines: undefined, links: '[' }, /Invalid regular expression/], [{ lines: undefined, feed: '*' }, /Invalid regular expression/]])]) {
+        await writeFile(file(name), JSON.stringify([{ ...a, ...change }, b]));
+        const r = await go({});
+        assert.equal(r.code, 1, r.out);
+        assert.match(r.out, new RegExp(`^::error::Site a: .*${why.source}`, 'm'));
+        assert.match(r.out, /Site b: 1 found/);
+        assert.deepEqual(r.memory, {});
+      }
     }
   } finally { server.close(); }
 });

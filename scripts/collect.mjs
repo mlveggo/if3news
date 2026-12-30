@@ -10,7 +10,7 @@ import { cleanUrl, extractLinks, isOurSport, parseFeed } from './lib/feeds.mjs';
 import { issuesWith, openIssue } from './lib/github.mjs';
 import { politeGet } from './lib/http.mjs';
 import { CATEGORIES, collectedIssue, hash, ORIGINS, readMarker, REGIONS } from './lib/submissions.mjs';
-import { unreadable } from './lib/unreadable.mjs';
+import { mistake, unreadable } from './lib/unreadable.mjs';
 
 const MAX_AGE_DAYS = 21, MAX_PER_SOURCE = 8;
 const open = process.argv.includes('--open');
@@ -33,9 +33,16 @@ const fail = (s, e) => {
   failed = true;
   console.log(`::error::${s.name}: ${String(e.message).replace(/\s+/g, ' ')}`);
 };
+const wrong = (s) => {
+  if (!(s.origin in ORIGINS) || !(s.category in CATEGORIES) || !(s.region in REGIONS)) return 'origin, category or region is not a known value';
+  if (!['rss', 'page', 'podcast'].includes(s.type)) return 'type must be rss, page or podcast';
+  if (s.type === 'page' && !s.linkPattern) return 'page sources need a linkPattern';
+  return mistake(s.url, s.linkPattern);
+};
 for (const s of sources) {
-  if (!(s.origin in ORIGINS) || !(s.category in CATEGORIES) || !(s.region in REGIONS)) {
-    fail(s, new Error('origin, category or region is not a known value'));
+  const problem = wrong(s);
+  if (problem) {
+    fail(s, new Error(problem));
     continue;
   }
   let items;
