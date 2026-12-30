@@ -99,6 +99,7 @@ async function world(t) {
     // Everything else is Instagram.
     w.calls.push(`${req.method} ${req.url}`);
     if (req.headers.authorization !== `Bearer ${w.key}`) return send({ error: { code: 190, message: `Malformed access token ${req.headers.authorization}` } }, 400);
+    if (w.shy && (query === 'fields=permalink' || query.startsWith('fields=caption'))) return send({ error: { code: 2, is_transient: true, message: 'Try again later' } }, 503);
     if (w.refuse?.test(path)) return send({ error: { code: 4, error_subcode: 2207051, message: `Restricted ${KEY} and ${KEY.slice(0, 60)}` } }, 400);
     if (path === '/ig/me/assigned_instagram_accounts' && w.key === KEY) return send({ data: w.accounts });
     if (path === '/ig/me' && w.key === OLDER_KEY) return send({ data: [{ user_id: '178', username: 'test_account' }] });
@@ -279,6 +280,8 @@ test('an editor can post one story by hand, at once and however old it is', asyn
   assert.deepEqual(w.titles(), ['Story hand', 'Story a', 'Story b']);
   assert.equal((await hand('other')).code, 0);
   assert.deepEqual(w.titles(), ['Story hand', 'Story a', 'Story b', 'Story other']);
+  // The same story, however the address is written.
+  await Promise.all(['c', '/news/c/', '/if3news/news/c/', 'if3news.com/news/c/', 'HTTPS://If3news.com/news/c', 'http://localhost:4321/news/c/', 'https://mlveggo.github.io/if3news/news/c/'].map(async (x) => assert.match((await hand(x, [])).out, /\| Story c/, x)));
 });
 
 test('a story is posted again only if an editor asks for that, never by mistake or by the queue', async (t) => {
@@ -325,7 +328,7 @@ test('a story chosen by hand that cannot be posted ends the run as failed, and s
     ['a', /INSTAGRAM_TOKEN is not set/, { INSTAGRAM_TOKEN: '' }],
     ['', /only works together with a story/, { INSTAGRAM_AGAIN: 'true' }],
     // Anything that is not a plain address must not fall back to the queue.
-    ...['a b', '$(id)', 'a\n::warning::b', '?a', 'https://if3news.com/news/', '../a', 'https://if3news.com/news/missing/news/a/', 'https://if3news.com/other/news/a/'].map((x) => [x, /letters, digits and hyphens/]),
+    ...['a b', '$(id)', 'a\n::warning::b', '?a', 'https://if3news.com/news/', '../a', '../news/a/', './news/a/', 'other/news/a/', '/other/news/a/', '//news/a/', 'https://if3news.com/news/missing/news/a/', 'https://if3news.com/other/news/a/'].map((x) => [x, /letters, digits and hyphens/]),
   ].map(async ([story, why, more]) => {
     const r = await w.go(['--post'], { INSTAGRAM_STORY: story, ...more });
     assert.equal(r.code, 1, r.out);
@@ -405,6 +408,17 @@ test('a story that Instagram refuses does not hold back the others', async (t) =
   w.refused = undefined;
   assert.equal((await w.go()).code, 0);
   assert.deepEqual(w.titles().slice(3), ['Story a', 'Story b', 'Story c']);
+});
+
+test('what the run can do without does not count as a story that Instagram could not take', async (t) => {
+  const w = await world(t);
+  await w.merge(1, { a: {}, b: {}, c: {}, d: {} });
+  // Captions and the addresses of posts fail all the time, and one story fails once.
+  Object.assign(w, { shy: true, refused: { a: { code: -1, is_transient: true, message: 'Try again later' } } });
+  const r = await w.go();
+  assert.equal(r.code, 1);
+  assert.match(r.out, /::error::"Story a" was not posted\. .*The next run tries it again/);
+  assert.deepEqual(w.titles(), ['Story b', 'Story c', 'Story d']);
 });
 
 test('a problem that hits every story stops the run at the first one', async (t) => {

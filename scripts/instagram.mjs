@@ -22,7 +22,8 @@ const dir = process.env.ARTICLES_DIR ?? fileURLToPath(new URL('../content/articl
 const site = new URL((process.env.BASE_PATH || '/if3news').replace(/\/*$/, '/'), process.env.SITE_URL || 'https://mlveggo.github.io');
 /** What an editor typed to post one story by hand: its address on the site, or only the last part of it. */
 const typed = process.env.INSTAGRAM_STORY?.trim(), again = process.env.INSTAGRAM_AGAIN === 'true';
-const one = typed?.replace(/[?#].*$/s, '').replace(/^(https?:\/\/)?[^\s/]*(\/if3news)?\/news\//, '').replace(/\/$/, '');
+// Only a website's name may come before /news/, so that a path such as ../news/a/ is refused and never read as a story.
+const one = typed?.replace(/[?#].*$/s, '').replace(/^(https?:\/\/[^\s/]+|[a-z\d-]+(\.[a-z\d-]+)+)?(\/if3news)?\/news\//i, '').replace(/\/$/, '');
 const now = Date.now(), today = new Date(now).toISOString().slice(0, 10);
 
 /** For each story file: when it first came to the main branch, and its earlier names. A story's own date can be weeks older. */
