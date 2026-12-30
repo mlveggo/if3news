@@ -27,7 +27,7 @@ To drop a story, delete its file in the pull request before you merge, and close
 
 The task can only open websites on a list. When you add a site to `data/sources.json`, also add its address under **Allowed domains** in the task’s cloud environment. If a site is missing there, the task does not write the story, and says which address it needs.
 
-Podcast episodes have [rules of their own](docs/podcast-stories.md), which the task reads from `main`. Changing that file changes what the task does. For a podcast, the address to allow is the one of its feed.
+Podcast episodes have [rules of their own](docs/podcast-stories.md), which the task reads from `main`. Changing that file changes what the task does. For a podcast, the address to allow is the one of its feed. Stories built on independent news sites also have [rules](docs/outlet-stories.md), so that criticism is never written as fact.
 
 **One story right away, without waiting for the morning**
 
@@ -66,6 +66,8 @@ A source is `{ "name": "...", "url": "https://...", "checkedOn": "2027-01-15" }`
 1. Run **Actions > Check a news source** with a website address. It reports feeds, social links and news links.
 2. Add the site to `data/sources.json` with `"enabled": true`. Use `"type": "rss"` with a feed address, or `"type": "page"` with a `linkPattern` (a regular expression matching the site's news links). If those are short links that lead on to another address, add `"resolveLinks": true`.
 3. **Collect news** runs every six hours and opens one issue per new item.
+
+**Sites and shows about other sports:** add `"strict": true` if they only write about our sport now and then, as CrossFit media do. Then an item is collected only if IF3 or a federation is named in the headline, or at least three times in the text.
 
 **Podcasts:** use `"type": "podcast"` with the address of the show’s feed. Only episodes whose title or show notes mention our sport are collected, such as IF3, a federation or a championship. YouTube does not allow its feeds to be read by robots, so new videos have to be added by hand.
 

@@ -6,7 +6,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cleanUrl, extractLinks, isOurSport, parseFeed } from './lib/feeds.mjs';
+import { cleanUrl, extractLinks, isMainlyOurSport, isOurSport, parseFeed } from './lib/feeds.mjs';
 import { issuesWith, openIssue } from './lib/github.mjs';
 import { politeGet } from './lib/http.mjs';
 import { CATEGORIES, collectedIssue, hash, ORIGINS, readMarker, REGIONS } from './lib/submissions.mjs';
@@ -32,8 +32,8 @@ for (const s of sources) {
     if (!(s.origin in ORIGINS) || !(s.category in CATEGORIES) || !(s.region in REGIONS)) throw new Error('origin, category or region is not a known value');
     const gap = Number(process.env.FETCH_GAP ?? 3000);
     const page = await politeGet(s.url, { gap });
-    const all = s.type === 'page' ? extractLinks(page.text, page.url, s.linkPattern) : parseFeed(page.text, page.url, s.type === 'podcast');
-    const items = s.type === 'podcast' ? all.filter((i) => isOurSport(`${i.title} ${i.text}`)) : all;
+    const all = s.type === 'page' ? extractLinks(page.text, page.url, s.linkPattern) : parseFeed(page.text, page.url, s.type === 'podcast' || s.strict);
+    const items = s.strict ? all.filter((i) => isMainlyOurSport(i.title, i.text)) : s.type === 'podcast' ? all.filter((i) => isOurSport(`${i.title} ${i.text}`)) : all;
     if (!all.length) console.log(`::warning::${s.name}: the page loaded but no items were found. Its layout may have changed.`);
     const oldest = new Date(Date.now() - MAX_AGE_DAYS * 864e5).toISOString().slice(0, 10);
     const fresh = [];

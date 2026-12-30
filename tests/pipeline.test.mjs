@@ -8,7 +8,7 @@ import test from 'node:test';
 import { promisify } from 'node:util';
 import vm from 'node:vm';
 import { parse } from 'yaml';
-import { extractLinks, findFeeds, isOurSport, parseFeed } from '../scripts/lib/feeds.mjs';
+import { extractLinks, findFeeds, isMainlyOurSport, isOurSport, parseFeed } from '../scripts/lib/feeds.mjs';
 import { robotsAllows } from '../scripts/lib/http.mjs';
 import { CATEGORIES, collectedIssue, ORIGINS, parseForm, readMarker, REGIONS, slugify, toArticle, TODO } from '../scripts/lib/submissions.mjs';
 import { toIcs } from '../src/lib/ics.ts';
@@ -37,6 +37,13 @@ test('podcast feed without a link to the page: the sound file’s address withou
 test('podcasts: only episodes about our sport', () => {
   for (const yes of ['IF3 Worlds recap', 'VM i Aruba - del 1', 'Allt om funktionell fitness', 'Funktionale Fitness erklärt', 'Club Series 2026', 'Ett samtal med Swe3F']) assert.ok(isOurSport(yes), yes);
   for (const no of ['Vi pratar Hyrox', 'The CrossFit Games season', 'Mer om em dash', 'Send us a DM', 'Functional training tips']) assert.ok(!isOurSport(no), no);
+});
+test('strict sources: only what is mainly about our sport', () => {
+  // Real headlines from The Barbell Spin and The Sevan Podcast.
+  for (const yes of ['2025 iF3 Masters World Championships Was a Complete Disaster', 'Six More Countries Join International Functional Fitness Federation', 'USA Functional Fitness National Championship Line-up Announced', 'Gretchen Kittelberger, IF3 | The Base Show with Jake Chapman']) assert.ok(isMainlyOurSport(yes), yes);
+  for (const no of ['DRAMA at HYROX World Championships', 'FloElite Is Hiring a Content Creator Ahead of 2027 CrossFit Season', 'XENOM is Heading to Paris in 2027']) assert.ok(!isMainlyOurSport(no, 'The functional fitness community and the 2027 HYROX World Championships.'), no);
+  assert.ok(!isMainlyOurSport('Who is back on Games Mountain?', '1:34:53 A leak 1:39:00 iF3 Masters World Championships 1:46:01 More'), 'a passing mention');
+  assert.ok(isMainlyOurSport('Competitors want answers', 'The iF3 has replied. iF3 says it will look into it. The iF3 rules are clear.'), 'several mentions');
 });
 test('an HTML page is not accepted as a feed', () => assert.throws(() => parseFeed('<html><body>no</body></html>')));
 test('news page links are filtered, deduplicated and http only', () => {
@@ -102,6 +109,7 @@ test('collector: queues new items once, skips old ones, survives a broken source
   const server = createServer(async (req, res) => {
     if (req.url === '/robots.txt') return res.end('User-agent: *\nDisallow: /secret');
     if (req.url === '/feed') return res.end(rss(new Date().toUTCString()));
+    if (req.url === '/mixed') return res.end(rss(new Date().toUTCString()).replace('<item>', `<item><title>iF3 names a new host</title><link>/news/if3</link><pubDate>${new Date().toUTCString()}</pubDate></item><item>`));
     if (req.url === '/page') return res.end('<a href="/s/gone">A link that is broken</a><a href="/s/one">Already published story</a><a href="/s/two">Brand new story here</a>');
     if (/^\/s\/(one|two)$/.test(req.url)) { res.writeHead(308, { location: req.url.replace('/s/', '/news/') }); return res.end(); }
     if (req.url.startsWith('/news/')) return res.end('story');
@@ -140,6 +148,12 @@ test('collector: queues new items once, skips old ones, survives a broken source
   assert.ok(issues[0].body.includes(`${at}/news/two`));
   await go();
   assert.equal(issues.length, 1);
+  // A strict source queues only what is mainly about our sport.
+  issues.length = 0;
+  await writeFile(file, JSON.stringify([{ ...source, strict: true, url: `${at}/mixed` }]));
+  const mixed = await go();
+  assert.match(mixed.stdout, /1 found, 1 new/);
+  assert.ok(issues.length === 1 && issues[0].title.includes('iF3 names a new host'));
   server.close();
 });
 

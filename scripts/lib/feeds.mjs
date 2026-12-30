@@ -53,6 +53,12 @@ const SPORT = /\bif3\b|fun[ck]tion(?:al|ell)\w*[ -]fitness|\b(?:swe3f|nor3f|dbvf
 const CHAMPIONSHIP = /\b(?:VM|EM|SM|NM|WM)\b/;
 export const isOurSport = (text) => SPORT.test(text) || CHAMPIONSHIP.test(text);
 
+// Sites and shows about CrossFit write about our sport a few times a year. There, "world championship" mostly means HYROX.
+// So IF3 or a federation has to be named in the title, or at least three times in the text.
+const NAMES = /\bif3\b|functional fitness federation|usa functional fitness|\b(?:usaff|swe3f|nor3f|dbvff|hunf3|cf3|bf3)\b/gi;
+const named = (text) => text.match(NAMES)?.length ?? 0;
+export const isMainlyOurSport = (title, text = '') => named(title) > 0 || named(text) >= 3;
+
 const attr = (tag, name) => tag.match(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i'))?.slice(1).find((x) => x !== undefined);
 
 /** Links on a page whose address matches `pattern` (a regular expression). Short titles are mostly menus, so news pages skip them. */

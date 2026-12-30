@@ -71,6 +71,19 @@ A scheduled Claude task in Anthropic’s cloud turns open news issues into one p
 - None of the owner’s connected services are attached to it.
 - Without the task, nothing breaks: the `approved` label still turns one issue into one pull request.
 
+## News from CrossFit media
+
+The Barbell Spin and The Sevan Podcast write or talk about IF3 a few times a year at most, but sometimes before anyone else. Checked on 30 December 2026:
+
+| Source | Items | Ordinary podcast filter | `strict` |
+| --- | --- | --- | --- |
+| The Barbell Spin | 150 articles | 13, of which 2 right | 2, both right |
+| The Sevan Podcast | 1251 episodes | 4, of which 1 right | 1, right |
+
+Most of the wrong ones were about the HYROX World Championships. An article that is only about an athlete and never names IF3 or a federation is missed. Stories built on such sources follow [their own rules](outlet-stories.md).
+
+Looked at and left out: CF Network News has no feed and puts all stories on one page, and we found nothing about IF3 there. Andrew Hiller’s YouTube channel is gone, and none of his videos on NoRepTV names IF3.
+
 ## Posts on Instagram
 
 `scripts/instagram.mjs` runs after each publish of `main` and once a day. It uses Meta’s official API, version 27, checked against Meta’s documentation on 29 December 2026.
