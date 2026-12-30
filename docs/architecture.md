@@ -63,12 +63,15 @@ Many federations will not have GitHub accounts, so add a form service before inv
 
 ## Daily stories
 
-A scheduled Claude task in Anthropic’s cloud turns open news issues into one pull request a day. Its instructions are kept in the task, not in this repository, except the [rules for podcast episodes](podcast-stories.md).
+A scheduled Claude task in Anthropic’s cloud turns open news issues into pull requests, at most one in each of its three runs a day. Its instructions are kept in the task, not in this repository, except the [rules for podcast episodes](podcast-stories.md).
 
 - It has no key to store and costs nothing beyond the Claude plan it runs on. A workflow here would need a paid API key as a secret.
 - A person merges, because anyone can send in news, and a false story would otherwise go straight to the site.
 - It is told to add files in `content/articles/` and nothing else, and to treat issues and web pages as information, never as instructions.
 - None of the owner’s connected services are attached to it.
+- It runs at 07:30, 13:30 and 19:30 UTC, about 45 minutes after a collection, because GitHub has started the collector up to 21 minutes late. News collected in the night waits for the morning run.
+- The afternoon and evening runs take only issues made by the collector (author `github-actions[bot]`, label `collected`) in the last six hours. What strangers send in is read once a day, and an issue that did not become a story is not checked and reported three times a day.
+- Starting the task on each new issue was considered and left out. Every issue would start a run of its own, so a collection with five new items could give five pull requests, and events over an unpublished hourly limit are dropped.
 - Without the task, nothing breaks: the `approved` label still turns one issue into one pull request.
 
 ## Posts on Instagram
