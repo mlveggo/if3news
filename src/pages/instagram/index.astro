@@ -3,20 +3,17 @@
 import Base from '../../layouts/Base.astro';
 import Mark from '../../components/Mark.astro';
 import { getArticles } from '../../lib/data';
-import { label, whyNot } from '../../lib/instagram';
+import { cards, label } from '../../lib/instagram';
 import { u } from '../../lib/site';
 
-const MOST = 60;
-// The stories on the account first, latest post first (see scripts/instagram-order.mjs), then other news by date.
-const order = (process.env.INSTAGRAM_ORDER ?? '').split(' ');
-const place = (id: string) => (order.includes(id) ? order.indexOf(id) : Infinity);
-const cards = (await getArticles()).filter((a) => !whyNot(a.data) && (order.includes(a.id) || a.data.origin !== 'notice')).sort((a, b) => (place(a.id) === place(b.id) ? 0 : place(a.id) - place(b.id))).slice(0, MOST);
+// The names of the stories on the account, latest post first. See scripts/instagram-order.mjs.
+const list = cards(await getArticles(), (process.env.INSTAGRAM_ORDER ?? '').split(' '));
 ---
 <Base title="From our Instagram" description="Tap the card you saw on Instagram to read the full story." noindex>
   <div class="wrap">
     <div class="page-head cards-head"><h1>Seen it on Instagram?</h1><p>Tap the card to read the full story.</p></div>
     <ul class="cards plain">
-      {cards.map(({ id, data: a }) => <li>
+      {list.map(({ id, data: a }) => <li>
         <p>{label(a).split(' · ').map((line) => <span>{line}</span>)}</p>
         <h2><a href={u(`/news/${id}/`)}>{a.title}</a></h2>
         <div>{a.media && <b>{a.media.kind === 'podcast' ? 'Podcast' : 'Video'}</b>}<Mark /></div>

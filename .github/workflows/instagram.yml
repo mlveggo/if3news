@@ -71,16 +71,18 @@ jobs:
     needs: post
     if: ${{ !cancelled() && needs.post.outputs.posted == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       actions: write # to start the other workflow
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
-      # A new build cancels one that is running. If that came from a merge, its stories would not be posted after it.
+      # First waits until nothing is being published. GitHub keeps only one build waiting, so another one would throw it out.
       - run: |
-          if [ "$(gh run list --workflow site.yml --branch main --event push --limit 5 --json status --jq 'any(.[]; .status != "completed")')" = true ]; then
-            echo "A merge is being published right now. The page follows with the next build."
-          else
-            gh workflow run site.yml --ref main
-          fi
+          for try in $(seq 40); do
+            busy=$(gh run list --workflow site.yml --branch main --limit 20 --json event,status --jq 'any(.[]; .event != "pull_request" and .status != "completed")') || busy=unknown
+            if [ "$busy" = false ]; then exec gh workflow run site.yml --ref main; fi
+            sleep 15
+          done
+          echo "::warning::The site was busy for ten minutes. The page /instagram/ gets its new order with the next build."

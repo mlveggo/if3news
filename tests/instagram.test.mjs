@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
 import { parse } from 'yaml';
-import { altText, caption, isRecent, whyNot } from '../src/lib/instagram.ts';
+import { altText, caption, cards, isRecent, whyNot } from '../src/lib/instagram.ts';
 import { accountsFor, hashtagsFor, parseAccounts } from '../src/lib/tags.ts';
 import { address, instagram, Refused } from '../scripts/lib/instagram-api.mjs';
 import { postOrder, readLog } from '../scripts/lib/instagram-log.mjs';
@@ -218,14 +218,30 @@ test('after a post, the page for readers from Instagram gets the order of the ac
 
   // Someone else’s issue is not our log.
   w.issues.unshift({ ...w.issues[0], number: 0, user: { login: 'someone' }, body: w.issues[0].body.replaceAll('<!-- a -->', '<!-- fake -->') });
-  const order = (url) => run('node', ['scripts/instagram-order.mjs'], { env: { ...process.env, NO_PROXY: '*', no_proxy: '*', GITHUB_API_URL: url, GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 't' } });
+  const order = (url) => run('node', ['scripts/instagram-order.mjs'], { env: { ...process.env, ARTICLES_DIR: w.dir, NO_PROXY: '*', no_proxy: '*', GITHUB_API_URL: url, GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 't' } });
   assert.equal((await order(w.at)).stdout, 'INSTAGRAM_ORDER=b a\n');
+  // A story that got a new name keeps its place.
+  await rename(join(w.dir, 'b.md'), join(w.dir, 'better.md'));
+  await w.git(['add', '-A']); await w.git(['commit', '-qm', 'rename']);
+  assert.equal((await order(w.at)).stdout, 'INSTAGRAM_ORDER=better a\n');
   const down = await order(`${w.at}/down`);
   assert.equal(down.stdout, '');
   assert.match(down.stderr, /::warning::.*goes by date/);
 
-  // A story that is posted once more counts from its latest post.
-  assert.deepEqual(postOrder(['b', 'a', 'b'].map((s) => `- 2027-01-01 [Story](https://a.test/): posted <!-- ${s} -->`).join('\n')), ['b', 'a']);
+  // A story that is posted once more counts from its latest post, but only if Instagram confirmed it.
+  const log = (...lines) => lines.map(([s, what = 'posted']) => `- 2027-01-01 [Story](https://a.test/): ${what} <!-- ${s} -->`).join('\n'), unsure = '**check by hand**';
+  assert.deepEqual(postOrder(log(['b'], ['a', '[posted](https://www.instagram.com/p/1/)'], ['b'])), ['b', 'a']);
+  assert.deepEqual(postOrder(log(['new', unsure], ['b', unsure], ['a'], ['b'])), ['a', 'b']);
+  assert.deepEqual(Object.keys(readLog(log(['new', unsure]))), ['new'], 'it still counts when the site decides what to post');
+});
+
+test('cards for readers from Instagram: what is on the account comes first, however old, then other news', () => {
+  const s = (id, o = {}) => ({ id, data: story(o) });
+  const all = [s('note', { origin: 'notice' }), s('fresh'), s('off', { instagram: false }), s('posted-note', { origin: 'notice' }), s('chosen', { date: day(300), instagram: true }), s('just-too-old', { date: day(61) }), s('ancient', { date: day(300) })];
+  const ids = (...args) => cards(all, ...args).map((x) => x.id);
+  assert.deepEqual(ids(['just-too-old', 'gone', 'posted-note', 'fresh']), ['just-too-old', 'posted-note', 'fresh', 'chosen']);
+  assert.deepEqual(ids(['']), ['fresh', 'chosen'], 'without the log');
+  assert.deepEqual(ids(['ancient'], 2), ['ancient', 'fresh']);
 });
 
 test('older stories an editor has chosen follow after the new ones, latest news first, and only once', async (t) => {

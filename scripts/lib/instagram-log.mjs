@@ -18,8 +18,8 @@ const entries = (body) => [...body.matchAll(/^- (\d{4}-\d\d-\d\d) .*<!-- (\S+) -
 /** { slug: day } for every story in the log, with the newest day. */
 export const readLog = (body) => Object.fromEntries(entries(body).reverse());
 
-/** The stories in the log, in the order of the account: the latest post first. */
-export const postOrder = (body) => [...new Set(entries(body).map(([slug]) => slug))];
+/** The stories that are on the account for certain, in its order: the latest post first. */
+export const postOrder = (body) => [...new Set(entries(body.replace(/^- .*: \*\*check by hand\*\* <!-- \S+ -->\s*$/gm, '')).map(([slug]) => slug))];
 
 export async function openLog() {
   const mine = (await issuesWith(LABEL)).filter((i) => i.user?.login === BOT);

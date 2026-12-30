@@ -2,49 +2,27 @@
 //   npm run instagram    shows what would be posted, posts nothing
 // With --post it posts. Only the workflow can do that, because the log of earlier posts is its own.
 // INSTAGRAM_STORY picks one story instead of the queue, and INSTAGRAM_AGAIN=true allows one that is already posted.
-import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { altText, caption, isRecent, whyNot } from '../src/lib/instagram.ts';
 import { accountsFor, hashtagsFor, parseAccounts } from '../src/lib/tags.ts';
 import { instagram, isOlderKind, Refused } from './lib/instagram-api.mjs';
 import { openLog } from './lib/instagram-log.mjs';
+import { dir, history } from './lib/story-history.mjs';
 
 const PER_DAY = 3;
 /** A story that could not be posted within a week is old news, unless an editor has chosen it. This also stops a flood after a long break. */
 const WAIT_DAYS = 7;
 
 const { INSTAGRAM_FROM: from, INSTAGRAM_TOKEN: secret, GITHUB_TOKEN, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY } = process.env;
-const dir = process.env.ARTICLES_DIR ?? fileURLToPath(new URL('../content/articles/', import.meta.url));
 const site = new URL((process.env.BASE_PATH || '/if3news').replace(/\/*$/, '/'), process.env.SITE_URL || 'https://mlveggo.github.io');
 /** What an editor typed to post one story by hand: its address on the site, or only the last part of it. */
 const typed = process.env.INSTAGRAM_STORY?.trim(), again = process.env.INSTAGRAM_AGAIN === 'true';
 // Only a website's name may come before /news/, so that a path such as ../news/a/ is refused and never read as a story.
 const one = typed?.replace(/[?#].*$/s, '').replace(/^(https?:\/\/[^\s/]+|[a-z\d-]+(\.[a-z\d-]+)+)?(\/if3news)?\/news\//i, '').replace(/\/$/, '');
 const now = Date.now(), today = new Date(now).toISOString().slice(0, 10);
-
-/** For each story file: when it first came to the main branch, and its earlier names. A story's own date can be weeks older. */
-function history() {
-  const git = (...args) => execFileSync('git', ['-c', 'core.quotepath=off', '-C', dir, ...args], { encoding: 'utf8', maxBuffer: 1e8 });
-  // With a cut-off history every story would look new.
-  if (git('rev-parse', '--is-shallow-repository').trim() !== 'false') throw new Error('The full Git history is needed to tell new stories from old ones.');
-  const files = {};
-  // Oldest first, and the first date counts, also for a story that was removed and put back. A renamed story gets no date, so it is never a new one.
-  // With -B Git also sees a rename (R) when another story takes over the old name in the same commit. If that is a new story, Git calls it a copy (C).
-  for (const commit of git('log', '--reverse', '--first-parent', '-m', '-B', '-M', '--diff-filter=ACR', '--relative', '--name-status', '--format=@%cI', '--', '.').split(/^@/m).slice(1)) {
-    const [date, ...lines] = commit.split('\n'), before = { ...files };
-    const changes = lines.filter(Boolean).map((l) => l.split('\t'));
-    for (const [kind, name] of changes) if (kind.startsWith('R')) delete files[name];
-    for (const [, name, newName] of changes) {
-      if (newName) files[newName] = { was: [...(before[name]?.was ?? []), name] };
-      else files[name] ??= { date, was: [] };
-    }
-  }
-  return files;
-}
 
 /** Every story. New ones first, in the order they came. Then the older ones, latest news first. */
 async function stories(since) {
