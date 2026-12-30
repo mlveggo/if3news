@@ -12,11 +12,11 @@ const front = (markdown) => parse(markdown.split(/^---$/m)[1]);
 
 test('one Instagram post always has the same address', () => {
   const post = 'https://www.instagram.com/p/DfGMBV-Fl_f/', reel = 'https://www.instagram.com/reel/DfGMBV-Fl_f/';
-  for (const link of [post, 'https://www.instagram.com/p/DfGMBV-Fl_f', 'http://instagram.com/p/DfGMBV-Fl_f/?igsh=abc123==&img_index=2', 'https://www.instagram.com/swe3f/p/DfGMBV-Fl_f/#x', 'https://m.instagram.com/some.name_1/p/DfGMBV-Fl_f/', 'https://instagr.am/p/DfGMBV-Fl_f/']) assert.equal(sourceAddress(link), post, link);
+  for (const link of [post, 'https://www.instagram.com/p/DfGMBV-Fl_f', 'http://instagram.com/p/DfGMBV-Fl_f/?igsh=abc123==&img_index=2', 'https://www.instagram.com/swe3f/p/DfGMBV-Fl_f/#x', 'https://m.instagram.com/some.name_1/p/DfGMBV-Fl_f/', 'https://instagr.am/p/DfGMBV-Fl_f/', 'https://www.instagram.com./p/DfGMBV-Fl_f/']) assert.equal(sourceAddress(link), post, link);
   for (const link of [reel, 'https://www.instagram.com/reels/DfGMBV-Fl_f/?igsh=1', 'https://www.instagram.com/swe3f/reel/DfGMBV-Fl_f/']) assert.equal(sourceAddress(link), reel, link);
 });
 test('an account, a Story or a link that hides where it leads is not a source', () => {
-  for (const link of ['https://www.instagram.com/', 'https://www.instagram.com/swe3f/', 'https://www.instagram.com/swe3f/reels/', 'https://www.instagram.com/stories/swe3f/3400000000000000000/', 'https://www.instagram.com/stories/highlights/17900000000000000/', 'https://www.instagram.com/share/p/BAbcdefgh1/', 'https://www.instagram.com/share/reel/BAbcdefgh1', 'https://www.instagram.com/reels/audio/123456789/', 'https://www.instagram.com/explore/tags/if3/']) assert.equal(sourceAddress(link), undefined, link);
+  for (const link of ['https://www.instagram.com/', 'https://www.instagram.com/swe3f/', 'https://www.instagram.com/swe3f/reels/', 'https://www.instagram.com/stories/swe3f/3400000000000000000/', 'https://www.instagram.com/stories/highlights/17900000000000000/', 'https://www.instagram.com/stories/reel/3400000000000000000/', 'https://www.instagram.com/stories/p/3400000000000000000/', 'https://www.instagram.com./swe3f/', 'https://www.instagram.com/share/p/BAbcdefgh1/', 'https://www.instagram.com/share/reel/BAbcdefgh1', 'https://www.instagram.com/reels/audio/123456789/', 'https://www.instagram.com/explore/tags/if3/']) assert.equal(sourceAddress(link), undefined, link);
 });
 test('links to other sites are left alone', () => {
   for (const link of ['https://swe3f.se/tack-martin/?a=1#b', 'https://notinstagram.com/swe3f', 'https://instagram.com.a.test/p/ABCDEFG/x', 'not a link']) assert.equal(sourceAddress(link), link);
