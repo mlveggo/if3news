@@ -61,6 +61,22 @@ A CMS can be added later on top of the same files.
 
 Many federations will not have GitHub accounts, so add a form service before inviting them widely.
 
+## News from Instagram posts
+
+57 of the 74 federations have an Instagram address in our list, and 46 of those have no news source on the site. An editor finds the posts and sends them in with a form of their own. The daily task writes them by [separate rules](instagram-stories.md). Checked against Meta’s pages on 30 December 2026:
+
+| Route | Verdict |
+| --- | --- |
+| An editor sends in the post | Chosen. Needs no key or review, and a person has seen every post |
+| Reading Instagram’s web pages | Not allowed. [robots.txt](https://www.instagram.com/robots.txt) forbids automatic collection without written permission |
+| Meta’s [Business Discovery](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/business_discovery) | Not used. It gives the text, date and link of other professional accounts’ posts, but our key lacks a permission for it, and Meta’s pages disagree on whether our kind of login works. Its [policies](https://developers.facebook.com/devpolicy/) forbid importing content without permission, and its [terms](https://developers.facebook.com/terms/dfc_platform_terms/) limit who may get the data, while our issues are public. A mistake could cost us the app that posts for us |
+| Meta’s [oEmbed](https://developers.facebook.com/documentation/instagram-platform/oembed) | Not used. Only for showing a post whose address is already known |
+| Facebook pages | Same route, by hand. [Meta’s access](https://developers.facebook.com/documentation/development/features-reference/page-public-content-access) needs its review and a verified business. 42 federations have a page, and 4 of them have no Instagram |
+
+- Anyone can fill in the form, and the task cannot check what it says. So it writes only from issues that the owner of the repository opened.
+- The label `approved` does not work on the form, because its text is the federation’s own and in any language.
+- `src/lib/post-link.ts` gives each post one address, without tracking. The build stops at a link to an account or a Story, and at a story from Instagram whose source does not say so.
+
 ## Daily stories
 
 A scheduled Claude task in Anthropic’s cloud turns open news issues into pull requests, at most one in each of its three runs a day. Its instructions are kept in the task, not in this repository, except the [rules for podcast episodes](podcast-stories.md).

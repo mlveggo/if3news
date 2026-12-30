@@ -4,6 +4,7 @@ import { z } from 'astro/zod';
 import { language } from './lib/media';
 import { CATEGORIES, ORIGINS, REGIONS } from './lib/site';
 import { isYearOrDay } from './lib/numbers';
+import { onInstagram, sourceAddress } from './lib/post-link';
 
 // DEMO=1 swaps in invented sample content so the full design can be reviewed.
 // It is never used by the deploy workflow.
@@ -50,7 +51,9 @@ const articles = defineCollection({
     .refine((a) => a.sourceUrl || a.origin === 'independent' || a.origin === 'notice', {
       message: 'sourceUrl is required unless the article is our own reporting (independent) or an editors’ notice',
     })
-    .refine((a) => !a.media || a.sourceUrl, { message: 'a story with media needs a sourceUrl where it can be played' }),
+    .refine((a) => !a.media || a.sourceUrl, { message: 'a story with media needs a sourceUrl where it can be played' })
+    .refine((a) => !a.sourceUrl || sourceAddress(a.sourceUrl) === a.sourceUrl, { message: 'an Instagram sourceUrl must be one post, written https://www.instagram.com/p/CODE/ or https://www.instagram.com/reel/CODE/ with nothing after it' })
+    .refine((a) => !a.sourceUrl || !onInstagram(a.sourceUrl) || / on Instagram$/.test(a.sourceName), { message: 'a story from an Instagram post needs a sourceName that ends with "on Instagram"' }),
 });
 
 /** One published number, as its source gives it. Never an estimate: leave the number out instead. */
