@@ -137,5 +137,6 @@ The script tells the two kinds of keys apart by how they start. That Meta’s pa
 - The results page holds every podium: 295 KB with 499 of them, 35 KB to download. Split it by year if it grows several times larger.
 - GitHub pauses scheduled workflows in public repositories after 60 days without activity.
 - `npm audit` reports issues in Astro's SVG optimiser. It runs only while building, on our own files.
-- Collection from pages without a feed depends on their layout, and so does the check for new results. If a page no longer matches, the run fails and GitHub sends an email.
+- Collection from pages without a feed depends on their layout, and so does the check for new results. If a results page no longer matches, the run fails after about a day and GitHub sends an email. If a news page no longer matches, the run only shows a warning.
+- How long a site has been unreadable is kept in GitHub’s cache. If it is lost, the next site that cannot be read makes the run fail at once.
 - The check for new results does not cover Finland, the Faroe Islands, Lithuania, Italy, Brazil and Iran, where we have not found a page that a script can follow reliably. Results from Canada, Hungary and Russia show up through the news collection.
