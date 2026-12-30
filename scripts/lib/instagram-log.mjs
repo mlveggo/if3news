@@ -18,12 +18,16 @@ const entries = (body) => [...body.matchAll(/^- (\d{4}-\d\d-\d\d) .*<!-- (\S+) -
 /** { slug: day } for every story in the log, with the newest day. */
 export const readLog = (body) => Object.fromEntries(entries(body).reverse());
 
+/** The stories in the log, in the order of the account: the latest post first. */
+export const postOrder = (body) => [...new Set(entries(body).map(([slug]) => slug))];
+
 export async function openLog() {
   const mine = (await issuesWith(LABEL)).filter((i) => i.user?.login === BOT);
   let log = mine.filter((i) => i.body?.startsWith(LOG)).sort((a, b) => a.number - b.number)[0];
   const save = (body) => gh(`/issues/${log.number}`, { method: 'PATCH', body: JSON.stringify({ body }) });
   return {
     posted: () => readLog(log?.body ?? ''),
+    order: () => postOrder(log?.body ?? ''),
     /** How many posts were made that day, by the queue and by hand. */
     count: (day) => entries(log?.body ?? '').filter((e) => e[1] === day).length,
     /**

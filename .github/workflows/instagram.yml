@@ -42,6 +42,8 @@ jobs:
       )
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      posted: ${{ steps.post.outputs.posted }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -52,7 +54,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: node scripts/instagram.mjs ${{ (github.event_name != 'workflow_dispatch' || inputs.post) && '--post' || '' }}
+      - id: post
+        run: node scripts/instagram.mjs ${{ (github.event_name != 'workflow_dispatch' || inputs.post) && '--post' || '' }}
         env:
           SITE_URL: ${{ vars.SITE_URL }}
           BASE_PATH: ${{ vars.BASE_PATH }}
@@ -61,3 +64,23 @@ jobs:
           INSTAGRAM_AGAIN: ${{ inputs.again }}
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
+
+  # The page /instagram/ shows the cards in the order of the account, so the site is published again after a post.
+  # That does not start this workflow again, which only follows a push.
+  refresh:
+    needs: post
+    if: ${{ !cancelled() && needs.post.outputs.posted == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write # to start the other workflow
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      # A new build cancels one that is running. If that came from a merge, its stories would not be posted after it.
+      - run: |
+          if [ "$(gh run list --workflow site.yml --branch main --event push --limit 5 --json status --jq 'any(.[]; .status != "completed")')" = true ]; then
+            echo "A merge is being published right now. The page follows with the next build."
+          else
+            gh workflow run site.yml --ref main
+          fi

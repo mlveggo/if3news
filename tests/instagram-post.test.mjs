@@ -48,7 +48,7 @@ test('the form for Instagram posts: all needed, never published as it is, and th
 });
 
 test('the example in the rules follows the rules', async () => {
-  const example = parse((await read('docs/instagram-stories.md')).match(/```yaml\n([\s\S]*?)```/)[1]);
+  const example = parse((await read('docs/instagram-stories.md')).match(/```yaml\r?\n([\s\S]*?)```/)[1]);
   const federation = JSON.parse(await read('data/federations.json')).find((f) => f.id === example.federation);
   assert.deepEqual([federation.region, federation.country], [example.region, example.country]);
   assert.equal(example.sourceName, `${example.organization} on Instagram`);

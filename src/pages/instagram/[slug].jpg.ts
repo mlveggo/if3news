@@ -7,9 +7,9 @@ import { parseFeed } from '../../../scripts/lib/feeds.mjs';
 import { politeGet } from '../../../scripts/lib/http.mjs';
 import { draw, el, img, page, plates } from '../../lib/card';
 import { getArticles } from '../../lib/data';
-import { label, whyNot } from '../../lib/instagram';
+import { label, short, whyNot } from '../../lib/instagram';
 import { describe, parseMedia } from '../../lib/media';
-import { SITE } from '../../lib/site';
+import { SITE, u } from '../../lib/site';
 
 const WIDTH = 1080, HEIGHT = 1350, PADDING = 80, INNER = WIDTH - 2 * PADDING, TEXT_HEIGHT = 900;
 
@@ -78,11 +78,11 @@ async function text({ title, summary, media }: Props) {
   return block;
 }
 
-export async function GET({ props }: { props: Props }) {
+export async function GET({ props, site }: { props: Props; site: URL }) {
   const card = page(WIDTH, HEIGHT, PADDING, [
     el({ fontSize: 34 }, props.label),
     await text(props),
-    el({ justifyContent: 'space-between', alignItems: 'center' }, [el({ flexDirection: 'column', gap: 6 }, [el({ fontSize: 40 }, SITE.name), el({ fontSize: 28 }, 'Independent. Not run by IF3.')]), plates(32, 104, 8, 6)]),
+    el({ justifyContent: 'space-between', alignItems: 'center' }, [el({ flexDirection: 'column', gap: 6 }, [el({ fontSize: 40 }, `${SITE.name} · ${short(new URL(u('/'), site))}`), el({ fontSize: 28 }, 'Independent. Not run by IF3.')]), plates(32, 104, 8, 6)]),
   ]);
   const svg = await draw(card, WIDTH, HEIGHT);
   return new Response(new Uint8Array(await sharp(Buffer.from(svg)).flatten({ background: '#ffd60a' }).jpeg({ quality: 90 }).toBuffer()), { headers: { 'Content-Type': 'image/jpeg' } });

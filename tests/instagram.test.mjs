@@ -10,20 +10,20 @@ import { parse } from 'yaml';
 import { altText, caption, isRecent, whyNot } from '../src/lib/instagram.ts';
 import { accountsFor, hashtagsFor, parseAccounts } from '../src/lib/tags.ts';
 import { address, instagram, Refused } from '../scripts/lib/instagram-api.mjs';
-import { readLog } from '../scripts/lib/instagram-log.mjs';
+import { postOrder, readLog } from '../scripts/lib/instagram-log.mjs';
 
 const run = promisify(execFile);
 const KEY = 'EAAsecret' + 'x1Y2'.repeat(30), OLDER_KEY = 'IGAAsecret' + 'x1Y2'.repeat(30);
-const BOT = { login: 'github-actions[bot]' };
+const BOT = { login: 'github-actions[bot]' }, HOME = 'https://a.test/';
 const day = (ago) => new Date(Date.now() - ago * 864e5).toISOString().slice(0, 10);
 const story = (o = {}) => ({ title: 'Testland names its team', summary: 'Ten athletes will travel to the championships.', date: day(3), country: 'Testland', sourceName: 'Test Federation', ...o });
 
 test('caption: headline, summary, source, address, independence and tags, within Instagram’s limits', () => {
   const s = story({ title: 'T'.repeat(140), summary: 'S'.repeat(320), media: { kind: 'podcast', language: 'sv', seconds: 6132 } });
   const text = caption(s, 'https://a.test/news/x/', Array.from({ length: 10 }, (_, i) => `${'a'.repeat(29)}${i}`), hashtagsFor(s));
-  for (const part of ['T'.repeat(140), 'S'.repeat(320), 'Podcast in Swedish, 1 h 42 min', 'Source: Test Federation', 'https://a.test/news/x/', 'not run by IF3', `@${'a'.repeat(29)}0 @`, '#podcast']) assert.ok(text.includes(part), part);
+  for (const part of ['T'.repeat(140), 'S'.repeat(320), 'Podcast in Swedish, 1 h 42 min', 'Source: Test Federation', 'tap the link in our profile, or go to a.test/news/x/\n', 'not run by IF3', `@${'a'.repeat(29)}0 @`, '#podcast']) assert.ok(text.includes(part), part);
   assert.ok(text.length <= 2200 && text.match(/#\w/g).length <= 5);
-  assert.match(altText(s), /Podcast in Swedish, 1 h 42 min, from Test Federation\./);
+  assert.match(altText(s, HOME), /Podcast in Swedish, 1 h 42 min, from Test Federation\./);
 });
 
 const federations = [
@@ -89,12 +89,13 @@ test('tags: the accounts in data/instagram.json are valid, and nobody is listed 
 
 test('nobody else is notified: @names in the story lose their sign', () => {
   const s = story({ title: 'Thanks @if3official', summary: 'Written by @someone, me@a.test.', sourceName: '@fed' });
-  assert.ok(!/@\w/.test(caption(s, 'https://a.test/') + altText(s)));
+  assert.ok(!/@\w/.test(caption(s, 'https://a.test/') + altText(s, HOME)));
 });
 test('alt text says what the picture says', () => {
-  assert.match(altText(story({ date: '2026-11-18' })), /Testland · 18 November 2026\. Testland names its team\. Ten athletes/);
-  assert.match(altText(story({ title: 'What now?' })), /What now\? Ten/);
-  assert.ok(altText(story({ summary: 'S'.repeat(2000) })).length <= 1000);
+  assert.match(altText(story({ date: '2026-11-18' }), HOME), /Testland · 18 November 2026\. Testland names its team\. Ten athletes/);
+  assert.match(altText(story({ title: 'What now?' }), HOME), /What now\? Ten/);
+  assert.match(altText(story(), HOME), /IF3 News, a\.test\. Independent\. Not run by IF3\.$/);
+  assert.ok(altText(story({ summary: 'S'.repeat(2000) }), HOME).length <= 1000);
 });
 test('only old news and stories marked by the editor are held back', () => {
   assert.equal(whyNot(story({ title: 'Four-year doping ban after pairs competition' })), undefined);
@@ -163,13 +164,14 @@ async function world(t) {
   };
   w.git = git; w.dir = dir;
   w.go = async (args = ['--post'], more = {}) => {
-    const env = { ...process.env, NO_PROXY: '*', no_proxy: '*', ARTICLES_DIR: dir, SITE_URL: at, BASE_PATH: '/', WAIT_SCALE: '0', INSTAGRAM_API_URL: `${at}/ig`, INSTAGRAM_FROM: day(5), INSTAGRAM_TOKEN: w.key, GITHUB_ACTIONS: 'true', GITHUB_API_URL: at, GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 't', GITHUB_STEP_SUMMARY: '', ...more };
+    const env = { ...process.env, NO_PROXY: '*', no_proxy: '*', ARTICLES_DIR: dir, SITE_URL: at, BASE_PATH: '/', WAIT_SCALE: '0', INSTAGRAM_API_URL: `${at}/ig`, INSTAGRAM_FROM: day(5), INSTAGRAM_TOKEN: w.key, GITHUB_ACTIONS: 'true', GITHUB_API_URL: at, GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 't', GITHUB_STEP_SUMMARY: '', GITHUB_OUTPUT: '', ...more };
     const r = await run('node', ['scripts/instagram.mjs', ...args], { env }).catch((e) => e);
     const out = r.stdout + r.stderr;
     assert.ok(!out.includes(w.key.slice(0, 41)), 'the key is in the output');
     assert.ok(!JSON.stringify(w.issues).includes(w.key.slice(0, 41)), 'the key is in an issue');
     return { out, code: r.code ?? 0 };
   };
+  w.at = at;
   w.titles = () => w.posts.map((p) => p.caption.split('\n')[0]).reverse();
   return w;
 }
@@ -201,6 +203,29 @@ test('posts new stories once, oldest first, three a day', async (t) => {
   await w.go();
   await w.go();
   assert.deepEqual(w.titles(), ['Story a', 'Story b', 'Story c', 'Story d']);
+});
+
+test('after a post, the page for readers from Instagram gets the order of the account', async (t) => {
+  const w = await world(t), output = join(w.dir, '..', `${w.dir.split(/[\\/]/).at(-1)}.txt`);
+  t.after(() => rm(output, { force: true }));
+  await writeFile(output, '');
+  await w.merge(2, { a: {}, b: {} });
+  await w.go(['--post'], { GITHUB_OUTPUT: output });
+  assert.match(await readFile(output, 'utf8'), /^(posted=true\n){2}$/, 'the site is published again');
+  await writeFile(output, '');
+  await w.go(['--post'], { GITHUB_OUTPUT: output });
+  assert.equal(await readFile(output, 'utf8'), '', 'nothing was posted, so nothing changed');
+
+  // Someone else’s issue is not our log.
+  w.issues.unshift({ ...w.issues[0], number: 0, user: { login: 'someone' }, body: w.issues[0].body.replaceAll('<!-- a -->', '<!-- fake -->') });
+  const order = (url) => run('node', ['scripts/instagram-order.mjs'], { env: { ...process.env, NO_PROXY: '*', no_proxy: '*', GITHUB_API_URL: url, GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 't' } });
+  assert.equal((await order(w.at)).stdout, 'INSTAGRAM_ORDER=b a\n');
+  const down = await order(`${w.at}/down`);
+  assert.equal(down.stdout, '');
+  assert.match(down.stderr, /::warning::.*goes by date/);
+
+  // A story that is posted once more counts from its latest post.
+  assert.deepEqual(postOrder(['b', 'a', 'b'].map((s) => `- 2027-01-01 [Story](https://a.test/): posted <!-- ${s} -->`).join('\n')), ['b', 'a']);
 });
 
 test('older stories an editor has chosen follow after the new ones, latest news first, and only once', async (t) => {

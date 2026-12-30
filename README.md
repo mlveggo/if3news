@@ -124,8 +124,10 @@ The issue says how many lines, links or articles are new and where to look. It r
 
 ## Posts on Instagram
 
-Off until you turn it on. When it is on, each new story is posted as a yellow text card after the site is published, with the headline, summary, source and address from the story. **Merging a story then also means posting it.**
+Off until you turn it on. When it is on, each new story is posted as a yellow text card after the site is published, with the headline, summary, source and the site’s address. **Merging a story then also means posting it.**
 
+- Nobody can tap an address in a post, so the text points to the link in your profile. It should lead to the page `/instagram/` on the site, which shows the same cards in the order of your account. A tap on a card opens the story.
+- After each post the site publishes itself once more, so that the page starts with the latest one. That takes a few minutes.
 - Nothing is posted before your start date, not even stories marked `instagram: true`.
 - At most three a day. The rest follow the next day, around noon.
 - Only stories merged on or after your start date, with news from the last 60 days. A story that has waited a week is dropped.
@@ -141,7 +143,7 @@ Off until you turn it on. When it is on, each new story is posted as a yellow te
 
 **Set it up**
 
-1. Make an Instagram account, and set it to a professional account (creator or business). The profile must say that it is independent and not run by IF3.
+1. Make an Instagram account, and set it to a professional account (creator or business). The profile must say that it is independent and not run by IF3. Add `https://if3news.com/instagram/` as its link, because every post sends readers there.
 2. [Register as a Meta developer](https://developers.facebook.com/docs/development/register) and [create an app](https://developers.facebook.com/apps/creation/) with the use case **Manage messaging & content on Instagram**. Connect it to a business portfolio, which Meta requires. The app’s name must not contain “Instagram” or “Facebook”.
 3. In the app, open **Use cases > Manage messaging & content on Instagram > Customize > API setup with Unified login**. Under **Configure your app**, select **Create new configuration**. With **Edit permissions**, keep only `instagram_basic`, `instagram_content_publish` and `instagram_manage_messages`. The site never uses the last one, but Meta requires it. Check that the key never expires, and select **Use this configuration**.
 4. Under **Generate access tokens**, select **Add account** and add only the site’s account. Accept the invitation on Instagram’s website, under **Settings > Website permissions > Apps and websites > Tester Invites**. Then select **Generate token**. It is shown only once. The app does not need Meta’s App Review, because it only posts to your own account.

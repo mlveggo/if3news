@@ -17,7 +17,7 @@ const PER_DAY = 3;
 /** A story that could not be posted within a week is old news, unless an editor has chosen it. This also stops a flood after a long break. */
 const WAIT_DAYS = 7;
 
-const { INSTAGRAM_FROM: from, INSTAGRAM_TOKEN: secret, GITHUB_TOKEN, GITHUB_STEP_SUMMARY } = process.env;
+const { INSTAGRAM_FROM: from, INSTAGRAM_TOKEN: secret, GITHUB_TOKEN, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY } = process.env;
 const dir = process.env.ARTICLES_DIR ?? fileURLToPath(new URL('../content/articles/', import.meta.url));
 const site = new URL((process.env.BASE_PATH || '/if3news').replace(/\/*$/, '/'), process.env.SITE_URL || 'https://mlveggo.github.io');
 /** What an editor typed to post one story by hand: its address on the site, or only the last part of it. */
@@ -70,7 +70,7 @@ async function isPublic(url) {
 
 /** Shows a post in the log and on the page of the workflow run. */
 function show(s, text) {
-  console.log(`\n${s.title}\n  Picture: ${s.picture}\n  Alt text: ${altText(s)}\n${text.split('\n').map((l) => `  | ${l}`).join('\n')}\n`);
+  console.log(`\n${s.title}\n  Picture: ${s.picture}\n  Alt text: ${altText(s, site)}\n${text.split('\n').map((l) => `  | ${l}`).join('\n')}\n`);
   if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, `### ${s.title}\n\n<img src="${s.picture}" width="320" alt="">\n\n${text.split('\n').map((l) => `    ${l}`).join('\n')}\n\n`);
 }
 
@@ -135,7 +135,7 @@ async function main() {
     if (post && ready) {
       let container;
       try {
-        container = await ig.prepare(account.id, { image_url: s.picture, caption: text, alt_text: altText(s) });
+        container = await ig.prepare(account.id, { image_url: s.picture, caption: text, alt_text: altText(s, site) });
       } catch (e) {
         if (!(e instanceof Refused)) throw e;
         // Nothing was published, so the story is not written down, and the next one gets its place.
@@ -153,6 +153,8 @@ async function main() {
       }
       await log.write({ ...entry, done: true, post: id && (await ig.address(id).catch(() => undefined)) }, keep);
       console.log(`Posted: "${s.title}"`);
+      // Tells the workflow to publish the site again, so that the page /instagram/ starts with this story.
+      if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, 'posted=true\n');
     }
     if (ready || !post) left--;
   }

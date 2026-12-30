@@ -103,6 +103,20 @@ p { margin: 0; }
 @media (min-width: 64rem) { .story.lead { margin-inline: 0; margin-top: 1.5rem; padding: 1.75rem; } }
 .more { display: block; width: 100%; text-align: center; margin-top: 1rem; padding: 1.1rem; font-size: 1.1rem; }
 
+/* The page for readers from Instagram: the same yellow cards as in the posts */
+.cards-head { padding-block: 1.4rem 1rem; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+.cards li { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: .7rem; aspect-ratio: 4/5; padding: .75rem; background: var(--pop); }
+.cards p { font-size: .8rem; line-height: 1.25; font-weight: 700; } .cards span { display: block; }
+.cards h2 { font-size: clamp(1rem, 4.7vw, 1.6rem); line-height: 1.06; font-weight: 800; font-stretch: 100%; letter-spacing: -.03em; overflow-wrap: break-word; hyphens: auto; text-wrap: wrap; }
+.cards a { text-decoration: none; } .cards a::after { content: ''; position: absolute; inset: 0; }
+.cards a:focus-visible { outline: 0; } .cards a:focus-visible::after { outline: 3px solid var(--ink); outline-offset: 2px; }
+.cards li:hover { background: var(--ink); color: var(--pop); --knock: var(--ink); } .cards a:hover { background: none; color: inherit; }
+.cards div { display: flex; align-items: center; justify-content: space-between; font-size: .875rem; } .cards b { background: var(--ink); color: var(--pop); padding: .15rem .45rem; }
+.cards svg { width: 1.7rem; height: auto; margin-left: auto; }
+.cards-more { padding-block: .5rem 3rem; }
+@media (min-width: 40rem) { .cards { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; } .cards li { padding: 1rem; } .cards h2 { font-size: 1.55rem; } .cards p { font-size: .9rem; } }
+
 /* Home-screen hint: gone once the site runs as an app */
 .hint { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.25rem; background: var(--pop); padding: 1rem; }
 .hint p { font-weight: 700; max-width: 26rem; }
