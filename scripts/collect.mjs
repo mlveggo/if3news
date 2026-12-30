@@ -10,6 +10,7 @@ import { cleanUrl, extractLinks, isOurSport, parseFeed } from './lib/feeds.mjs';
 import { issuesWith, openIssue } from './lib/github.mjs';
 import { politeGet } from './lib/http.mjs';
 import { CATEGORIES, collectedIssue, hash, ORIGINS, readMarker, REGIONS } from './lib/submissions.mjs';
+import { unreadable } from './lib/unreadable.mjs';
 
 const MAX_AGE_DAYS = 21, MAX_PER_SOURCE = 8;
 const open = process.argv.includes('--open');
@@ -26,17 +27,26 @@ for (const f of (await readdir(stories)).filter((f) => f.endsWith('.md'))) {
 if (open && sources.length) for (const i of await issuesWith('collected')) known.add(readMarker(i.body));
 
 if (!sources.length) console.log('No enabled sources in data/sources.json.');
-let failed = 0;
+const sites = await unreadable();
+let failed = false;
+const fail = (s, e) => {
+  failed = true;
+  console.log(`::error::${s.name}: ${String(e.message).replace(/\s+/g, ' ')}`);
+};
 for (const s of sources) {
+  if (!(s.origin in ORIGINS) || !(s.category in CATEGORIES) || !(s.region in REGIONS)) {
+    fail(s, new Error('origin, category or region is not a known value'));
+    continue;
+  }
+  let items;
+  const fresh = [];
   try {
-    if (!(s.origin in ORIGINS) || !(s.category in CATEGORIES) || !(s.region in REGIONS)) throw new Error('origin, category or region is not a known value');
     const gap = Number(process.env.FETCH_GAP ?? 3000);
     const page = await politeGet(s.url, { gap });
     const all = s.type === 'page' ? extractLinks(page.text, page.url, s.linkPattern) : parseFeed(page.text, page.url, s.type === 'podcast');
-    const items = s.type === 'podcast' ? all.filter((i) => isOurSport(`${i.title} ${i.text}`)) : all;
+    items = s.type === 'podcast' ? all.filter((i) => isOurSport(`${i.title} ${i.text}`)) : all;
     if (!all.length) console.log(`::warning::${s.name}: the page loaded but no items were found. Its layout may have changed.`);
     const oldest = new Date(Date.now() - MAX_AGE_DAYS * 864e5).toISOString().slice(0, 10);
-    const fresh = [];
     for (const i of items) {
       if (fresh.length === MAX_PER_SOURCE) break;
       if ((i.date && i.date < oldest) || known.has(hash(i.url))) continue;
@@ -53,6 +63,11 @@ for (const s of sources) {
       known.add(hash(i.url));
       fresh.push(i);
     }
+  } catch (e) {
+    sites.missed(s, e);
+    continue;
+  }
+  try {
     for (const i of fresh) {
       if (open) {
         await openIssue(collectedIssue(i, s));
@@ -62,8 +77,7 @@ for (const s of sources) {
     }
     console.log(`${s.name}: ${items.length} found, ${fresh.length} new`);
   } catch (e) {
-    failed++;
-    console.log(`::error::${s.name}: ${String(e.message).replace(/\s+/g, ' ')}`);
+    fail(s, e);
   }
 }
-if (failed) process.exitCode = 1;
+if (await sites.done(sources.length) || failed) process.exitCode = 1;

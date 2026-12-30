@@ -73,6 +73,8 @@ A story about an episode or a video has `media` with `kind` (`podcast` or `video
 
 The collector obeys robots.txt, waits between requests and stores only headline, link and date. It never publishes. Read a site's terms before enabling it.
 
+**When a site cannot be read:** web hosts sometimes turn GitHub’s computers away for a few hours. The run then shows a warning, and the next run tries again. If it lasts about a day, the run fails and GitHub sends an email. If no site at all can be read, the run fails at once. The daily check for new results works the same way.
+
 ## Daily check for new results
 
 **Check for new results** looks at the official pages in `data/results-pages.json` every morning. It opens one issue per page that has something new, with the label `data`. It never changes the results itself.

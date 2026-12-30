@@ -24,6 +24,18 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
+      # Remembers since when a site cannot be read, see scripts/lib/unreadable.mjs.
+      - uses: actions/cache/restore@v6
+        with:
+          path: unreadable.json
+          key: unreadable-collect-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: unreadable-collect-
       - run: node scripts/collect.mjs --open
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          UNREADABLE_FILE: unreadable.json
+      - if: ${{ !cancelled() }}
+        uses: actions/cache/save@v6
+        with:
+          path: unreadable.json
+          key: unreadable-collect-${{ github.run_id }}-${{ github.run_attempt }}
