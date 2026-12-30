@@ -1,0 +1,52 @@
+name: News from an Instagram post
+description: For the editor. A federation has news on Instagram that is not on its website
+title: "[Instagram] "
+labels: [needs-review]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For the editor of IF3 News. The daily task turns this into a story in English, so paste the text in its own language.
+
+        Everyone else: please use **Submit news** instead. The daily task does not write from this form if someone else sends it.
+  - type: input
+    id: link
+    attributes:
+      label: Link to the post
+      description: The link to the post itself, not to the account. Stories that disappear after a day cannot be used.
+      placeholder: "https://www.instagram.com/p/..."
+    validations:
+      required: true
+  - type: input
+    id: country
+    attributes:
+      label: Country of the federation
+      description: In English. Write IF3 if the post is on IF3’s own account.
+      placeholder: "Sweden"
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Date of the post
+      placeholder: "YYYY-MM-DD"
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: What the post says
+      description: Only the sentences that carry the news. If the news is in the picture, type what it says. This page is public and keeps old versions, so leave out names of anyone under 18, phone numbers and email addresses.
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: I opened the post myself, on the account that our list of federations gives.
+          required: true
+        - label: I have a screenshot with the account, the date and the text. I keep it to myself and do not upload it here.
+          required: true
+        - label: The text above names nobody under 18.
+          required: true

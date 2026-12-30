@@ -73,6 +73,32 @@ A story about an episode or a video has `media` with `kind` (`podcast` or `video
 
 The collector obeys robots.txt, waits between requests and stores only headline, link and date. It never publishes. Read a site's terms before enabling it.
 
+## News from Instagram posts
+
+Many federations have news on Instagram that never reaches their websites. The site must not read Instagram by itself, so you find the posts and the daily task writes the stories.
+
+**Once:** follow the federations from the site’s Instagram account. The addresses are on each federation’s page on the site, and in `data/federations.json`.
+
+**Once or twice a week:**
+
+1. In Instagram, tap the logo at the top and choose **Following**. It shows the last 30 days from the accounts you follow, newest first.
+2. When you find news, open the post. Check that it is on the account we list for that federation, and take a screenshot that shows the account, the date and the text. Keep it to yourself, because everything on GitHub is public.
+3. Fill in the form [News from an Instagram post](https://github.com/mlveggo/if3news/issues/new?template=instagram-post.yml): the link, the country, the date and the sentences that carry the news, in their own language. Leave out names of anyone under 18.
+
+The story comes in the next morning’s pull request, by [these rules](docs/instagram-stories.md). Changing that file changes what the task does. Open the post once more before you merge.
+
+- The task writes only from posts that you send in yourself, with the account that owns this repository, because it cannot open Instagram. If someone else sends in a post, open it, fill in the form yourself and close theirs.
+- To write the story yourself instead, use the form **Submit news** with your own text in English, and add the label `approved`. The site then names the source as “on Instagram” by itself.
+- Stories that disappear after a day cannot be used, and neither can the post’s pictures.
+
+**If a post changes after we have published**
+
+- **Edited:** correct our story, and say what was wrong in `correction`.
+- **Removed:** look for the same news in another official place, and link to that. If there is none, write in the story that the post has been removed.
+- **Removed because it was wrong, or because it was about a person who wants it gone:** take our story down.
+
+Our own post on Instagram does not change by itself. Edit or delete it there.
+
 ## Daily check for new results
 
 **Check for new results** looks at the official pages in `data/results-pages.json` every morning. It opens one issue per page that has something new, with the label `data`. It never changes the results itself.
@@ -155,7 +181,7 @@ scripts/            collector, results check, approval, Instagram, site checks
 src/                pages, components, styles
 tests/              automated tests
 .github/            workflows and submission forms
-docs/               architecture, roadmap and rules for podcast stories
+docs/               architecture, roadmap and rules for stories from podcasts and Instagram
 ```
 
 ## Settings
