@@ -4,7 +4,7 @@ import { day, language, line } from './media.ts';
 const rule = z.strictObject({
   /** The address on our page: /rules/#id */
   id: z.string().regex(/^[a-z]+(-[a-z]+)*$/, 'small letters and hyphens only'),
-  /** The document's own title, or IF3's name for it. */
+  /** The document's own title, or IF3's name for it. An entry can also be a page with several documents. */
   name: line(90),
   /** What it is for, in our own words. Never IF3's text. */
   about: line(240),
@@ -14,8 +14,8 @@ const rule = z.strictObject({
   pages: z.int().positive().optional(),
   language: language.exclude(['zxx', 'und']),
   url: z.string().regex(/^https:\/\/functionalfitness\.sport\/([\w-]+\/)+$/, 'must be a page on functionalfitness.sport, not the file itself, because the file gets a new address with each version'),
-  /** Help to find the document on IF3's page. */
-  tip: line(160).optional(),
+  /** Help to find the right document on IF3's page. */
+  tip: line(240).optional(),
   /** Set when IF3 has decided something newer than the document. `story` is our article about it. */
   outdated: z.strictObject({ text: line(320), story: z.string().regex(/^[\w-]+$/, 'must be the file name of a story, without .md') }).optional(),
   checkedOn: day,
