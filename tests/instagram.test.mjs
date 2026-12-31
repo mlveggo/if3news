@@ -11,6 +11,7 @@ import { altText, caption, cards, isRecent, whyNot } from '../src/lib/instagram.
 import { accountsFor, hashtagsFor, parseAccounts } from '../src/lib/tags.ts';
 import { address, instagram, Refused } from '../scripts/lib/instagram-api.mjs';
 import { postOrder, readLog } from '../scripts/lib/instagram-log.mjs';
+import { storyNamed } from '../scripts/lib/story-history.mjs';
 
 const run = promisify(execFile);
 const KEY = 'EAAsecret' + 'x1Y2'.repeat(30), OLDER_KEY = 'IGAAsecret' + 'x1Y2'.repeat(30);
@@ -205,6 +206,9 @@ test('posts new stories once, oldest first, three a day', async (t) => {
   assert.deepEqual(w.titles(), ['Story a', 'Story b', 'Story c', 'Story d']);
 });
 
+/** Asks for the order of the cards, as the build does. */
+const order = (w, url = w.at) => run('node', ['scripts/instagram-order.mjs'], { env: { ...process.env, ARTICLES_DIR: w.dir, NO_PROXY: '*', no_proxy: '*', GITHUB_API_URL: url, GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 't' } });
+
 test('after a post, the page for readers from Instagram gets the order of the account', async (t) => {
   const w = await world(t), output = join(w.dir, '..', `${w.dir.split(/[\\/]/).at(-1)}.txt`);
   t.after(() => rm(output, { force: true }));
@@ -218,21 +222,42 @@ test('after a post, the page for readers from Instagram gets the order of the ac
 
   // Someone else’s issue is not our log.
   w.issues.unshift({ ...w.issues[0], number: 0, user: { login: 'someone' }, body: w.issues[0].body.replaceAll('<!-- a -->', '<!-- fake -->') });
-  const order = (url) => run('node', ['scripts/instagram-order.mjs'], { env: { ...process.env, ARTICLES_DIR: w.dir, NO_PROXY: '*', no_proxy: '*', GITHUB_API_URL: url, GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 't' } });
-  assert.equal((await order(w.at)).stdout, 'INSTAGRAM_ORDER=b a\n');
+  assert.equal((await order(w)).stdout, 'INSTAGRAM_ORDER=b a\n');
+  assert.match(w.issues[1].body, /^- \d{4}-\d\d-\d\d \d\d:\d\d UTC \[Story b\]/m, 'the log has the time');
   // A story that got a new name keeps its place.
   await rename(join(w.dir, 'b.md'), join(w.dir, 'better.md'));
   await w.git(['add', '-A']); await w.git(['commit', '-qm', 'rename']);
-  assert.equal((await order(w.at)).stdout, 'INSTAGRAM_ORDER=better a\n');
-  const down = await order(`${w.at}/down`);
+  assert.equal((await order(w)).stdout, 'INSTAGRAM_ORDER=better a\n');
+  const down = await order(w, `${w.at}/down`);
   assert.equal(down.stdout, '');
   assert.match(down.stderr, /::warning::.*goes by date/);
 
-  // A story that is posted once more counts from its latest post, but only if Instagram confirmed it.
+  // Only posts that Instagram confirmed count.
   const log = (...lines) => lines.map(([s, what = 'posted']) => `- 2027-01-01 [Story](https://a.test/): ${what} <!-- ${s} -->`).join('\n'), unsure = '**check by hand**';
-  assert.deepEqual(postOrder(log(['b'], ['a', '[posted](https://www.instagram.com/p/1/)'], ['b'])), ['b', 'a']);
-  assert.deepEqual(postOrder(log(['new', unsure], ['b', unsure], ['a'], ['b'])), ['a', 'b']);
+  assert.deepEqual(postOrder(log(['new', unsure], ['b', unsure], ['a', '[posted](https://www.instagram.com/p/1/)'], ['b'])).map((p) => p.slug), ['a', 'b']);
   assert.deepEqual(Object.keys(readLog(log(['new', unsure]))), ['new'], 'it still counts when the site decides what to post');
+});
+
+test('a new story that takes over an old name does not get the other one’s place among the cards', async (t) => {
+  const w = await world(t);
+  const long = (x) => ({ summary: Array.from({ length: 60 }, (_, i) => `${x}${i}`).join(' ') });
+  await w.merge(6, { b: long('one'), x: long('two'), d: long('three') });
+  // b becomes c, and a new story takes the name b in the same commit.
+  await rename(join(w.dir, 'b.md'), join(w.dir, 'c.md'));
+  await w.merge(4, { b: long('four') });
+  // x becomes y first, and the name is used again a day later.
+  await rename(join(w.dir, 'x.md'), join(w.dir, 'y.md'));
+  await w.merge(3, {});
+  await w.merge(2, { x: long('five') });
+  // The older lines in the log have no time. d is posted twice, and its latest post counts.
+  const lines = [[`${day(0)} 00:00 UTC`, 'd'], [`${day(1)} 10:00 UTC`, 'b'], [`${day(1)} 09:59 UTC`, 'x'], [`${day(5)} 10:00 UTC`, 'b'], [day(5), 'x'], [day(5), 'd'], [day(5), 'gone']];
+  w.issues.push({ number: 1, user: BOT, state: 'closed', body: `<!-- instagram-log -->\n${lines.map(([when, slug]) => `- ${when} [t](u): posted <!-- ${slug} -->\n`).join('')}` });
+  assert.equal((await order(w)).stdout, 'INSTAGRAM_ORDER=d b x c y\n');
+
+  const files = { 'c.md': { names: [['b.md', 0], ['c.md', 100]] }, 'e.md': { names: [['f.md', 0], ['e.md', 100]] } };
+  assert.equal(storyNamed(files, 'b.md', 150), 'c.md', 'posted just after it was renamed');
+  assert.equal(storyNamed(files, 'e.md', 50), undefined, 'the name was used later, by another story');
+  assert.equal(storyNamed(files, 'e.md', 50, 150), 'e.md', 'some time that day');
 });
 
 test('cards for readers from Instagram: what is on the account comes first, however old, then other news', () => {
@@ -242,6 +267,7 @@ test('cards for readers from Instagram: what is on the account comes first, howe
   assert.deepEqual(ids(['just-too-old', 'gone', 'posted-note', 'fresh']), ['just-too-old', 'posted-note', 'fresh', 'chosen']);
   assert.deepEqual(ids(['']), ['fresh', 'chosen'], 'without the log');
   assert.deepEqual(ids(['ancient'], 2), ['ancient', 'fresh']);
+  assert.deepEqual(ids(['ancient', 'just-too-old', 'fresh'], 2), ['ancient', 'just-too-old', 'fresh'], 'nothing on the account is left out');
 });
 
 test('older stories an editor has chosen follow after the new ones, latest news first, and only once', async (t) => {
@@ -597,10 +623,14 @@ test('a key that lasts 60 days gets one reminder in good time, counted again onc
 
 test('the workflow cannot be started by a pull request, and the key reaches only the script', async () => {
   const text = await readFile(new URL('../.github/workflows/instagram.yml', import.meta.url), 'utf8');
-  const { on, jobs } = parse(text);
+  const { on, jobs, concurrency } = parse(text);
   assert.deepEqual(Object.keys(on).sort(), ['schedule', 'workflow_dispatch', 'workflow_run']);
   assert.equal(on.workflow_run.workflows[0], parse(await readFile(new URL('../.github/workflows/site.yml', import.meta.url), 'utf8')).name);
-  assert.match(jobs.post.if, /workflow_run\.event == 'push'/);
+  // Only a build of a merge, or one that someone with write access or the workflow itself started. Never one of a pull request.
+  const [, builds, ending] = jobs.post.if.match(/contains\(fromJSON\('(.*?)'\), github\.event\.workflow_run\.event\) && github\.event\.workflow_run\.conclusion == '(\w+)'/);
+  assert.deepEqual([JSON.parse(builds), ending], [['push', 'workflow_dispatch'], 'success']);
+  assert.match(jobs.post.if, /^github\.ref == 'refs\/heads\/main' && \(/);
+  assert.equal(concurrency.queue, 'max', 'a run with nothing to do never throws out one that posts');
   assert.equal(text.split('secrets.').length, 2);
   const last = jobs.post.steps.at(-1);
   assert.ok(last.env.INSTAGRAM_TOKEN);

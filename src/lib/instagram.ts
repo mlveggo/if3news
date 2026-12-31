@@ -30,12 +30,13 @@ export const altText = (s: Story, home: string | URL) =>
   quiet(`Yellow card with text. ${label(s)}. ${s.media ? `${describe(s.media)}, from ${s.sourceName}. ` : ''}${s.title}${/[.?!…]$/.test(s.title) ? '' : '.'} ${s.summary} IF3 News, ${short(home)}. Independent. Not run by IF3.`).slice(0, 1000);
 
 /**
- * The cards for readers from Instagram: everything on the account, in its order, however old the news has become.
- * Then other news that could be posted, in the order it comes in. Notes about the site itself are not news.
+ * The cards for readers from Instagram: every story on the account, in its order, however old the news has become.
+ * Then other news that could be posted, in the order it comes in, to fill the page up to `fill` cards. Notes about the site itself are not news.
  */
-export function cards<T extends { id: string; data: Story & { origin?: string } }>(stories: T[], order: string[], most = 60) {
+export function cards<T extends { id: string; data: Story & { origin?: string } }>(stories: T[], order: string[], fill = 60) {
   const posted = order.flatMap((id) => stories.find((s) => s.id === id) ?? []);
-  return [...posted, ...stories.filter((s) => !posted.includes(s) && !whyNot(s.data) && s.data.origin !== 'notice')].slice(0, most);
+  const others = stories.filter((s) => !posted.includes(s) && !whyNot(s.data) && s.data.origin !== 'notice');
+  return [...posted, ...others.slice(0, Math.max(0, fill - posted.length))];
 }
 
 /** Why a story is not posted and gets no picture, if that is so. */

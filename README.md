@@ -128,6 +128,7 @@ Off until you turn it on. When it is on, each new story is posted as a yellow te
 
 - Nobody can tap an address in a post, so the text points to the link in your profile. It should lead to the page `/instagram/` on the site, which shows the same cards in the order of your account. A tap on a card opens the story.
 - After each post the site publishes itself once more, so that the page starts with the latest one. That takes a few minutes.
+- If you publish the site by hand, with **Actions > Build and deploy site > Run workflow**, stories that are waiting are posted then too, as after a merge.
 - Nothing is posted before your start date, not even stories marked `instagram: true`.
 - At most three a day. The rest follow the next day, around noon.
 - Only stories merged on or after your start date, with news from the last 60 days. A story that has waited a week is dropped.

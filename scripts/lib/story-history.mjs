@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 export const dir = process.env.ARTICLES_DIR ?? fileURLToPath(new URL('../../content/articles/', import.meta.url));
 
-/** For each story file: when it first came to the main branch, and its earlier names. A story's own date can be weeks older. */
+/** For each story file: when it first came to the main branch, its earlier names, and every name with the time it got it. A story's own date can be weeks older. */
 export function history() {
   const git = (...args) => execFileSync('git', ['-c', 'core.quotepath=off', '-C', dir, ...args], { encoding: 'utf8', maxBuffer: 1e8 });
   // With a cut-off history every story would look new.
@@ -16,10 +16,19 @@ export function history() {
     const [date, ...lines] = commit.split('\n'), before = { ...files };
     const changes = lines.filter(Boolean).map((l) => l.split('\t'));
     for (const [kind, name] of changes) if (kind.startsWith('R')) delete files[name];
-    for (const [, name, newName] of changes) {
-      if (newName) files[newName] = { was: [...(before[name]?.was ?? []), name] };
-      else files[name] ??= { date, was: [] };
+    for (const [kind, name, newName] of changes) {
+      if (newName) files[newName] = { was: [...(before[name]?.was ?? []), name], names: [...(before[name]?.names ?? []), [newName, +new Date(date)]] };
+      else files[name] ??= { date, was: [], names: [[name, +new Date(date)]] };
+      // After a copy the old name belongs to a new story, from now on.
+      if (kind.startsWith('C') && files[name] && files[name] === before[name]) files[name] = { ...files[name], names: [[name, +new Date(date)]] };
     }
   }
   return files;
+}
+
+/** The file that a story has now, if it was called `name` at some time between `from` and `to`. Another story can have taken over the name since. */
+export function storyNamed(files, name, from, to = from) {
+  const had = Object.entries(files).flatMap(([file, { names }]) => names.flatMap(([n, start], i) => (n === name && start <= to ? [{ file, start, end: names[i + 1]?.[1] ?? Infinity }] : []))).sort((a, b) => a.start - b.start);
+  // A post can go out just after its story was renamed. Then nobody has the name any more, and the last one who had it is right.
+  return (had.find((x) => from < x.end) ?? had.at(-1))?.file;
 }

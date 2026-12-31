@@ -25,18 +25,21 @@ permissions:
   contents: read
   issues: write # the log of what has been posted, and the reminder to renew the key
 
-concurrency: instagram
+concurrency:
+  group: instagram
+  queue: max # everyone waits in line. Otherwise a run that has nothing to do could throw out one that posts
 
 jobs:
   post:
     # The site is also built for pull requests, and a copy of this repository can have a branch
-    # called main too. Only a push to our own main may start this. The code always comes from main.
+    # called main too. Only a push to our own main may start this, or a build that someone here started
+    # by hand or the job below: it can have taken the place of a push. The code always comes from main.
     if: >-
       github.ref == 'refs/heads/main' && (
         github.event_name == 'workflow_dispatch' || (
           vars.INSTAGRAM_FROM != '' && (
             github.event_name == 'schedule' ||
-            (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+            (contains(fromJSON('["push", "workflow_dispatch"]'), github.event.workflow_run.event) && github.event.workflow_run.conclusion == 'success')
           )
         )
       )
@@ -66,23 +69,17 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
 
   # The page /instagram/ shows the cards in the order of the account, so the site is published again after a post.
-  # That does not start this workflow again, which only follows a push.
+  # If a merge is waiting to be published, this build takes its place and has its stories too. It starts this workflow
+  # once more, so they are posted as usual. That ends by itself: without a new post there is no new build.
   refresh:
     needs: post
     if: ${{ !cancelled() && needs.post.outputs.posted == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     permissions:
       actions: write # to start the other workflow
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
     steps:
-      # First waits until nothing is being published. GitHub keeps only one build waiting, so another one would throw it out.
-      - run: |
-          for try in $(seq 40); do
-            busy=$(gh run list --workflow site.yml --branch main --limit 20 --json event,status --jq 'any(.[]; .event != "pull_request" and .status != "completed")') || busy=unknown
-            if [ "$busy" = false ]; then exec gh workflow run site.yml --ref main; fi
-            sleep 15
-          done
-          echo "::warning::The site was busy for ten minutes. The page /instagram/ gets its new order with the next build."
+      - run: gh workflow run site.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

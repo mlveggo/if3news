@@ -22,7 +22,7 @@ const site = new URL((process.env.BASE_PATH || '/if3news').replace(/\/*$/, '/'),
 const typed = process.env.INSTAGRAM_STORY?.trim(), again = process.env.INSTAGRAM_AGAIN === 'true';
 // Only a website's name may come before /news/, so that a path such as ../news/a/ is refused and never read as a story.
 const one = typed?.replace(/[?#].*$/s, '').replace(/^(https?:\/\/[^\s/]+|[a-z\d-]+(\.[a-z\d-]+)+)?(\/if3news)?\/news\//i, '').replace(/\/$/, '');
-const now = Date.now(), today = new Date(now).toISOString().slice(0, 10);
+const now = Date.now(), [today, clock] = new Date(now).toISOString().split('T');
 
 /** Every story. New ones first, in the order they came. Then the older ones, latest news first. */
 async function stories(since) {
@@ -121,7 +121,8 @@ async function main() {
         continue;
       }
       // Written down before it is published. If anything breaks after this, the story is left for a person, never posted again.
-      const entry = { slug: s.slug, title: s.title, url: s.url, day: today };
+      // The time is when this run read the stories, so that it goes with the name the story had then.
+      const entry = { slug: s.slug, title: s.title, url: s.url, day: today, time: clock.slice(0, 5) };
       await log.write(entry, keep);
       let id;
       try {

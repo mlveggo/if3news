@@ -11,15 +11,23 @@ A line that says **check by hand** means Instagram never confirmed the post. Loo
 `;
 
 const plain = (s) => s.replace(/[\[\]<>@`]/g, '').replace(/\s+/g, ' ');
-const line = (p) => `- ${p.day} [${plain(p.title)}](${p.url}): ${p.post ? `[posted](${p.post})` : p.done ? 'posted' : '**check by hand**'} <!-- ${p.slug} -->`;
+const line = (p) => `- ${p.day} ${p.time} UTC [${plain(p.title)}](${p.url}): ${p.post ? `[posted](${p.post})` : p.done ? 'posted' : '**check by hand**'} <!-- ${p.slug} -->`;
 
 /** [slug, day] for every line in the log, newest first. */
 const entries = (body) => [...body.matchAll(/^- (\d{4}-\d\d-\d\d) .*<!-- (\S+) -->\s*$/gm)].map((m) => [m[2], m[1]]);
 /** { slug: day } for every story in the log, with the newest day. */
 export const readLog = (body) => Object.fromEntries(entries(body).reverse());
 
-/** The stories that are on the account for certain, in its order: the latest post first. */
-export const postOrder = (body) => [...new Set(entries(body.replace(/^- .*: \*\*check by hand\*\* <!-- \S+ -->\s*$/gm, '')).map(([slug]) => slug))];
+/**
+ * The posts that are on the account for certain, in its order: the latest one first. Each has the name the story
+ * had then, and when that was, from and to. The first lines in the log have only the day.
+ */
+export const postOrder = (body) => [...body.matchAll(/^- (\d{4}-\d\d-\d\d)(?: (\d\d:\d\d) UTC)? .*<!-- (\S+) -->\s*$/gm)]
+  .filter(([text]) => !/: \*\*check by hand\*\* <!-- \S+ -->\s*$/.test(text))
+  .map(([, day, time, slug]) => {
+    const from = Date.parse(`${day}T${time ?? '00:00'}Z`);
+    return { slug, from, to: from + (time ? 6e4 : 864e5) - 1 };
+  });
 
 export async function openLog() {
   const mine = (await issuesWith(LABEL)).filter((i) => i.user?.login === BOT);
