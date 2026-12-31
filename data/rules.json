@@ -1,0 +1,39 @@
+[
+  {
+    "id": "competition-rulebook",
+    "name": "Competition Rulebook",
+    "about": "How IF3’s international competitions are run, from divisions and qualification to scoring, judging and uniforms. IF3 asks athletes, coaches and administrators to read all of it before they compete.",
+    "edition": "2026",
+    "file": "PDF",
+    "pages": 58,
+    "language": "en",
+    "url": "https://functionalfitness.sport/sport/competition-rulebook/",
+    "checkedOn": "2026-12-31"
+  },
+  {
+    "id": "movement-standards",
+    "name": "Movement Standards",
+    "about": "Which movements can come up at IF3 events in the 2026 season, and what makes a rep count. IF3’s page also lists what changed for 2026.",
+    "edition": "2026",
+    "file": "PDF",
+    "pages": 171,
+    "language": "en",
+    "url": "https://functionalfitness.sport/sport/movement-standards/",
+    "checkedOn": "2026-12-31"
+  },
+  {
+    "id": "neutral-athletes",
+    "name": "Participation Rules for Individual Neutral Athletes",
+    "about": "The terms for athletes with a Russian or Belarusian passport, both juniors and seniors.",
+    "file": "PDF",
+    "pages": 2,
+    "language": "en",
+    "url": "https://functionalfitness.sport/sport/competition-rulebook/",
+    "tip": "On IF3’s page, tap the picture to open it. The Download button below it has no link.",
+    "outdated": {
+      "text": "In July 2026 IF3 said that athletes from Russia and Belarus can represent their countries again, also in teams. This document still says that seniors can only compete as neutral athletes. IF3’s page says that updated guidelines are coming.",
+      "story": "russia-belarus-return-if3-competition"
+    },
+    "checkedOn": "2026-12-31"
+  }
+]

@@ -1,7 +1,13 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import rulesFile from '../../data/rules.json';
+import { parseRules } from './rules';
+import { SITE } from './site';
 
 export type Article = CollectionEntry<'articles'>;
 export type Event = CollectionEntry<'events'>;
+
+/** IF3's own documents, which we link to. The design preview shows none, because the rest of it is invented. */
+export const rules = SITE.demo ? [] : parseRules(rulesFile);
 
 export const today = () => new Date(new Date().toISOString().slice(0, 10));
 

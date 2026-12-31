@@ -57,10 +57,11 @@ If something is missing, a comment says what, and the label is removed so you ca
 | `leaderboards.json` | Links to results we cannot copy. `on` says where they are, `foundOn` is the page that lists them. Add `only` if the page has just women, men or teams |
 | `media.json` | The Watch page. Each video or episode needs a YouTube, Spotify or Apple Podcasts link and one line in our own words. A person’s role needs an official page as `proof` |
 | `instagram.json` | Who to tag in posts on Instagram, see [below](#who-is-tagged) |
+| `rules.json` | The page with IF3’s rules. Link to IF3’s page, never to the file, and describe each document in our own words. When IF3 publishes a new version, change `edition`, `pages`, `about` and `checkedOn`. Use `outdated` when IF3 has decided something newer than the document says |
 | `sources.json` | Websites and podcasts to collect news from, see [below](#automatic-news-collection) |
 | `results-pages.json` | Official pages to check for new results, see [below](#daily-check-for-new-results) |
 
-A source is `{ "name": "...", "url": "https://...", "checkedOn": "2027-01-15" }`. Field lists are in `src/content.config.ts`, for `media.json` in `src/lib/media.ts` and for `leaderboards.json` in `src/lib/results.ts`. Complete examples are in `demo/`, except for `leaderboards.json`.
+A source is `{ "name": "...", "url": "https://...", "checkedOn": "2027-01-15" }`. Field lists are in `src/content.config.ts`, for `media.json` in `src/lib/media.ts`, for `rules.json` in `src/lib/rules.ts` and for `leaderboards.json` in `src/lib/results.ts`. Complete examples are in `demo/`, except for `leaderboards.json` and `rules.json`.
 
 **Club and member numbers:** `numbers` in `federations.json` can hold `clubs`, `members` (people counted through their clubs) and `individuals` (people who are members of the federation itself).
 
@@ -186,7 +187,7 @@ npm run instagram      # shows what would be posted to Instagram, posts nothing
 
 ```text
 content/articles/   stories (Markdown)
-data/               federations, events, results, videos and podcasts, news sources
+data/               federations, events, results, videos and podcasts, IF3’s rules, news sources
 demo/               invented sample content, never published
 public/images/      photos you have permission to use
 scripts/            collector, results check, approval, Instagram, site checks

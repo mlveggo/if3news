@@ -45,6 +45,14 @@ A CMS can be added later on top of the same files.
 - New podcast episodes are collected like other news and become stories. The Watch page itself is edited by hand. YouTube’s robots.txt forbids its feeds, so videos are not collected. Its official API would allow it, but needs a key.
 - Each item says who made it (IF3, a federation, the organizer or broadcaster, or an independent maker), so a fan podcast is not mistaken for an official message.
 
+## Rules page
+
+- `/rules/` links to IF3’s rules and never copies them. The text is IF3’s and changes, and we found no terms on its site that allow reuse (checked on 31 December 2026).
+- Each link goes to IF3’s page, not to the PDF. The PDFs have the month and version in their address, so a new version gets a new one. `src/lib/rules.ts` stops the build at a link to a file or to another site.
+- A document that IF3 has not updated after a newer decision is marked, with a link to our story about it.
+- It is not a tab of its own, because the menu already has ten. Readers find it at the top of the IF3 tab, in the footer and in the search.
+- Nothing watches IF3’s pages for a new version. An editor changes `data/rules.json` by hand.
+
 ## Club and member numbers
 
 - Clubs, club members and individual members are added up apart, because one person can be both kinds of member.

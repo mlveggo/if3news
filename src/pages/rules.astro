@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import Empty from '../components/Empty.astro';
+import { rules } from '../lib/data';
+import { LANGUAGES } from '../lib/media';
+import { issueUrl, longDate, u } from '../lib/site';
+---
+<Base title="IF3’s rules and regulations" description="Where to find IF3’s competition rulebook and movement standards. We link to IF3’s own documents. This is an independent site, not run by IF3.">
+  <div class="wrap">
+    <div class="page-head">
+      <h1>IF3’s rules and regulations</h1>
+      <p>Read them before you compete, coach or judge. Each link opens IF3’s own page, where the document is.</p>
+    </div>
+    <p class="theirs"><b>These documents are IF3’s, not ours.</b> We are independent and not run by IF3. We only link, so you always get IF3’s own text.</p>
+    <div class="two">
+      <section aria-labelledby="documents">
+        <h2 id="documents" class="visually-hidden">Documents</h2>
+        {rules.length ? <ul class="rows plain docs">{rules.map((r) => <li id={r.id}>
+          <h3>{r.name}</h3>
+          <div class="meta">{r.edition && <span class="tag solid">{r.edition} edition</span>}<span>{r.file}{r.pages && `, ${r.pages} pages`}</span><span>{LANGUAGES[r.language]}</span></div>
+          <p>{r.about}</p>
+          {r.outdated && <div class="empty"><p><b>Partly out of date.</b> {r.outdated.text}</p><p><a href={u(`/news/${r.outdated.story}/`)}>Read our story about it</a></p></div>}
+          <p><a class="button" href={r.url}>Open IF3’s page<span class="visually-hidden"> for {r.name}</span></a></p>
+          {r.tip && <p>{r.tip}</p>}
+          <p class="small">Checked <time datetime={r.checkedOn}>{longDate(new Date(r.checkedOn))}</time></p>
+        </li>)}</ul> : <Empty text="No documents in this preview." />}
+      </section>
+      <section aria-labelledby="know">
+        <div class="section-head"><h2 id="know">Good to know</h2></div>
+        <ul class="know">
+          <li>English is IF3’s official language. If a translation says something else, the English text counts.</li>
+          <li>A competition can have special regulations of its own. They usually come when the tests are announced.</li>
+          <li>IF3 can change the rules during the year, and posts updates on its own site.</li>
+        </ul>
+        <p class="small">From IF3’s 2026 Competition Rulebook, sections 1.3, 1.5 and 1.8.</p>
+        <p class="more-links"><a href={u('/category/if3-international/')}>News from IF3, also about the rules</a><a href={issueUrl('correction.yml')}>Tell us if something here is wrong or old</a></p>
+      </section>
+    </div>
+  </div>
+</Base>
+<style>
+  .theirs { background: var(--pop); padding: 1rem; margin-bottom: 2rem; }
+  .theirs b { display: block; }
+  .two { padding-bottom: 3rem; }
+  .docs > li { gap: .8rem; padding-block: 1.6rem; }
+  .docs > li:first-child { padding-top: 0; }
+  .docs .empty a { display: inline-block; padding-block: .6rem; }
+  .docs .empty { padding-bottom: .65rem; }
+  .docs h3 { font-size: clamp(1.7rem, 1.45rem + 1vw, 2.2rem); }
+  .know { margin: 0 0 1rem; padding-left: 1.2rem; }
+  .know li + li { margin-top: .6rem; }
+  .more-links { display: grid; margin-top: .8rem; font-weight: 700; }
+  .more-links a { padding-block: .7rem; }
+</style>
