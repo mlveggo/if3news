@@ -1,5 +1,10 @@
 // The service worker, as text. It always asks the network first, so news is
-// never stale. The saved copies are only used when the phone is offline.
+// never stale. The saved copies are only used when the site cannot be reached:
+// the phone is offline, or a network blocks the site. A saved page then says at
+// the top that it is a copy and how old it is.
+//
+// A higher number after "pages-" throws out every saved page. That is worth it
+// when old copies would mislead, as when the site changed its name.
 //
 // Browser caches are shared by every site on the same host, which on GitHub
 // Pages means every project of the same owner. All names therefore start with
@@ -8,7 +13,7 @@
 // Pages and shared files (styles, fonts, scripts in _astro/) are kept apart, so
 // that opening many pages never throws out the files those pages need.
 export const worker = (home: string) => String.raw`const HOME = ${JSON.stringify(home)}, SHARED = HOME + '_astro/', KEEP = 60;
-const MINE = 'if3news:' + HOME + ':', PAGES = MINE + 'pages-1', ASSETS = MINE + 'assets-1';
+const MINE = 'if3news:' + HOME + ':', PAGES = MINE + 'pages-2', ASSETS = MINE + 'assets-1';
 const get = async (url, options) => {
   const res = await fetch(url, options);
   if (!res.ok) throw new Error(url + ' answered ' + res.status);
@@ -35,6 +40,18 @@ const savePage = async (request, res) => {
   const keys = (await pages.keys()).filter((k) => new URL(k.url).pathname !== HOME);
   await Promise.all(keys.slice(0, Math.max(0, keys.length - KEEP)).map((k) => pages.delete(k)));
 };
+// The notice brings its own style, because the page can be older than the current stylesheet. The link
+// also sets its background and outline. The site's own would be yellow on yellow, and dark on dark.
+const marked = async (saved, isOther) => {
+  if (!/^text\/html/.test(saved.headers.get('content-type') ?? '')) return saved;
+  const time = Date.parse(saved.headers.get('date')), from = time ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short' }).format(time) : 'an earlier visit';
+  const notice = '<p style="margin:0;padding:.8rem 1rem;background:#111;color:#fff;font:1rem/1.4 system-ui,sans-serif"><b>No connection to the site.</b> '
+    + (isOther ? 'This page is not saved on your device, so you see the front page from ' : 'You see a saved copy from ') + from
+    + '. News and changes since then are missing. If other sites work, your network may be blocking this one. <a href="" style="color:#ffd60a;background:#111;outline-color:#ffd60a">Try again</a></p>';
+  // After the link that skips to the content, which has to stay first.
+  const html = (await saved.text()).replace(/<body[^>]*>(\s*<a class="skip"[^>]*>[^<]*<\/a>)?/, (start) => start + notice);
+  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+};
 addEventListener('install', (e) => { skipWaiting(); e.waitUntil(saveHome()); });
 addEventListener('activate', (e) => e.waitUntil((async () => {
   const old = (await caches.keys()).filter((k) => k.startsWith(MINE) && k !== PAGES && k !== ASSETS);
@@ -53,9 +70,10 @@ addEventListener('fetch', (e) => {
       }
       return res;
     } catch (err) {
-      const cache = await caches.open(shared ? ASSETS : PAGES);
-      const saved = (await cache.match(e.request)) ?? (e.request.mode === 'navigate' ? await cache.match(HOME) : undefined);
-      if (saved) return saved;
+      const cache = await caches.open(shared ? ASSETS : PAGES), saved = await cache.match(e.request);
+      if (e.request.mode !== 'navigate' && saved) return saved;
+      const page = e.request.mode === 'navigate' && (saved ?? (await cache.match(HOME)));
+      if (page) return marked(page, !saved);
       throw err;
     }
   })());

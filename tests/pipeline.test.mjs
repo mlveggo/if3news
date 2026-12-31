@@ -178,23 +178,24 @@ test('search folds accents and ranks titles first', () => {
 });
 
 // Runs the service worker against a small stand-in for the browser's caches.
+const SAVED = 'Tue, 29 Dec 2026 12:00:00 GMT';
 const startWorker = (site, existing = {}) => {
   const host = 'https://o.test', on = {}, key = (r) => new URL(r.url ?? r, host).href;
-  const stores = new Map(Object.entries(existing).map(([name, urls]) => [name, new Map(urls.map((u) => [key(u), 'old']))]));
+  const stores = new Map(Object.entries(existing).map(([name, urls]) => [name, new Map(urls.map((u) => [key(u), { text: 'old', headers: [] }]))]));
   const open = (s) => ({
-    put: async (r, res) => { s.delete(key(r)); s.set(key(r), await res.text()); },
-    match: async (r) => (s.has(key(r)) ? new Response(s.get(key(r))) : undefined),
+    put: async (r, res) => { s.delete(key(r)); s.set(key(r), { text: await res.text(), headers: [...res.headers] }); },
+    match: async (r) => (s.has(key(r)) ? new Response(s.get(key(r)).text, { headers: s.get(key(r)).headers }) : undefined),
     keys: async () => [...s.keys()].map((url) => ({ url })),
     delete: async (r) => s.delete(key(r)),
   });
   const net = { online: true };
   vm.runInNewContext(worker('/news/'), {
-    URL, location: { origin: host }, skipWaiting() {}, clients: { claim: async () => {} }, addEventListener: (type, fn) => { on[type] = fn; },
+    URL, Response, location: { origin: host }, skipWaiting() {}, clients: { claim: async () => {} }, addEventListener: (type, fn) => { on[type] = fn; },
     caches: { open: async (n) => open(stores.get(n) ?? stores.set(n, new Map()).get(n)), keys: async () => [...stores.keys()], delete: async (n) => stores.delete(n) },
     fetch: async (r) => {
       if (!net.online) throw new TypeError('offline');
       const path = new URL(key(r)).pathname;
-      return path in site ? new Response(site[path]) : new Response('', { status: 404 });
+      return path in site ? new Response(site[path], { headers: { 'content-type': path.endsWith('/') ? 'text/html; charset=utf-8' : 'text/plain', date: SAVED } }) : new Response('', { status: 404 });
     },
   });
   const fire = async (type, more = {}) => {
@@ -215,6 +216,19 @@ test('offline: the first visit saves the homepage with its styles and fonts', as
   for (const [path, text] of Object.entries(SHELL)) assert.equal(await w.visit(path), text);
   await assert.rejects(startWorker({ '/news/': SHELL['/news/'] }).fire('install'), /a\.x1\.css answered 404/);
 });
+test('offline: a saved page says that it is a copy and how old it is, and a missing page says so too', async () => {
+  const page = (text) => `<body class="x">\n<a class="skip" href="#main">Skip</a>${text}</body>`;
+  const w = startWorker({ ...SHELL, '/news/': page('home'), '/news/a/': page('story'), '/news/feed.txt': '<body>' });
+  await w.fire('install');
+  assert.equal(await w.visit('/news/a/'), page('story'), 'nothing is added while the site answers');
+  await w.visit('/news/feed.txt');
+  w.net.online = false;
+  // The time is the reader's own, so what it should say depends on where the test runs.
+  const when = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(SAVED));
+  assert.match(await w.visit('/news/a/'), new RegExp(`^<body class="x">\\n<a class="skip" href="#main">Skip</a><p style=[^>]*><b>No connection to the site\\.</b> You see a saved copy from ${when}\\. .*</p>story</body>$`));
+  assert.match(await w.visit('/news/b/'), new RegExp(`This page is not saved on your device, so you see the front page from ${when}\\. .*</p>home</body>$`));
+  assert.equal(await w.visit('/news/feed.txt'), '<body>', 'only pages get the notice');
+});
 test('offline: many pages never push out the homepage or shared files', async () => {
   const pages = Object.fromEntries(Array.from({ length: 80 }, (_, i) => [`/news/p${i}/`, `page ${i}`]));
   const w = startWorker({ ...SHELL, ...pages });
@@ -228,8 +242,8 @@ test('offline: many pages never push out the homepage or shared files', async ()
 });
 test('offline: caches of other sites on the same host are left alone', async () => {
   const others = { 'pages-1': ['/other/'], 'if3news:/other/:pages-0': ['/other/'] };
-  const w = startWorker(SHELL, { ...others, 'if3news:/news/:pages-0': ['/news/old/'] });
+  const w = startWorker(SHELL, { ...others, 'if3news:/news/:pages-1': ['/news/old/'] });
   await w.fire('install');
   await w.fire('activate');
-  assert.deepEqual([...w.stores.keys()].sort(), [...Object.keys(others), 'if3news:/news/:assets-1', 'if3news:/news/:pages-1'].sort());
+  assert.deepEqual([...w.stores.keys()].sort(), [...Object.keys(others), 'if3news:/news/:assets-1', 'if3news:/news/:pages-2'].sort());
 });
