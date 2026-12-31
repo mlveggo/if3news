@@ -70,7 +70,7 @@ const here = (p: string) => (Astro.url.pathname.replace(/\/?$/, '/') === u(p) ? 
           <a class="brand" href={u('/')}><Mark /><b>{SITE.name}</b></a>
           <p>An independent news project. It is not run, endorsed or approved by the International Functional Fitness Federation (IF3) or any national federation.</p>
         </div>
-        <ul class="plain"><li><a href={u('/news/')}>All news</a></li>{CATEGORIES.map((c) => <li><a href={u(`/category/${c.id}/`)}>{c.name}</a></li>)}</ul>
+        <ul class="plain"><li><a href={u('/news/')}>All news</a></li>{CATEGORIES.map((c) => <li><a href={u(`/category/${c.id}/`)}>{c.name}</a></li>)}<li><a href={u('/rules/')}>IF3’s rules and regulations</a></li></ul>
         <ul class="plain"><li><a href={u('/phone/')}>Put it on your phone</a></li><li><a href={u('/submit/')}>Submit news</a></li><li><a href={u('/about/')}>About and editorial policy</a></li><li><a href={u('/about/#corrections')}>Corrections</a></li><li><a href={u('/about/#privacy')}>Privacy</a></li><li><a href={u('/rss.xml')}>RSS feed</a></li><li><a href={u('/calendar.ics')}>Calendar feed</a></li></ul>
       </div>
     </footer>

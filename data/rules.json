@@ -1,0 +1,59 @@
+[
+  {
+    "id": "competition-rulebook",
+    "name": "Competition Rulebook",
+    "about": "How IF3’s international competitions are run, from divisions and qualification to scoring, judging and uniforms. IF3 asks athletes, coaches and administrators to read all of it before they compete.",
+    "edition": "2026",
+    "file": "PDF",
+    "pages": 58,
+    "language": "en",
+    "url": "https://functionalfitness.sport/sport/competition-rulebook/",
+    "checkedOn": "2026-12-31"
+  },
+  {
+    "id": "movement-standards",
+    "name": "Movement Standards",
+    "about": "Which movements can come up at IF3 events in the 2026 season, and what makes a rep count. IF3’s page also lists what changed for 2026.",
+    "edition": "2026",
+    "file": "PDF",
+    "pages": 171,
+    "language": "en",
+    "url": "https://functionalfitness.sport/sport/movement-standards/",
+    "checkedOn": "2026-12-31"
+  },
+  {
+    "id": "anti-doping",
+    "name": "Anti-Doping Rules",
+    "about": "What counts as doping, how tests and hearings work, and the penalties. IF3’s page says they were updated in January 2021. It also has a form for athletes who need a medicine that is on the banned list.",
+    "file": "PDF",
+    "pages": 67,
+    "language": "en",
+    "url": "https://functionalfitness.sport/sport/anti-doping-policies/",
+    "tip": "On IF3’s page, use the Download button, because the picture leads to a missing file. The banned list there is for 2026. Athletes must always follow the newest one from WADA, the World Anti-Doping Agency.",
+    "checkedOn": "2026-12-31"
+  },
+  {
+    "id": "policies",
+    "name": "Policies and bylaws",
+    "about": "Seven documents on one page: code of ethics, bylaws, safeguarding, data privacy, transgender inclusion, sustainability, and a notice from July 2026 on how to complain and appeal.",
+    "file": "PDF",
+    "language": "en",
+    "url": "https://functionalfitness.sport/sport/policies/",
+    "checkedOn": "2026-12-31"
+  },
+  {
+    "id": "neutral-athletes",
+    "name": "Participation Rules for Individual Neutral Athletes",
+    "about": "The terms for athletes with a Russian or Belarusian passport, both juniors and seniors.",
+    "file": "PDF",
+    "pages": 2,
+    "language": "en",
+    "url": "https://functionalfitness.sport/sport/competition-rulebook/",
+    "tip": "On IF3’s page, tap the picture to open it. The Download button below it has no link.",
+    "outdated": {
+      "text": "In July 2026 IF3 said that athletes from Russia and Belarus can represent their countries again, also in teams. This document still says that seniors can only compete as neutral athletes. IF3’s page says that updated guidelines are coming.",
+      "story": "russia-belarus-return-if3-competition"
+    },
+    "checkedOn": "2026-12-31"
+  }
+]

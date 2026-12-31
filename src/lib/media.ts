@@ -17,8 +17,8 @@ export const MAKERS = {
 } as const;
 
 const keys = <T extends object>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];
-const line = (max: number) => z.string().trim().min(3).max(max).regex(/^[^\n<>]*$/, 'plain text on one line only');
-const day = z.iso.date();
+export const line = (max: number) => z.string().trim().min(3).max(max).regex(/^[^\n<>]*$/, 'plain text on one line only');
+export const day = z.iso.date();
 export const language = z.enum(keys(LANGUAGES));
 const link = z.string().regex(/^https:\/\/(open\.spotify\.com\/show\/\w{22}|www\.youtube\.com\/(@[\w.-]+|channel\/UC[\w-]{22}|playlist\?list=PL[\w-]+)|podcasts\.apple\.com\/[a-z]{2}\/podcast\/[\w%-]+\/id\d+)$/, 'must be a Spotify or Apple Podcasts show, or a YouTube channel or playlist');
 
