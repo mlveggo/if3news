@@ -17,6 +17,8 @@ export const issueUrl = (template: string) => `${SITE.repo}/issues/new?template=
 
 /** Site-relative link that respects the GitHub Pages base path. */
 export const u = (path = '/') => import.meta.env.BASE_URL.replace(/\/$/, '') + path;
+/** A web address as people write it. */
+export const bare = (url: string) => url.replace(/^https?:\/\/|\/$/g, '');
 
 export const REGIONS = [
   { id: 'europe', name: 'Europe' },

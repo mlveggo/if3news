@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Origin from '../../components/Origin.astro';
 import { getArticles } from '../../lib/data';
 import { describe } from '../../lib/media';
-import { categoryName, isoDate, longDate, ORIGINS, regionName, SITE, u } from '../../lib/site';
+import { bare, categoryName, isoDate, longDate, ORIGINS, regionName, SITE, u } from '../../lib/site';
 export async function getStaticPaths() {
   return (await getArticles()).map((article) => ({ params: { slug: article.id }, props: { article } }));
 }
@@ -44,6 +44,7 @@ const jsonLd = {
       <dl class="facts">
         <dt>Source</dt><dd>{a.sourceUrl ? <a href={a.sourceUrl}>{a.sourceName}</a> : a.sourceName}</dd>
         <dt>Organization</dt><dd>{fed ? <a href={u(`/federations/${fed.id}/`)}>{a.organization}</a> : a.organization}</dd>
+        {fed?.data.website && <><dt>Website</dt><dd><a href={fed.data.website}>{bare(fed.data.website)}</a></dd></>}
         <dt>{a.country ? 'Country' : 'Region'}</dt><dd>{a.region === 'global' ? 'Global' : <a href={u(`/regions/${a.region}/`)}>{a.country ? `${a.country}, ${regionName(a.region)}` : regionName(a.region)}</a>}</dd>
         <dt>Category</dt><dd><a href={u(`/category/${a.category}/`)}>{categoryName(a.category)}</a></dd>
       </dl>
