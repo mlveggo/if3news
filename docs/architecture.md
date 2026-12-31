@@ -26,7 +26,7 @@ A CMS can be added later on top of the same files.
 - One long news list, newest first, on the homepage and on every category page. "More news" loads the next page into the list, and is an ordinary link without JavaScript.
 - Black, white and yellow with heavy condensed headlines, so the site is not mistaken for an official IF3 page. The line "Independent news. Not run or endorsed by IF3." tops every page.
 - The date block takes the colour of the region, the same colours as the plates on the barbell further down.
-- The site can be added to a phone's home screen. `manifest.webmanifest.ts` names it, `icons/[name].png.ts` draws the icons from `public/favicon.svg`, and `src/lib/worker.ts` keeps the homepage and up to 60 opened pages for offline reading. The shared styles, scripts and fonts are saved apart from the pages, so they are never pushed out. It asks the network first, so news is never served stale while online. Its cache names start with the site's base path, because GitHub Pages projects of the same owner share one browser storage.
+- The site can be added to a phone's home screen. `manifest.webmanifest.ts` names it, `icons/[name].png.ts` draws the icons from `public/favicon.svg`, and `src/lib/worker.ts` keeps the homepage and up to 60 opened pages for offline reading. The shared styles, scripts and fonts are saved apart from the pages, so they are never pushed out. It asks the network first, so news is never served stale while online. A saved copy says at the top that it is one and when it was saved, because a network that blocks the site looks the same as being offline. Its cache names start with the site's base path, because GitHub Pages projects of the same owner share one browser storage.
 
 ## Results and rankings
 
