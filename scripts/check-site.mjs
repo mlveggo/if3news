@@ -33,7 +33,7 @@ for (const [f, html] of pages) {
   }
 }
 // Instagram turns down any other format or shape, and files over 8 MB.
-const pictures = (await readdir(join(dist, 'instagram')).catch(() => [])).map((f) => join(dist, 'instagram', f));
+const pictures = (await readdir(join(dist, 'instagram')).catch(() => [])).filter((f) => f !== 'index.html').map((f) => join(dist, 'instagram', f));
 await Promise.all(pictures.map(async (f) => {
   const { format, width, height } = await sharp(f).metadata();
   if (format !== 'jpeg' || width !== 1080 || height !== 1350 || (await stat(f)).size > 8e6) problems.push(`${f}: is not a picture Instagram accepts`);

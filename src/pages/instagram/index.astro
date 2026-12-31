@@ -1,0 +1,25 @@
+---
+// Where the link in our Instagram profile leads. Links in a post cannot be tapped, so readers find the same card here.
+import Base from '../../layouts/Base.astro';
+import Mark from '../../components/Mark.astro';
+import { getArticles } from '../../lib/data';
+import { cards, label } from '../../lib/instagram';
+import { u } from '../../lib/site';
+
+// The names of the stories on the account, latest post first. See scripts/instagram-order.mjs.
+const list = cards(await getArticles(), (process.env.INSTAGRAM_ORDER ?? '').split(' '));
+---
+<Base title="From our Instagram" description="Tap the card you saw on Instagram to read the full story." noindex>
+  <div class="wrap">
+    <div class="page-head cards-head"><h1>Seen it on Instagram?</h1><p>Tap the card to read the full story.</p></div>
+    {/* Safari no longer reads a list without bullets as a list, so the role says it. */}
+    <ul class="cards plain" role="list">
+      {list.map(({ id, data: a }) => <li>
+        <p>{label(a).split(' · ').map((line) => <span>{line}</span>)}</p>
+        <h2><a href={u(`/news/${id}/`)}>{a.title}</a></h2>
+        <div>{a.media && <b>{a.media.kind === 'podcast' ? 'Podcast' : 'Video'}</b>}<Mark /></div>
+      </li>)}
+    </ul>
+    <p class="cards-more"><a class="button more" href={u('/')}>All the latest news</a></p>
+  </div>
+</Base>
