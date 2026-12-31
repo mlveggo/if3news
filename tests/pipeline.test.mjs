@@ -178,6 +178,7 @@ test('search folds accents and ranks titles first', () => {
 });
 
 // Runs the service worker against a small stand-in for the browser's caches.
+const SAVED = 'Tue, 29 Dec 2026 12:00:00 GMT';
 const startWorker = (site, existing = {}) => {
   const host = 'https://o.test', on = {}, key = (r) => new URL(r.url ?? r, host).href;
   const stores = new Map(Object.entries(existing).map(([name, urls]) => [name, new Map(urls.map((u) => [key(u), { text: 'old', headers: [] }]))]));
@@ -194,7 +195,7 @@ const startWorker = (site, existing = {}) => {
     fetch: async (r) => {
       if (!net.online) throw new TypeError('offline');
       const path = new URL(key(r)).pathname;
-      return path in site ? new Response(site[path], { headers: { 'content-type': path.endsWith('/') ? 'text/html; charset=utf-8' : 'text/plain', date: 'Tue, 29 Dec 2026 12:00:00 GMT' } }) : new Response('', { status: 404 });
+      return path in site ? new Response(site[path], { headers: { 'content-type': path.endsWith('/') ? 'text/html; charset=utf-8' : 'text/plain', date: SAVED } }) : new Response('', { status: 404 });
     },
   });
   const fire = async (type, more = {}) => {
@@ -222,8 +223,10 @@ test('offline: a saved page says that it is a copy and how old it is, and a miss
   assert.equal(await w.visit('/news/a/'), page('story'), 'nothing is added while the site answers');
   await w.visit('/news/feed.txt');
   w.net.online = false;
-  assert.match(await w.visit('/news/a/'), /^<body class="x">\n<a class="skip" href="#main">Skip<\/a><p style=[^>]*><b>No connection to the site\.<\/b> You see a saved copy from 29 December 2026 at \d\d:\d\d\. .*<\/p>story<\/body>$/);
-  assert.match(await w.visit('/news/b/'), /This page is not saved on your device, so you see the front page from 29 December 2026 .*<\/p>home<\/body>$/);
+  // The time is the reader's own, so what it should say depends on where the test runs.
+  const when = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(SAVED));
+  assert.match(await w.visit('/news/a/'), new RegExp(`^<body class="x">\\n<a class="skip" href="#main">Skip</a><p style=[^>]*><b>No connection to the site\\.</b> You see a saved copy from ${when}\\. .*</p>story</body>$`));
+  assert.match(await w.visit('/news/b/'), new RegExp(`This page is not saved on your device, so you see the front page from ${when}\\. .*</p>home</body>$`));
   assert.equal(await w.visit('/news/feed.txt'), '<body>', 'only pages get the notice');
 });
 test('offline: many pages never push out the homepage or shared files', async () => {

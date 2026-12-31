@@ -40,13 +40,14 @@ const savePage = async (request, res) => {
   const keys = (await pages.keys()).filter((k) => new URL(k.url).pathname !== HOME);
   await Promise.all(keys.slice(0, Math.max(0, keys.length - KEEP)).map((k) => pages.delete(k)));
 };
-// The notice brings its own style, because the page can be older than the current stylesheet.
+// The notice brings its own style, because the page can be older than the current stylesheet. The link
+// also sets its background and outline. The site's own would be yellow on yellow, and dark on dark.
 const marked = async (saved, isOther) => {
   if (!/^text\/html/.test(saved.headers.get('content-type') ?? '')) return saved;
   const time = Date.parse(saved.headers.get('date')), from = time ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short' }).format(time) : 'an earlier visit';
   const notice = '<p style="margin:0;padding:.8rem 1rem;background:#111;color:#fff;font:1rem/1.4 system-ui,sans-serif"><b>No connection to the site.</b> '
     + (isOther ? 'This page is not saved on your device, so you see the front page from ' : 'You see a saved copy from ') + from
-    + '. News and changes since then are missing. If other sites work, your network may be blocking this one. <a href="" style="color:#ffd60a">Try again</a></p>';
+    + '. News and changes since then are missing. If other sites work, your network may be blocking this one. <a href="" style="color:#ffd60a;background:#111;outline-color:#ffd60a">Try again</a></p>';
   // After the link that skips to the content, which has to stay first.
   const html = (await saved.text()).replace(/<body[^>]*>(\s*<a class="skip"[^>]*>[^<]*<\/a>)?/, (start) => start + notice);
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
