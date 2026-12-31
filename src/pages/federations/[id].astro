@@ -6,7 +6,7 @@ import EventRow from '../../components/EventRow.astro';
 import FederationNumbers from '../../components/FederationNumbers.astro';
 import Podium from '../../components/Podium.astro';
 import { getArticles, getEvents, getFederations, getResults } from '../../lib/data';
-import { issueUrl, longDate, regionName, u } from '../../lib/site';
+import { bare, issueUrl, longDate, regionName, u } from '../../lib/site';
 export async function getStaticPaths() {
   return (await getFederations()).map((fed) => ({ params: { id: fed.id }, props: { fed } }));
 }
@@ -25,8 +25,8 @@ const s = f.membershipSource;
     <aside class="source-box" style="margin-top:0" aria-label="Federation details">
       <dl class="facts">
         <dt>IF3 member</dt><dd>{f.membership === 'unverified' ? 'Not yet verified by us' : <>{f.membership === 'verified' ? 'Yes' : 'Former member'} (<a href={s!.url}>{s!.name}</a>, checked {longDate(s!.checkedOn)})</>}</dd>
-        <dt>Website</dt><dd>{f.website ? <a href={f.website}>{f.website.replace(/^https?:\/\/|\/$/g, '')}</a> : 'Not listed'}</dd>
-        {f.newsPage && <><dt>News page</dt><dd><a href={f.newsPage}>{f.newsPage.replace(/^https?:\/\/|\/$/g, '')}</a></dd></>}
+        <dt>Website</dt><dd>{f.website ? <a href={f.website}>{bare(f.website)}</a> : 'Not listed'}</dd>
+        {f.newsPage && <><dt>News page</dt><dd><a href={f.newsPage}>{bare(f.newsPage)}</a></dd></>}
         {f.rss && <><dt>RSS</dt><dd><a href={f.rss}>Feed</a></dd></>}
         {f.social.length > 0 && <><dt>Social</dt><dd class="links">{f.social.map((x) => <a href={x.url}>{x.label}</a>)}</dd></>}
         {f.contact && <><dt>Contact</dt><dd>{f.contact}</dd></>}
