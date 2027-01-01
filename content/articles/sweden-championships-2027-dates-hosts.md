@@ -9,7 +9,7 @@ country: "Sweden"
 organization: "Swe3F"
 federation: swe3f
 sourceName: "Swe3F on Facebook"
-sourceUrl: "https://www.facebook.com/swe3f"
+sourceUrl: "https://www.facebook.com/share/p/1JGy3K6iSh/"
 ---
 
 Sweden has dates and places for its three national championships in 2027. The federation, Swe3F, announced them on Facebook on 1 January, as registration opened for the qualifier.
