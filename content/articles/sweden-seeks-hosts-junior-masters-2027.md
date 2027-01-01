@@ -2,6 +2,7 @@
 title: "Sweden wants its junior and masters nationals in an arena"
 summary: "Swe3F asked its member clubs to help host the 2027 championships, preferably in an arena or sports hall."
 date: 2026-11-05
+updated: 2027-01-01
 category: national-championships
 origin: federation
 region: europe
@@ -16,4 +17,4 @@ The Swedish federation, Swe3F, has asked its member clubs to help run the junior
 
 It wants to raise the level of the events by holding them in an arena or sports hall. That also lets clubs apply even if their own gym is too small for a national championship.
 
-Applications closed on 30 November. We have not found an announcement of the hosts yet.
+Applications closed on 30 November. On 1 January, Swe3F announced that the juniors go to Leksand and the masters to Helsingborg. [See all the dates](../sweden-championships-2027-dates-hosts/).
