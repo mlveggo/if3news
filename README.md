@@ -53,7 +53,7 @@ If something is missing, a comment says what, and the label is removed so you ca
 | --- | --- |
 | `federations.json` | `membership` can be `verified` or `former` only with a `membershipSource`. See below for `numbers` |
 | `events.json` | A date or place needs a `source`. If the exact date is not set, use `"status": "awaiting"`, with `expected` for a rough period such as "November 2027" |
-| `results.json` | Every podium needs a `source`. No age groups under 18. Spell a name the same way every time, or its medals are not added together. Set `federation` only on senior national championships, to show them on the federation’s page |
+| `results.json` | Every podium needs a `source`. In junior classes, give only the name, country and place from the official results, and remove a name if the athlete or a parent asks. Spell a name the same way every time, or its medals are not added together. Set `federation` only on senior national championships, to show them on the federation’s page |
 | `leaderboards.json` | Links to results we cannot copy. `on` says where they are, `foundOn` is the page that lists them. Add `only` if the page has just women, men or teams |
 | `media.json` | The Watch page. Each video or episode needs a YouTube, Spotify or Apple Podcasts link and one line in our own words. A person’s role needs an official page as `proof` |
 | `instagram.json` | Who to tag in posts on Instagram, see [below](#who-is-tagged) |
@@ -119,7 +119,7 @@ Our own post on Instagram does not change by itself. Edit or delete it there.
 1. Open the issue and compare the page with `data/results.json`.
 2. Add what is missing, then close the issue. The same lines are not reported again.
 
-The issue says how many lines, links or articles are new and where to look. It repeats no headlines, links or names, because some pages list athletes under 18.
+The issue says how many lines, links or articles are new and where to look. It repeats no headlines, links or names, because issues are public and keep old versions.
 
 **To add a page:** give it an `id`, `name` and `url`, and one way to recognise results: `lines` (text on the page), `links` (addresses) or `feed` (title and text of the articles in an RSS feed). Each is a regular expression. Then run `npm run check:results -- --save`, so that what is already there does not count as new.
 
