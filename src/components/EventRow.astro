@@ -15,6 +15,7 @@ const place = [e.venue, e.city, e.country].filter(Boolean).join(', ');
     <div class="links">
       {e.website && <a href={e.website}>Event site</a>}
       {e.registration && <a href={e.registration}>Register</a>}
+      {e.listings.map((l) => <a href={l.url}>{l.label}</a>)}
       {e.stream && <a href={e.stream.url}>Watch: {e.stream.label} ({e.stream.free ? 'free' : 'subscription'})</a>}
       {e.results && <a href={e.results}>Results</a>}
     </div>

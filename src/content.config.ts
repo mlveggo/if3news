@@ -119,6 +119,8 @@ const events = defineCollection({
       federation: reference('federations').optional(),
       website: httpUrl.optional(),
       registration: httpUrl.optional(),
+      /** The event on Circle21, Competition Corner and the like. Link only: dates come from the federation or organizer. */
+      listings: z.array(z.object({ label: z.string().max(40), url: httpUrl })).default([]),
       stream: z.object({ label: z.string(), url: httpUrl, free: z.boolean() }).optional(),
       results: httpUrl.optional(),
       source: source.optional(),
