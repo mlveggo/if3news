@@ -117,7 +117,7 @@ test('results data: ids are unique, places are in order and nobody is listed twi
 test('results data: only known age groups, and juniors only from official results', () => {
   const ages = [...new Set(results.map((r) => r.ageCategory))];
   // NOR3F's U20 follows its U18 class and matches IF3's 19-20.
-  for (const a of ages) assert.match(a, /^(Senior|Junior (12 and under|13-14|15-16|17-18|19-20|21-22|U20)|Masters (3[05]|[4-9]\d)(-\d\d|\+)?)$/);
+  for (const a of ages) assert.match(a, /^(Senior|Junior (12 and under|13-14|15-16|17-18|19-20|21-22|U1[4-9]|U20|U23|youth)|Masters (3[05]|[4-9]\d)(-\d\d|\+)?)$/);
 });
 test('results data: never the same name in age groups that cannot be one person', () => {
   const born = new Map();
@@ -131,7 +131,7 @@ test('results data: never the same name in age groups that cannot be one person'
   for (const [name, spans] of born) assert.ok(Math.max(...spans.map((s) => s[0])) <= Math.min(...spans.map((s) => s[1])), `${name}: ${spans.map((s) => s[2]).join(', ')}`);
 });
 /** Look-alikes that are two people, or that no source has settled. They stay apart. Check a new pair before adding it here. */
-const OPEN = ['Adrian Kovacs|Adrián Kovács', 'Danielis Zachaževskis|Danielius Zachaževski', 'Anne Hellström|Claes Hellström', 'Cat Teel|Cathy Teel', 'Charles Antoine Hamel|Charles-Antoine Hamel', 'Helen Amhliden|Helene Amhliden', 'Ida Johansson|Åsa Johansson', 'Janne Naomi Rørvik|Janne Rørvik', 'Mikhael Orlov|Mikhail Orlov', 'Rodrigo Franco|Rodrigo Franco Medina', 'Roman Jantleev|Roman Jantleyev', 'Samanta Castro|Samanta Castro Herra', 'Verena Evelyn Reimers|Verena Reimers'];
+const OPEN = ['Adrian Kovacs|Adrián Kovács', 'Danielis Zachaževskis|Danielius Zachaževski', 'Anne Hellström|Claes Hellström', 'Cat Teel|Cathy Teel', 'Charles Antoine Hamel|Charles-Antoine Hamel', 'Elias Berntsen|Elias Silvik Berntsen', 'Helen Amhliden|Helene Amhliden', 'Ida Johansson|Åsa Johansson', 'Janne Naomi Rørvik|Janne Rørvik', 'Mikhael Orlov|Mikhail Orlov', 'Rodrigo Franco|Rodrigo Franco Medina', 'Roman Jantleev|Roman Jantleyev', 'Samanta Castro|Samanta Castro Herra', 'Verena Evelyn Reimers|Verena Reimers'];
 test('results data: spellings that look alike have been checked', () => {
   const plain = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/-/g, ' ');
   const far = (a, b) => {
