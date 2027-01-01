@@ -2,6 +2,7 @@
 title: "Check your licence before the 2027 qualifiers"
 summary: "In Sweden and Norway, last year’s licence ran out on 31 December. Here is how to get a new one there and in Switzerland."
 date: 2027-01-01
+updated: 2027-01-01
 category: national-championships
 origin: independent
 region: europe
@@ -36,6 +37,16 @@ The licence [includes insurance](https://swe3f.se/tavling/licenser/).
 
 The licence [includes accident insurance](https://nor3f.no/forsikring/), both in training and in competition.
 
+## Later in the year
+
+**Canada.** You need a membership in CF3 for the national qualifier on 11–31 May and for the championship. It costs CAD 15 for 12 months, and [you buy it on Circle21](https://cf3.thesport.fit/memberships). If you were a member last year, check whether it has renewed by itself.
+
+**Germany.** Active members of DBVfF may start in its league, in qualifying and at the German championships. It costs [EUR 72 per calendar year](https://dbvff.de/mitgliedschaft), or EUR 24 up to the age of 23. If your club is a full member, you are covered through the club.
+
+**Finland.** You need to belong to a club in the Finnish Weightlifting Federation. [Qualifiers need no licence](https://www.finnishfunctionalfitness.com/kilpailu), but the competitions after them do. There is one for the year and one for a single event.
+
+**Hungary.** Ask your club early. It [applies for your competition permit](https://hunf3.com/wp-content/uploads/2025/07/MFFSZ_Nyilvantartasi-igazolasi-es-atigazolasi-szabalyzat.pdf), and you need a sports medical certificate.
+
 ## Competing somewhere else?
 
-Rules differ between countries. Find your federation in [our directory](../../federations/) and ask what applies before you sign up. All qualifier dates are in [the calendar](../../calendar/).
+These are the countries where we have found clear rules so far. Find your federation in [our directory](../../federations/) and ask what applies before you sign up. All qualifier dates are in [the calendar](../../calendar/).
