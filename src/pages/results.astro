@@ -83,7 +83,8 @@ const newest = list.findIndex((g) => g.items.length);
           {boards.length > 0 && <li>Most European, Asian and Pan-American championships, and some national ones, are on result services that do not allow copying, are not final, or do not say which country the medallists are from. The Russian federation prints names in Cyrillic only. We link to those results in the list (marked ↗), but their medals are not in the tables.</li>}
           {boards.length > 0 && <li>IF3 says it <a href="https://if3.thesport.fit/worlds">does not hold the results</a> of the World Championships of 2018, 2019, 2021 and 2023. Only the separate masters events of 2019, 2021 and 2023 are here. IF3 also keeps <a href="https://functionalfitness.sport/events/previous-results/">links to older leaderboards</a>.</li>}
           <li>Medals are added together only when the name is spelled the same and the country is the same, or when a federation confirms that two spellings are one person.{!SITE.demo && ` IF3 has two profiles each for ${APART.map((a) => a.split(',')[0]).join(' and ')}, so their medals are listed one by one.`}</li>
-          <li>Results where a name is cut short or the country is clearly wrong in the source are left out, and so are age groups under 18.</li>
+          <li>Results where a name is cut short or the country is clearly wrong in the source are left out. In the junior classes we show a name the way IF3 prints it, even when it is shortened.</li>
+          <li>Junior medallists are listed with name, country and place only, as in the official results. A parent or the athlete can <a href={u('/about/#privacy')}>ask us to remove a name</a>.</li>
         </ul></section>
     </>}
   </div>

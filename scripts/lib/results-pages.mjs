@@ -47,7 +47,7 @@ export const readSeen = (body) => body?.match(SEEN)?.[1].split(' ') ?? [];
 
 /**
  * One issue for everything new on one page. It holds only counts, days and our own address for the page:
- * headlines and links can contain names, and some pages list athletes under 18.
+ * headlines and links can contain names, and the issues are public for good.
  */
 export function resultsIssue(page, fresh) {
   const n = fresh.length, what = `${n} new ${page.lines ? 'line' : page.links ? 'link' : 'article'}${n === 1 ? '' : 's'}`;
@@ -58,7 +58,7 @@ export function resultsIssue(page, fresh) {
 There ${n === 1 ? 'is' : 'are'} ${what} about results on an official page: ${page.look ?? page.url}
 ${days.length ? `\nPublished ${days.join(', ')}.\n` : ''}
 1. Compare the page with \`data/results.json\`. It can also be a small correction.
-2. Add what is missing, with the page as \`source\`. Results we may not copy go in \`data/leaderboards.json\` as a link. Leave out age groups under 18.
+2. Add what is missing, with the page as \`source\`. Results we may not copy go in \`data/leaderboards.json\` as a link. In junior classes, add only the name, the country and the place.
 3. Close this issue. The same results are not reported again.
 
 This is not a story, so the \`approved\` label does nothing useful here.`,

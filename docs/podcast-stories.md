@@ -29,7 +29,7 @@ List the issue under “Not written”, with the reason, if it is not about our 
 - You have not heard the episode, so never suggest that you have. Say what it is about, not what was said in it or how good it is.
 - A result or a claim in the notes is the show’s word. Say so in the story.
 - A podcast is not an official notice. Write nothing from it about doping, bans or anyone doing something wrong.
-- No names of anyone under 18, even if the title or the notes give them.
+- Name someone under 18 only as a championship medallist, and only when an official results page from IF3 or a federation gives the name. Link to that page. Otherwise leave the name out, even if the title or the notes give it.
 - End with the language and the length, for example “The episode is in Swedish and lasts 1 hour and 42 minutes.”
 - In the pull request, say that the story is built on the show notes only.
 

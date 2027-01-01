@@ -33,7 +33,7 @@ List the issue under “Not written”, with the reason, if:
 - Say in the text where it comes from and when, for example “Swe3F wrote on Instagram on 28 December.”
 - Retell it in English in our own words. Do not copy the text or translate it line by line. At most one short quote, and only if the words matter.
 - “Today”, “tomorrow” and “this weekend” count from the date of the post. If it is not clear which day is meant, leave the day out.
-- No names of anyone under 18, even if the text gives them. If the post is about juniors, or does not make clear that a named person is an adult, leave the name out.
+- Name someone under 18 only as a championship medallist, and only when an official results page from IF3 or a federation gives the name. Link to that page. Never add a home town, school, club, exact age or Instagram account. In all other cases, or if it is not clear that a named person is an adult, leave the name out.
 - Write nothing from a post alone about doping, bans or anyone doing something wrong. That needs the official notice. List the issue under “Not written” and say so.
 - If the post is about a death, an illness or an injury, write only what the federation itself says. In the pull request, ask the editor to read that story extra carefully.
 - Never use or describe the post’s pictures, and never embed the post.
