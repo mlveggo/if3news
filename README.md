@@ -52,7 +52,7 @@ If something is missing, a comment says what, and the label is removed so you ca
 | File | Rule |
 | --- | --- |
 | `federations.json` | `membership` can be `verified` or `former` only with a `membershipSource`. See below for `numbers` |
-| `events.json` | A date or place needs a `source`. If the exact date is not set, use `"status": "awaiting"`, with `expected` for a rough period such as "November 2027" |
+| `events.json` | Only events that are run by IF3 or a national federation, or that one of them says it has sanctioned. A date or place needs a `source`. If the exact date is not set, use `"status": "awaiting"`, with `expected` for a rough period such as "November 2027". Put the event’s pages on Circle21 or Competition Corner in `listings`, each with a `label` and a `url`. Take dates from the federation or organizer, and never collect them from those services automatically, because their terms do not allow copying |
 | `results.json` | Every podium needs a `source`. In junior classes, give only the name, country and place from the official results, and remove a name if the athlete or a parent asks. Spell a name the same way every time, or its medals are not added together. Set `federation` only on senior national championships, to show them on the federation’s page |
 | `leaderboards.json` | Links to results we cannot copy. `on` says where they are, `foundOn` is the page that lists them. Add `only` if the page has just women, men or teams |
 | `media.json` | The Watch page. Each video or episode needs a YouTube, Spotify or Apple Podcasts link and one line in our own words. A person’s role needs an official page as `proof` |
