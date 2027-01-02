@@ -11,7 +11,7 @@ import { dateRange, isoDate, PAGE_SIZE, u } from '../lib/site';
 
 const articles = await getArticles();
 // A lead story steps down once there is news more than three weeks newer.
-const fresh = (a: (typeof articles)[number]) => +articles[0].data.date - +a.data.date <= 21 * 864e5;
+const fresh = (a: (typeof articles)[number]) => +articles[0].published.day - +a.published.day <= 21 * 864e5;
 const lead = articles.find((a) => a.data.lead && fresh(a)) ?? articles.find((a) => a.data.origin !== 'notice') ?? articles[0];
 // Notes about the site itself go in the sidebar. The lead story comes on top of a full page,
 // so “More news” (which continues from page 2) never skips a story.

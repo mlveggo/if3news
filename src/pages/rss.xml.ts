@@ -6,6 +6,6 @@ import { categoryName, ORIGINS, SITE, u } from '../lib/site';
 export async function GET(ctx: APIContext) {
   return rss({
     title: SITE.name, description: SITE.description, site: new URL(u('/'), ctx.site).href, customData: '<language>en</language>',
-    items: (await getArticles()).slice(0, 50).map((a) => ({ title: a.data.title, description: a.data.summary, pubDate: a.data.date, link: u(`/news/${a.id}/`), categories: [categoryName(a.data.category), ORIGINS[a.data.origin].name] })),
+    items: (await getArticles()).slice(0, 50).map((a) => ({ title: a.data.title, description: a.data.summary, pubDate: a.published.day, link: u(`/news/${a.id}/`), categories: [categoryName(a.data.category), ORIGINS[a.data.origin].name] })),
   });
 }

@@ -45,7 +45,7 @@ Podcast episodes have [rules of their own](docs/podcast-stories.md), which the t
 
 If something is missing, a comment says what, and the label is removed so you can try again.
 
-**A story of your own:** add a file in `content/articles/`, copying an existing one. Set `lead: true` on the story that should top the homepage. The newest one wins, and it steps down once there is news more than three weeks newer.
+**A story of your own:** add a file in `content/articles/`, copying an existing one. `date` is the day the source published the news. The list goes by the day the story came out here, which the site reads from the Git history, and shows the date of the source next to it when the two differ. Set `lead: true` on the story that should top the homepage. The newest one wins, and it steps down once there is news more than three weeks newer.
 
 **Data:** edit the files in `data/`. The build or `npm test` stops with an explanation if a rule is broken.
 
