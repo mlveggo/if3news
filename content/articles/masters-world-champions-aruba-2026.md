@@ -1,6 +1,6 @@
 ---
 title: "Strong at every age: meet the masters world champions from Aruba"
-summary: "Christina Olesen won all six tests after three world silvers, and Maria Grødem took a medal home to Greenland. Here are all 48 medallists."
+summary: "An electrician, a former editor-in-chief and a woman who had won silver three times. Here are all 16 champions, and everyone who joined them on the podium."
 date: 2027-01-02
 category: world-championships
 origin: independent
@@ -10,21 +10,61 @@ sourceName: "IF3 final results, Aruba 2026"
 sourceUrl: "https://if3.thesport.fit/worlds/2026-if3-masters-worlds"
 ---
 
-Three times Christina Olesen had gone home from the Masters World Championships with silver: in 2021, 2022 and 2025. In Aruba in October, the Swede won all six tests in the women’s 65+ class and scored 600 points, the most you can get. She was the only athlete at the championships to do that.
+Three times Christina Olesen had gone home from the Masters World Championships with silver: in 2021, 2022 and 2025. In Aruba in October, she won all six tests in the women’s 65+ class and scored 600 points, the most you can get. Nobody else at the championships did that.
 
-She was not the only one to shine.
+Her class had only three athletes, but it was no walk on the beach. Afterwards, she and Kornelia Solvestad, who is also from Ystad in Sweden and won bronze in the 35–39 class, could barely get out of bed, Olesen told [Ystads Allehanda](https://www.ystadsallehanda.se/sport/ystadskvinnornas-vm-succe-pa-aruba-tog-guld-och-brons) with a laugh.
 
-- **Jens Grund**, Denmark, won five of six tests and came second in the other, against 12 rivals in the men’s 65+ class.
-- **Stine Moen Nilsen**, Norway, also won five of six. It was a third world title in the women’s 30–34 class, after 2023 and 2025.
-- **Sabine Schneider**, Germany, won four tests, was second in two and took a third title too.
-- **Peter Andersson**, Sweden, won four tests on the way to a second title in a row in the men’s 50–54 class.
-- **Emilie Moreau**, Canada, showed another way to do it. She won the women’s 35–39 class without winning a single test, and was never lower than seventh.
+She is one of 16 champions. This is how they did it.
 
-Fredrik Nilsson of Sweden and Stine Aagaard Vangkilde of Denmark also defended their titles from 2025.
+## Won it all in 2026
+
+At least four of them won the national, European and world titles in their class in the same year.
+
+**Christina Olesen**, Sweden, women 65+, is the first.
+
+**Peter Andersson**, Sweden, men 50–54, won endurance, strength, bodyweight and mixed modal, and finished 48 points clear. It was his second world title in a row.
+
+**Maria Nyman**, Sweden, women 60–64, was third at the Swedish championships in 2025 and second at Worlds. A year later she won both. She took four of the six tests in Aruba, and Lona Ejlerskov of Denmark, who beat her in 2025, came second.
+
+**Stine Moen Nilsen**, Norway, women 30–34, won five tests and was third in the other. The 33-year-old from Molde now has three world titles, after 2023 and 2025. “It was a fantastic weekend,” she told the local newspaper Romsdals Budstikke.
+
+## Did it again
+
+**Fredrik Nilsson**, Sweden, men 45–49, defended his title in the biggest class of all, with 28 athletes. He is an electrician in the family firm in Karlshamn. He and his wife Sara closed the firm’s shop and opened a gym in 2023, and he did the electrical work himself, writes [Gilla Karlshamn](https://gillakarlshamn.se/naringsliv/fran-frys-till-fys-dubbelt-vm-guld/). In 2027 he moves up to the 50–54 class.
+
+**Sabine Schneider**, Germany, women 55–59, won four tests and was second in the other two. It was her third world title, after 2023 and 2025.
+
+**Stine Aagaard Vangkilde**, Denmark, women 40–44, won endurance and mixed modal and kept her title from 2025.
+
+## One step up
+
+**Jens Grund**, Denmark, men 65+, won five of six tests against 12 rivals, a year after bronze in the class below. In the summer of 2026 he also won his age group at the CrossFit Games. Grund is a journalist and former editor-in-chief, reports [TV 2 Kosmopol](https://www.tv2kosmopol.dk/koebenhavn/65-arig-dansker-vinder-international-konkurrence-i-crossfit-d956e). He co-founded [Keep Moving](https://www.keep-moving.dk/medier), an association that uses functional fitness to help veterans and people with disabilities, among others. He says he won the Games because he kept showing up for training, and that anyone can do that.
+
+**Todd Gabriel**, United States, men 55–59, and Romeo Cuter of Canada swapped places. Cuter won in 2025 with Gabriel second. This time Gabriel won three tests and the title.
+
+**Ronny Gudmestad**, Norway, men 40–44, went from silver to gold in a class of 24. He won the bodyweight test and was second in endurance and mixed modal.
+
+**Velvet Minnick**, United States, women 50–54, came back to the island where she took bronze in 2022, and won three tests and the gold.
+
+**Emilie Moreau**, Canada, women 35–39, won without coming first in a single test. She was never lower than seventh, and that was enough. In 2023 she was second in the class below, behind Moen Nilsen.
+
+## First world medal
+
+As far as our results go back, these four had not been on a world podium before.
+
+**Susanne Hedberg**, Sweden, women 45–49, won endurance and was in the top five in every test. The title was about more than the medal, she told [Vetlandaposten](https://www.vetlandaposten.se/sport/ville-lara-sig-hantera-nederlag-blev-varldsmastare): she has learned to trust herself and her own ability.
+
+**Per Axelsson**, Sweden, men 60–64, won three tests and was never lower than fourth.
+
+**Zac Blackledge**, United Kingdom, men 35–39, won endurance and power.
+
+**Artyom Matsak**, Kazakhstan, men 30–34, was in the top four in all six tests and won by 32 points. [Read more about Matsak](../kazakhstan-matsak-masters-world-champion-2026/).
 
 ## A medal for Greenland
 
-Maria Grødem took silver in the women’s 45–49 class, behind Susanne Hedberg of Sweden. Grødem was in the top six in every test, and moved up a step from [bronze in 2025](https://if3.thesport.fit/worlds/2025-masters-world-championships). The hosts had a medal to celebrate as well: Veronique Antens won bronze for Aruba in the women’s 40–44 class.
+Maria Grødem from Nuuk took silver in the women’s 45–49 class, one step up from [bronze in 2025](https://if3.thesport.fit/worlds/2025-masters-world-championships). It was around 30 degrees in Aruba, and her body felt heavy and slow in the heat, she told [KNR](https://www.knr.gl/da/nyheder/maria-groedem-vinder-soelv-til-vm-i-functional-fitness). She also thanked her local sponsors, because travelling from Greenland is expensive.
+
+The hosts had a medal to celebrate as well. Veronique Antens won bronze for Aruba in the women’s 40–44 class.
 
 In all, athletes from 17 countries and territories reached the podium.
 
