@@ -10,7 +10,7 @@ sourceName: "IF3 final results, Aruba 2026"
 sourceUrl: "https://if3.thesport.fit/worlds/2026-if3-masters-worlds"
 ---
 
-Three times Christina Olesen had gone home from the Masters World Championships with silver: in 2021, 2022 and 2025. In Aruba in October, she won all six tests in the women’s 65+ class and scored 600 points, the most you can get. Nobody else at the championships did that.
+Three times Christina Olesen had gone home from the Masters World Championships with silver: in [2021](https://if3.thesport.fit/worlds/2021-masters-world-championships), [2022](https://if3.thesport.fit/worlds/2022-masters-world-championships) and [2025](https://if3.thesport.fit/worlds/2025-masters-world-championships). In Aruba in October, she [won all six tests](https://if3.thesport.fit/worlds/2026-if3-masters-worlds#master-female-65) in the women’s 65+ class and scored 600 points, the most you can get. Nobody else at the championships did that.
 
 Her class had only three athletes, but it was no walk on the beach. Afterwards, she and Kornelia Solvestad, who is also from Ystad in Sweden and won bronze in the 35–39 class, could barely get out of bed, Olesen told [Ystads Allehanda](https://www.ystadsallehanda.se/sport/ystadskvinnornas-vm-succe-pa-aruba-tog-guld-och-brons) with a laugh.
 
@@ -18,7 +18,7 @@ She is one of 16 champions. This is how they did it.
 
 ## Won it all in 2026
 
-At least four of them won the national, European and world titles in their class in the same year.
+At least four of them won the national, European and world titles in their class in the same year. The earlier wins are in our stories about [the Swedish championships](../sweden-masters-nationals-2026/), [the Swedish medals at the Europeans](../sweden-14-masters-medals-bath/) and [the Norwegian ones](../norway-15-medals-european-championships/), and in [our results](../../results/).
 
 **Christina Olesen**, Sweden, women 65+, is the first.
 
@@ -26,7 +26,7 @@ At least four of them won the national, European and world titles in their class
 
 **Maria Nyman**, Sweden, women 60–64, was third at the Swedish championships in 2025 and second at Worlds. A year later she won both. She took four of the six tests in Aruba, and Lona Ejlerskov of Denmark, who beat her in 2025, came second.
 
-**Stine Moen Nilsen**, Norway, women 30–34, won five tests and was third in the other. The 33-year-old from Molde now has three world titles, after 2023 and 2025. “It was a fantastic weekend,” she told the local newspaper Romsdals Budstikke.
+**Stine Moen Nilsen**, Norway, women 30–34, won five tests and was third in the other. The athlete [from Molde](https://www.nrk.no/mr/blei-verdsmeister-1.17664118) now has three world titles, after [2023](https://if3.thesport.fit/worlds/2023-masters-and-junior-world-championships) and 2025.
 
 ## Did it again
 
