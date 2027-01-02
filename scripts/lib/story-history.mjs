@@ -2,10 +2,14 @@
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-export const dir = process.env.ARTICLES_DIR ?? fileURLToPath(new URL('../../content/articles/', import.meta.url));
+const ARTICLES = process.env.ARTICLES_DIR ?? fileURLToPath(new URL('../../content/articles/', import.meta.url));
 
-/** For each story file: when it first came to the main branch, its earlier names, and every name with the time it got it. A story's own date can be weeks older. */
-export function history() {
+export { ARTICLES as dir };
+
+/** For each story file: when it first came to the main branch, its earlier names, and every name with the time it got it. A story's own date can be weeks older.
+ * @param {string} [dir]
+ * @returns {Record<string, { date?: string, was: string[], names: [string, number][] }>} */
+export function history(dir = ARTICLES) {
   const git = (...args) => execFileSync('git', ['-c', 'core.quotepath=off', '-C', dir, ...args], { encoding: 'utf8', maxBuffer: 1e8 });
   // With a cut-off history every story would look new.
   if (git('rev-parse', '--is-shallow-repository').trim() !== 'false') throw new Error('The full Git history is needed to tell new stories from old ones.');

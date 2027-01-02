@@ -2,14 +2,16 @@
 import { getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Origin from '../../components/Origin.astro';
-import { getArticles } from '../../lib/data';
+import { getArticles, sourceDate } from '../../lib/data';
 import { describe } from '../../lib/media';
 import { bare, categoryName, isoDate, longDate, ORIGINS, regionName, SITE, u } from '../../lib/site';
 export async function getStaticPaths() {
   return (await getArticles()).map((article) => ({ params: { slug: article.id }, props: { article } }));
 }
 const { article } = Astro.props;
-const a = article.data;
+const a = article.data, out = article.published.day, source = sourceDate(article);
+// An edit can be older than the day the story came out, if it was made while the story was waiting.
+const updated = a.updated && a.updated > out ? a.updated : undefined;
 const { Content } = await render(article);
 const fed = a.federation && (await getEntry(a.federation));
 const url = new URL(Astro.url.pathname, Astro.site).href;
@@ -22,18 +24,18 @@ const share = [
 ];
 const jsonLd = {
   '@context': 'https://schema.org', '@type': 'NewsArticle', headline: a.title, description: a.summary,
-  datePublished: isoDate(a.date), dateModified: isoDate(a.updated ?? a.date), mainEntityOfPage: url,
+  datePublished: isoDate(out), dateModified: isoDate(updated ?? out), mainEntityOfPage: url,
   image: [new URL(image, Astro.site).href], author: { '@type': 'Organization', name: a.author }, publisher: { '@type': 'Organization', name: SITE.name },
   ...(a.sourceUrl && { isBasedOn: a.sourceUrl }),
 };
 ---
-<Base title={a.title} description={a.summary} image={image} imageAlt={a.image?.alt} jsonLd={jsonLd} article={{ published: isoDate(a.date), modified: a.updated && isoDate(a.updated), section: categoryName(a.category) }}>
+<Base title={a.title} description={a.summary} image={image} imageAlt={a.image?.alt} jsonLd={jsonLd} article={{ published: isoDate(out), modified: updated && isoDate(updated), section: categoryName(a.category) }}>
   <article class="wrap article">
     <header>
       <div><Origin origin={a.origin} /></div>
       <h1>{a.title}</h1>
       <p class="standfirst">{a.summary}</p>
-      <div class="meta"><span>By {a.author}</span><time datetime={isoDate(a.date)}>{longDate(a.date)}</time>{a.updated && <span>Updated {longDate(a.updated)}</span>}</div>
+      <div class="meta"><span>By {a.author}</span><span>{source && 'Published '}<time datetime={isoDate(out)}>{longDate(out)}</time></span>{updated && <span>Updated {longDate(updated)}</span>}{source && <span>Source from <time datetime={isoDate(source)}>{longDate(source)}</time></span>}</div>
     </header>
     {a.correction && <p class="empty"><b>Correction:</b> {a.correction}</p>}
     {a.image && <figure><img src={u(a.image.src)} alt={a.image.alt} /><figcaption>Photo: {a.image.credit}</figcaption></figure>}
